@@ -22,6 +22,7 @@ public class GunManager : MonoBehaviour
 {
 
 
+
     [Header("References")]
     [SerializeField] private TrailRenderer bulletTrailPrefab;
 
@@ -51,8 +52,6 @@ public class GunManager : MonoBehaviour
 
     private int currentGunAmmo;
 
-
-
     private Transform currentFirePoint;
     private Transform currentGunModel;
     private GUNTYPE currentType;
@@ -61,11 +60,11 @@ public class GunManager : MonoBehaviour
 
 
 
+
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        currentType = startingType;
-        ChangeGun(startingType);
 
         gunMap = new Dictionary<GUNTYPE, GunReferenceContainer>();
         foreach (GunReferenceContainer container in containerList)
@@ -73,7 +72,8 @@ public class GunManager : MonoBehaviour
             container.gunObject.SetActive(false); 
             gunMap.Add(container.gunData.type, container);  
         }
-
+        currentType = GUNTYPE.NUM_TYPE;
+        ChangeGun(startingType);
     }
 
     // Update is called once per frame

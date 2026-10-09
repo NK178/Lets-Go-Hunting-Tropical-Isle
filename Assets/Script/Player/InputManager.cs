@@ -11,6 +11,7 @@ public class InputManager : MonoBehaviour
     public static Action onInteract;
     public static Action onLeftMouseClick;
     public static Action onLeftMouseHold;
+    public static Action onReload;
 
     public static Vector2 currentMousePosition; 
     public static Vector2 currentMouseDelta; 
@@ -20,6 +21,7 @@ public class InputManager : MonoBehaviour
     private InputAction spaceBarAction;
     private InputAction leftClickAction;
     private InputAction interactAction;
+    private InputAction reloadAction;
 
     void Awake()
     {
@@ -27,6 +29,7 @@ public class InputManager : MonoBehaviour
         spaceBarAction = playerInput.actions["Jump"];
         interactAction = playerInput.actions["Interact"];
         leftClickAction = playerInput.actions["Attack"];
+        reloadAction = playerInput.actions["Reload"];
 
         if (moveAction != null)
             moveAction.Enable();
@@ -36,6 +39,8 @@ public class InputManager : MonoBehaviour
             interactAction.Enable();
         if (leftClickAction != null)
             leftClickAction.Enable();
+        if (reloadAction != null)
+            reloadAction.Enable();
 
     }
 
@@ -57,8 +62,17 @@ public class InputManager : MonoBehaviour
 
         HandleLeftMouseInput();
 
+        HandleReloadInput(); 
 
         HandleMouse();
+    }
+
+    private void HandleReloadInput()
+    {
+        if (reloadAction.WasPressedThisFrame())
+        {
+            onReload?.Invoke();
+        }
     }
 
     private void HandleMouse()

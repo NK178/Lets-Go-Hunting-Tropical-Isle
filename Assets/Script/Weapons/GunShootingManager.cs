@@ -15,6 +15,7 @@ public class GunShootingManager : MonoBehaviour
     private IEnumerator fireWeaponCoroutine = null;
 
 
+
     private int currentGunAmmo = 0; 
 
     private void OnEnable()
@@ -65,9 +66,9 @@ public class GunShootingManager : MonoBehaviour
     }
 
 
-    private void OnWeaponChanged()
+    private void OnWeaponChanged(GunReferenceContainer newContainer)
     {
-         
+        gunContainer = newContainer; 
     }
 
 
