@@ -2095,13 +2095,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8fc1d26ce408b6468568ae4b047f54c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
-  playerHead: {fileID: 0}
+  playerHead: {fileID: 15661628}
   charController: {fileID: 1066218840}
   rb: {fileID: 1066218838}
   movementSpeed: 10
   jumpForce: 20
   gravityForce: 45
-  mouseSensitivity: {x: 0.05, y: 1}
+  mouseSensitivity: {x: 0.06, y: 0.05}
 --- !u!143 &1066218840
 CharacterController:
   m_ObjectHideFlags: 0
