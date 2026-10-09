@@ -16,7 +16,12 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] private float gravityForce;
 
     [Header("Player Control Settings")]
-    [SerializeField] private Vector2 mouseSensitivity; 
+    [SerializeField] private Vector2 mouseSensitivity;
+
+
+    [Header("Debug")]
+    [SerializeField] private bool debugFreezePlayerMovement;
+
 
 
     private Vector2 currentMoveInput = Vector2.zero;
@@ -24,6 +29,7 @@ public class PlayerManager : MonoBehaviour
 
     private float currentYRotation;
     private float currentXRotation;
+
 
     private void OnEnable()
     {
@@ -72,6 +78,9 @@ public class PlayerManager : MonoBehaviour
         Vector3 finalVerticalVelocity = currentVerticalVelocity * Time.deltaTime;
         Vector3 finalVelocity = (horizontalVelocity + finalVerticalVelocity);
 
+
+        if (debugFreezePlayerMovement)
+            finalVelocity = Vector3.zero; 
 
         charController.Move(finalVelocity);
     }

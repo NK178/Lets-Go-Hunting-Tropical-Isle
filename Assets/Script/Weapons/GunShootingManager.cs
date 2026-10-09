@@ -46,7 +46,7 @@ public class GunShootingManager : MonoBehaviour
 
     private void OnFireWeapon() {
 
-        if (isWeaponFiring)
+        if (isWeaponFiring || gunContainer == null)
             return;
 
 
