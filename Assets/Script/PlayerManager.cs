@@ -1,12 +1,11 @@
-using TMPro;
-using Unity.Hierarchy;
-using Unity.VisualScripting;
+
 using UnityEngine;
 
 public class PlayerManager : MonoBehaviour
 {
 
     [Header("References")]
+    [SerializeField] private GameObject playerHead; 
     [SerializeField] private CharacterController charController; 
     [SerializeField] private Rigidbody rb; 
 
@@ -22,7 +21,10 @@ public class PlayerManager : MonoBehaviour
 
     private Vector2 currentMoveInput = Vector2.zero;
     private Vector3 currentVerticalVelocity = Vector3.zero;
-    private float currentYRotation; 
+
+    //private Vector2 currentBodyRotation;
+    private float currentYRotation;
+    private float currentXRotation;
 
     private void OnEnable()
     {
@@ -38,20 +40,32 @@ public class PlayerManager : MonoBehaviour
     }
 
 
-
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        currentYRotation = transform.rotation.eulerAngles.y; 
+        currentYRotation = transform.rotation.eulerAngles.y;
+        currentZRotation = playerHead.transform.rotation.eulerAngles.x;
+
+        //currentBodyRotation = new Vector2(transform.rotation.eulerAngles.x, transform.rotation.eulerAngles.y);
     }
 
     // Update is called once per frame
     void Update()
     {
 
+        Quaternion bodyRotation = CalculateYawRotation();
+        Quaternion headRotation = CalculatePitchRotation();
 
-        Quaternion finalRotation = CalculatePlayerRotation();
-        transform.rotation = finalRotation; 
+
+        transform.rotation = bodyRotation;
+        playerHead.transform.localRotation = headRotation;
+
+        //Quaternion finalRotation = CalculatePlayerRotation();
+        //transform.rotation = finalRotation; 
+
+
+        //Quaternion finalCombinedRotation = CalculateBodyRotation();
+        //transform.rotation = finalCombinedRotation;
     }
 
 
@@ -68,9 +82,6 @@ public class PlayerManager : MonoBehaviour
         Vector3 finalVelocity = (horizontalVelocity + finalVerticalVelocity);
 
 
-        //Vector3 finalVelocity = (horizontalVelocity + currentVerticalVelocity) * Time.deltaTime;
-
-
         charController.Move(finalVelocity);
     }
 
@@ -78,21 +89,70 @@ public class PlayerManager : MonoBehaviour
     private Vector3 CalculateHorizontalVelocity()
     {
         Vector3 output = Vector3.zero;
+        Vector3 directionalVector = transform.right * currentMoveInput.x + transform.forward * currentMoveInput.y; 
+        output = directionalVector * movementSpeed * Time.deltaTime; 
 
-        output = new Vector3(currentMoveInput.x, 0, currentMoveInput.y) * movementSpeed * Time.deltaTime; 
-            
         return output; 
     }
 
-    private Quaternion CalculatePlayerRotation()
+
+    private Quaternion CalculateYawRotation()
     {
-        float mouseYDelta = InputManager.currentMouseDelta.y * mouseSensitivity.y * Time.deltaTime;
-
-        currentYRotation += mouseYDelta;
-
+        float mouseXDelta = InputManager.currentMouseDelta.x * mouseSensitivity.x;
+        currentYRotation += mouseXDelta;
         Quaternion output = Quaternion.Euler(transform.rotation.eulerAngles.x, currentYRotation, transform.rotation.eulerAngles.z);
         return output;
     }
+
+    private Quaternion CalculatePitchRotation()
+    {
+        float mouseYDelta = InputManager.currentMouseDelta.y * mouseSensitivity.y;
+        currentZRotation += mouseYDelta;
+        Quaternion output = Quaternion.Euler(-currentZRotation, 0,0);   
+        return output;
+    }
+
+    //private Quaternion CalculateBodyRotation()
+    //{
+    //    float mouseXDelta = InputManager.currentMouseDelta.x * mouseSensitivity.x;
+    //    float mouseYDelta = InputManager.currentMouseDelta.y * mouseSensitivity.y;
+
+    //    currentBodyRotation.x += mouseXDelta;
+    //    currentBodyRotation.y += mouseYDelta;
+    //    Quaternion output = Quaternion.Euler(transform.rotation.eulerAngles.x, currentBodyRotation.y, currentBodyRotation.x);
+    //    return output;
+    //}
+
+
+    //private float CalculateHorizontalRotation()
+    //{
+    //    float mouseYDelta = InputManager.currentMouseDelta.x * mouseSensitivity.x;
+
+    //    currentYRotation += mouseYDelta;
+
+    //    return currentYRotation;
+    //}
+
+    //private float CalcualateVerticalRotation()
+    //{
+    //    float mouseXDelta = InputManager.currentMouseDelta.y * mouseSensitivity.y; 
+
+    //    currentYRotation 
+
+    //}
+
+    //private Quaternion CalculateHorizontalRotation()
+    //{
+    //    float mouseYDelta = InputManager.currentMouseDelta.x * mouseSensitivity.x;
+
+    //    currentYRotation += mouseYDelta;
+
+
+
+    //    return currentYRotation;
+    //    Quaternion output = Quaternion.Euler(transform.rotation.eulerAngles.x, currentYRotation, transform.rotation.eulerAngles.z);
+    //    return output;
+    //}
 
     //private Quaternion CalculatePlayerRotation()
     //{
