@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -19,19 +20,59 @@ public enum CARMODE
 public class CarManager : MonoBehaviour
 {
 
+    [Header("References")]
+    [SerializeField] private CarPlayerDriveManager playerDriveManager;
+    [SerializeField] private CarAutoDriveManager   autoDriveManager;
 
-    private CARMODE carMode = CARMODE.AUTO_DRIVE;
+    public static Action<CARMODE> onCarModeChanged; 
+
+    private CARMODE carMode;
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        SwitchCarMode(CARMODE.PLAYER_DRIVE);
     }
 
     // Update is called once per frame
     void Update()
     {
         
+    }
+
+
+    private void SwitchCarMode(CARMODE newCarMode)
+    {
+        //if (newCarMode == CARMODE.PLAYER_DRIVE)
+        //{
+        //    playerDriveManager.HandleDrivingStatus(true);
+        //    autoDriveManager.HandleDrivingStatus(false);
+
+        //}
+        //else if (newCarMode == CARMODE.AUTO_DRIVE)
+        //{
+        //    playerDriveManager.HandleDrivingStatus(false);
+        //    autoDriveManager.HandleDrivingStatus(true);
+
+        //}
+
+        carMode = newCarMode;
+        onCarModeChanged?.Invoke(newCarMode); 
+    }
+
+
+    public void HandleSignalTrigger(GAMESIGNALTYPE signalType)
+    {
+        
+        if (signalType == GAMESIGNALTYPE.START_SECTION)
+        {
+            SwitchCarMode(CARMODE.AUTO_DRIVE);
+        }
+        else if (signalType == GAMESIGNALTYPE.END_SECTION)
+        {
+            SwitchCarMode(CARMODE.PLAYER_DRIVE);
+        }
     }
 }
 

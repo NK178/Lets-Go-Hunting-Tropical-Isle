@@ -106,6 +106,22 @@ public class DriveTrack : MonoBehaviour
 
 
 
+    public void RecieveSignal(GAMESIGNALTYPE gameSignal)
+    {
+        if (gameSignal == GAMESIGNALTYPE.START_SECTION)
+        {
+            Debug.Log("STARTING AUTO DRIVE");
+            isActive = true;
+            onCheckpointSet.Invoke(checkpoints[currentCheckpointIndex]);
+        }
+        else if (gameSignal == GAMESIGNALTYPE.END_SECTION)
+        {
+            isActive = false;
+
+        }
+    }
+
+
 
     //public void RecieveSignal(GAMESIGNALTYPE gameSignal)
     //{

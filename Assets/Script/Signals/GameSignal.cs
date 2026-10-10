@@ -38,6 +38,9 @@ public class GameSignal : ScriptableObject
 }
 
 
+
+
+
 //[CreateAssetMenu(fileName = "GameSignal", menuName = "Scriptable Objects/GameSignal")]
 //public class GameSignal : ScriptableObject
 //{

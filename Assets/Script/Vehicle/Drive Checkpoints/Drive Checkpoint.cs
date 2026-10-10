@@ -5,16 +5,12 @@ public class DriveCheckpoint : MonoBehaviour
 {
 
     [Header("Checkpoint Settings")]
-    [SerializeField] private string vehicleTagName;  
-
-
-
-
     [SerializeField] private int orderIndex;
-    [SerializeField] private float detectDistance;
-
 
     public Action<DriveCheckpoint> onVehicleReachedCheckpoint;
+
+
+    private string vehicleTagName = "Vehicle";
 
     private bool hasVehicleReachedCheckpoint = false; 
 
