@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 
-public class CarControl : MonoBehaviour
+public class OLDCarControl : MonoBehaviour
 {
     public float enginePower = 2000.0f; // Engine power
     public float turnSpeed = 25.0f; // Maximum turn speed

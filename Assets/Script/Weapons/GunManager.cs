@@ -86,18 +86,18 @@ public class GunManager : MonoBehaviour
     private void ChangeGun(GUNTYPE gunType)
     {
         bool isValidGun = gunMap.TryGetValue(gunType, out GunReferenceContainer newGunContainer);
-
+        GUNTYPE previousType = currentType; 
         if (isValidGun)
         {
+            if (gunMap.TryGetValue(previousType, out GunReferenceContainer oldGunContainer))
+                oldGunContainer.gunObject.SetActive(false);
+
             currentType = gunType;
             currentGunAmmo = newGunContainer.gunData.magazineAmmo;
+            newGunContainer.gunObject.gameObject.SetActive(true); 
             //currentGunModel = newGunContainer.container.transform.Find("Model");
             //currentFirePoint = currentGunModel.Find("FirePoint");
 
-            if (gunMap.TryGetValue(currentType, out GunReferenceContainer oldGunContainer))
-            {
-                oldGunContainer.gunObject.SetActive(false);
-            }
 
             onChangedGun?.Invoke(newGunContainer);
         }

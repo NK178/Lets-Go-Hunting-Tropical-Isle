@@ -129,5 +129,11 @@ public class PlayerManager : MonoBehaviour
         currentVerticalVelocity += jumpVelocity;
     }
 
+
+
+    public void DEBUG_TEST()
+    {
+        Debug.Log("PLAYER RESPONDED");
+    }
     
 }
