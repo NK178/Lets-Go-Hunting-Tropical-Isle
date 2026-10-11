@@ -162,7 +162,7 @@ GameObject:
   - component: {fileID: 11986484}
   - component: {fileID: 11986485}
   m_Layer: 0
-  m_Name: Signal Reciever
+  m_Name: Start Signal Reciever
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1239,7 +1239,7 @@ Transform:
   m_GameObject: {fileID: 972361796}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 130}
+  m_LocalPosition: {x: 76.1, y: 0, z: 130}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2615,13 +2615,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1113944356}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 89.5, y: 6.42, z: 249.6}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 110.9, y: 6.42, z: 203.3}
   m_LocalScale: {x: 34.72, y: 14.45, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1177050888}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!114 &1113944358
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2637,7 +2637,7 @@ MonoBehaviour:
   validTags:
   - Vehicle
   isReuseable: 0
-  signal: {fileID: 11400000, guid: be1073e7aafc0fb4aa6c2a8a8f00ba4d, type: 2}
+  signal: {fileID: 11400000, guid: 7bbe04d40f2f5eb42ae6d0cc7a409e34, type: 2}
 --- !u!65 &1113944359
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3413,6 +3413,7 @@ Transform:
   m_Children:
   - {fileID: 1076196168932038449}
   - {fileID: 11986484}
+  - {fileID: 1300858524}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &1294445269
@@ -3478,18 +3479,7 @@ MonoBehaviour:
   enginePower: 2000
   turnSpeed: 25
   turnSmoothness: 5
-  wheels:
-  - {fileID: 5514210230577613635}
-  - {fileID: 5514210230154541015}
-  - {fileID: 5514210230067374344}
-  - {fileID: 5514210230732528436}
-  wheelMeshes:
-  - {fileID: 3779459284067070584}
-  - {fileID: 9035563599743856659}
-  - {fileID: 7306723099568906590}
-  - {fileID: 5607016846505309760}
-  centerOfMass: {fileID: 5514210230925847367}
-  steeringWheel: {fileID: 365045271419755975}
+  carPartReference: {fileID: 1076196168932038450}
   debugIsDrivingEnabled: 0
 --- !u!114 &1294445273
 MonoBehaviour:
@@ -3517,8 +3507,70 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 282404248e201ed41889f5d2ef39978b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarAutoDriveManager
-  forwardCruiseSpeed: 30
-  turnCruiseSpeed: 15
+  carPartReference: {fileID: 1076196168932038450}
+  forwardCruiseSpeed: 20
+  turnCruiseSpeed: 30
+--- !u!1 &1300858523
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1300858524}
+  - component: {fileID: 1300858525}
+  m_Layer: 0
+  m_Name: End Signal Reciever
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1300858524
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1300858523}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1294445268}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1300858525
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1300858523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc6b4de5f29026f409e3c684a7a4ef5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SignalReciever
+  recieveSignals:
+  - {fileID: 11400000, guid: 7bbe04d40f2f5eb42ae6d0cc7a409e34, type: 2}
+  OnSignalRecieved:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1294445273}
+        m_TargetAssemblyTypeName: CarManager, Assembly-CSharp
+        m_MethodName: HandleSignalTrigger
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
 --- !u!1 &1392587543
 GameObject:
   m_ObjectHideFlags: 0
@@ -4350,7 +4402,7 @@ SphereCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -4508,7 +4560,7 @@ SphereCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -4588,7 +4640,7 @@ Transform:
   m_GameObject: {fileID: 2138014106}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 87.6, y: 1, z: 203.7}
+  m_LocalPosition: {x: 102.3, y: 1, z: 203.7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4610,7 +4662,7 @@ SphereCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -4671,6 +4723,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1076196168932038449}
+  - component: {fileID: 1076196168932038450}
   m_Layer: 0
   m_Name: Model
   m_TagString: Untagged
@@ -4764,6 +4817,32 @@ Transform:
   - {fileID: 5514210230925847367}
   m_Father: {fileID: 1294445268}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1076196168932038450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406654487997238667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c9edd00bafe2ab40895d9b5172bb9b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarPartReference
+  rb: {fileID: 1294445270}
+  steeringWheel: {fileID: 365045271419755975}
+  centerOfMass: {fileID: 5514210230925847367}
+  wheels:
+  - {fileID: 5514210230577613635}
+  - {fileID: 5514210230154541015}
+  - {fileID: 5514210230067374344}
+  - {fileID: 5514210230732528436}
+  wheelMeshes:
+  - {fileID: 3779459284067070584}
+  - {fileID: 9035563599743856659}
+  - {fileID: 7306723099568906590}
+  - {fileID: 5607016846505309760}
+  wheelColliders: []
 --- !u!23 &1143460105421116804
 MeshRenderer:
   m_ObjectHideFlags: 0

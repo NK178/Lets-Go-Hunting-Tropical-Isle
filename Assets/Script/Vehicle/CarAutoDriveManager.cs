@@ -6,6 +6,9 @@ public class CarAutoDriveManager : MonoBehaviour
 {
 
 
+    [Header("Reference")]
+    [SerializeField] private CarPartReference carPartReference;
+
     [Header("Car Settings")]
     [SerializeField] private float forwardCruiseSpeed;
     [SerializeField] private float turnCruiseSpeed;
@@ -52,9 +55,8 @@ public class CarAutoDriveManager : MonoBehaviour
 
         //For now to test i will do transform forward, but if need abit more realistic i can add in a tiny movement vector like the ship stuff 
 
-        if (currentCheckpoint == null)
+        if (currentCheckpoint == null || !isAutoDrivingEnabled)
         {
-            Debug.Log("NO CHECKPOINT");
             return;
         }
 
@@ -86,15 +88,20 @@ public class CarAutoDriveManager : MonoBehaviour
 
     private void OnCheckpointSet(DriveCheckpoint checkpoint)
     {
+        Debug.Log("CHECKPOINT LOADED");
         currentCheckpoint = checkpoint; 
     }
 
     private void OnCarModeChanged(CARMODE carMode)
     {
         if (carMode == CARMODE.PLAYER_DRIVE)
-            isAutoDrivingEnabled = true;
-        else if (carMode == CARMODE.AUTO_DRIVE)
             isAutoDrivingEnabled = false;
+        else if (carMode == CARMODE.AUTO_DRIVE)
+        {
+            isAutoDrivingEnabled = true;
+            carPartReference.ResetCarWheels(); 
+            carPartReference.ToggleKinematicMode(true); 
+        }
 
     }
 }
