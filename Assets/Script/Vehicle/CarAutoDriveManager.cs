@@ -19,15 +19,23 @@ public class CarAutoDriveManager : MonoBehaviour
     [SerializeField] private float forwardCruiseSpeed;
     [SerializeField] private float turnCruiseSpeed;
 
+
+    [Header("Transition Settings")]
+    [SerializeField] private float transitionDuration;
+
+
     private bool isAutoDrivingEnabled = false;
 
-    private DriveCheckpoint currentCheckpoint;    
+    private DriveCheckpoint currentCheckpoint;
     private Vector3 currentVelocity;
+    private Quaternion currentRotation;
 
     private float angularPower;
 
     private Vector3 startingVelocityOnSwitch;
-    private Quaternion startingRotationOnSwitch; 
+    private Quaternion startingRotationOnSwitch;
+
+    private IEnumerator transitionModeCoroutine = null;
 
     private void OnEnable()
     {
@@ -46,16 +54,61 @@ public class CarAutoDriveManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+
 
 
     }
+
+
+    //private void FixedUpdate()
+    //{
+
+    //    //For now to test i will do transform forward, but if need abit more realistic i can add in a tiny movement vector like the ship stuff 
+
+    //    if (currentCheckpoint == null || !isAutoDrivingEnabled)
+    //    {
+    //        return;
+    //    }
+
+    //    Debug.Log("DRIVING!!");
+
+    //    //Vector3 targetVelocity = transform.forward * forwardCruiseSpeed;
+
+    //    //float targetAngularPower = CalculateDrivingAngle();
+    //    //Quaternion targetAutoRotation = Quaternion.Euler(
+    //    //        transform.rotation.eulerAngles.x,
+    //    //        transform.rotation.eulerAngles.y + angularPower * Time.fixedDeltaTime,
+    //    //        transform.rotation.eulerAngles.z
+    //    //    );
+
+
+    //    ////if (transitionTimer < transitionDuration)
+    //    ////{
+    //    ////    transitionTimer += Time.fixedDeltaTime;
+    //    ////    float t = transitionTimer / transitionDuration;
+
+    //    ////    // Smooth velocity
+    //    ////    finalMoveVelocity = Vector3.Lerp(transitionStartVelocity, targetAutoVelocity, t);
+
+    //    ////    // Smooth rotation using Slerp (Spherical Linear Interpolation)
+    //    ////    transform.rotation = Quaternion.Slerp(transitionStartRotation, targetAutoRotation, t);
+    //    ////}
+
+
+    //    //Quaternion currentRotation = Quaternion.Euler(transform.rotation.eulerAngles.x,
+    //    //                                              transform.rotation.eulerAngles.y + angularPower * Time.deltaTime,
+    //    //                                              transform.rotation.eulerAngles.z);
+    //    transform.position += currentVelocity * Time.deltaTime;
+    //    //transform.rotation = currentRotation;
+    //}
+
+
 
 
     private void FixedUpdate()
@@ -70,49 +123,21 @@ public class CarAutoDriveManager : MonoBehaviour
 
         Debug.Log("DRIVING!!");
 
-        //Vector3 targetVelocity = transform.forward * forwardCruiseSpeed;
 
-        //float targetAngularPower = CalculateDrivingAngle();
-        //Quaternion targetAutoRotation = Quaternion.Euler(
-        //        transform.rotation.eulerAngles.x,
-        //        transform.rotation.eulerAngles.y + angularPower * Time.fixedDeltaTime,
-        //        transform.rotation.eulerAngles.z
-        //    );
+        if (transitionModeCoroutine == null)
+        {
+            CalculateAutoDrive();
+        }
 
-
-        ////if (transitionTimer < transitionDuration)
-        ////{
-        ////    transitionTimer += Time.fixedDeltaTime;
-        ////    float t = transitionTimer / transitionDuration;
-
-        ////    // Smooth velocity
-        ////    finalMoveVelocity = Vector3.Lerp(transitionStartVelocity, targetAutoVelocity, t);
-
-        ////    // Smooth rotation using Slerp (Spherical Linear Interpolation)
-        ////    transform.rotation = Quaternion.Slerp(transitionStartRotation, targetAutoRotation, t);
-        ////}
-
-
-        //Quaternion currentRotation = Quaternion.Euler(transform.rotation.eulerAngles.x,
-        //                                              transform.rotation.eulerAngles.y + angularPower * Time.deltaTime,
-        //                                              transform.rotation.eulerAngles.z);
         transform.position += currentVelocity * Time.deltaTime;
-        //transform.rotation = currentRotation;
+        transform.rotation = currentRotation;
     }
 
-
-
-    /// <summary>
-    /// 
-    /// Change to timer controle dway for easyer control 
-    /// 
-    /// transitionTimer += Time.fixedDeltaTime;
-    /// float t = transitionTimer / transitionDuration;
-    /// </summary>
 
     private IEnumerator TransitionToAutoDriveCoroutine()
     {
         float time = 0f;
+        float transitionTimer = 0f;
         bool shouldLoop = true;
 
         Debug.Log($"[Transition] Starting transition. Initial Velocity magnitude: {startingVelocityOnSwitch.magnitude}");
@@ -128,40 +153,43 @@ public class CarAutoDriveManager : MonoBehaviour
 
             Quaternion targetAutoRotation = Quaternion.Euler(
                 transform.rotation.eulerAngles.x,
-                transform.rotation.eulerAngles.y + CalculateDrivingAngle() * Time.fixedDeltaTime,
+                transform.rotation.eulerAngles.y + CalculateDrivingAngle() * Time.deltaTime,
                 transform.rotation.eulerAngles.z
             );
 
-            float dotProduct = Mathf.Abs(Quaternion.Dot(transform.rotation, targetAutoRotation));
 
-            bool isSpeedMet = Mathf.Abs(targetSpeed - currentSpeed) < 0.2f;
-            bool isRotationMet = dotProduct > 0.95f;
+            transitionTimer += Time.deltaTime;
+            time = transitionTimer / transitionDuration;
+            currentVelocity = Vector3.Lerp(startingVelocityOnSwitch, targetAutoVelocity, time);
+            currentRotation = Quaternion.Slerp(startingRotationOnSwitch, targetAutoRotation, time);
 
-            // Periodic logging to see progress without spamming every single frame
-            Debug.Log($"[Transitioning] Time: {time:F2}s | Speed Diff: {Mathf.Abs(targetSpeed - currentSpeed):F2} (Met: {isSpeedMet}) | Dot Product: {dotProduct:F3} (Met: {isRotationMet})");
-
-            if (isSpeedMet && isRotationMet)
-            {
-                // Fixed: Do NOT overwrite with starting velocity here, or it will snap backwards!
-                // Let it keep the final lerped velocity/rotation or assign targetAutoVelocity directly.
-                currentVelocity = targetAutoVelocity;
-                transform.rotation = targetAutoRotation;
-
-                Debug.Log("[Transition] Transition successfully completed!");
+            if (time > 1f)
                 shouldLoop = false;
-                yield break;
-            }
-            else
-            {
-                time += Time.deltaTime;
-                currentVelocity = Vector3.Lerp(startingVelocityOnSwitch, targetAutoVelocity, time);
-                transform.rotation = Quaternion.Slerp(startingRotationOnSwitch, targetAutoRotation, time);
-            }
 
-            yield return null; // Important: Make sure to yield per frame so Unity doesn't freeze in an infinite loop!
+            yield return null;
         }
+
+        isAutoDrivingEnabled = true;
+        transitionModeCoroutine = null;
     }
 
+
+    private void CalculateAutoDrive()
+    {
+
+        Vector3 targetVelocity = transform.forward * forwardCruiseSpeed;
+
+        float targetAngularPower = CalculateDrivingAngle();
+        Quaternion targetRotation  = Quaternion.Euler(
+                transform.rotation.eulerAngles.x,
+                transform.rotation.eulerAngles.y + targetAngularPower * Time.deltaTime,
+                transform.rotation.eulerAngles.z
+            );
+
+
+        currentVelocity = targetVelocity;
+        currentRotation = targetRotation;
+    }
 
 
 
@@ -305,7 +333,7 @@ public class CarAutoDriveManager : MonoBehaviour
         {
 
             startingVelocityOnSwitch = carPartReference.rb.linearVelocity;
-            startingRotationOnSwitch = transform.rotation; 
+            startingRotationOnSwitch = transform.rotation;
             isAutoDrivingEnabled = true;
             carPartReference.ResetCarWheels(); 
             carPartReference.ToggleKinematicMode(true);
@@ -324,7 +352,8 @@ public class CarAutoDriveManager : MonoBehaviour
             timer += Time.deltaTime;
             if (currentCheckpoint != null)
             {
-                StartCoroutine(TransitionToAutoDriveCoroutine());
+                transitionModeCoroutine = TransitionToAutoDriveCoroutine();
+                StartCoroutine(transitionModeCoroutine);
                 Debug.Log("LETS GO");
 
                 yield break;

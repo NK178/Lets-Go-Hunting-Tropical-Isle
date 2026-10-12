@@ -3508,8 +3508,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarAutoDriveManager
   carPartReference: {fileID: 1076196168932038450}
-  forwardCruiseSpeed: 20
-  turnCruiseSpeed: 30
+  carMoveSpeedAcceleration: 0
+  carTurnSpeedAcceleration: 0
+  forwardCruiseSpeed: 15
+  turnCruiseSpeed: 25
+  transitionDuration: 1.5
 --- !u!1 &1300858523
 GameObject:
   m_ObjectHideFlags: 0
