@@ -86,9 +86,14 @@ public class PlayerManager : MonoBehaviour
 
 
         if (debugFreezePlayerMovement || freezePlayerMovement)
-            finalVelocity = Vector3.zero; 
+        {
+            finalVelocity = Vector3.zero;
+        }
 
-        charController.Move(finalVelocity);
+
+        if (!freezePlayerMovement)
+            charController.Move(finalVelocity);
+
     }
 
 

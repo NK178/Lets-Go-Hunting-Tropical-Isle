@@ -1,11 +1,17 @@
 using System.Collections;
-using TMPro;
 using UnityEngine;
 
 public class GunShootingManager : MonoBehaviour
 {
 
+    //ig for now i will put this trail thingy here but see how ig 
+    [Header("References")]
+    [SerializeField] private TrailRenderer trailRenderer;
 
+    [Header("Gun Settings")]
+    [SerializeField] private float shootRaycastDistance = 80f;
+    [SerializeField] private float autoReloadTime = 0.3f;
+    [SerializeField] private float trailSpeed = 15;
 
 
     private GunReferenceContainer gunContainer; 
@@ -13,8 +19,7 @@ public class GunShootingManager : MonoBehaviour
 
 
     private IEnumerator fireWeaponCoroutine = null;
-
-
+    private IEnumerator reloadWeaponCoroutine = null;
 
     private int currentGunAmmo = 0; 
 
@@ -46,15 +51,41 @@ public class GunShootingManager : MonoBehaviour
 
     private void OnFireWeapon() {
 
-        if (isWeaponFiring || gunContainer == null)
+        if (isWeaponFiring || gunContainer == null || currentGunAmmo == 0)
             return;
-
 
         fireWeaponCoroutine = FireWeaponCoroutine(); 
         StartCoroutine(fireWeaponCoroutine);
+        currentGunAmmo--;
 
+        Debug.Log($"SHOOT CURR AMMO: {currentGunAmmo}");
+
+        if (currentGunAmmo == 0 && reloadWeaponCoroutine == null)
+        {
+            reloadWeaponCoroutine = ReloadWeaponCoroutine();
+            StartCoroutine(reloadWeaponCoroutine);
+        }
     }
 
+
+    private void HandleBulletTrail()
+    {
+        //TrailRenderer trail = Instantiate(bullet , currentFirePoint.transform);
+        //StartCoroutine(BulletTrailCoroutine(trail, currentFirePoint.forward));
+    }
+
+    private IEnumerator BulletTrailCoroutine(TrailRenderer trail, Vector3 direction)
+    {
+        float timer = 0;
+        while (timer < 1)
+        {
+            trail.transform.position += direction * trailSpeed * timer;
+            timer += Time.deltaTime / trail.time;
+            yield return null;
+        }
+
+        Destroy(trail.gameObject, trail.time);
+    }
 
 
     private IEnumerator FireWeaponCoroutine()
@@ -65,10 +96,17 @@ public class GunShootingManager : MonoBehaviour
         fireWeaponCoroutine = null;
     }
 
+    private IEnumerator ReloadWeaponCoroutine()
+    {
+        yield return new WaitForSeconds(autoReloadTime);
+        currentGunAmmo = gunContainer.gunData.magazineAmmo;
+        reloadWeaponCoroutine = null; 
+    }
 
     private void OnWeaponChanged(GunReferenceContainer newContainer)
     {
-        gunContainer = newContainer; 
+        gunContainer = newContainer;
+        currentGunAmmo = gunContainer.gunData.magazineAmmo; 
     }
 
 

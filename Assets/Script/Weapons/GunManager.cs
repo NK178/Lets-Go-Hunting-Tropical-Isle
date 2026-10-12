@@ -23,14 +23,10 @@ public class GunManager : MonoBehaviour
 
 
 
-    [Header("References")]
-    [SerializeField] private TrailRenderer bulletTrailPrefab;
 
-
-    [Header("Gun Settings")]
+    [Header("Gun")]
     [SerializeField] private GUNTYPE startingType;
-    [SerializeField] private float shootRaycastDistance = 80f;
-    [SerializeField] private float autoReloadTime = 0.3f;
+
 
 
     [Header("Guns")]
