@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class CarPartReference : MonoBehaviour
+public class CarDataReference : MonoBehaviour
 {
 
 
@@ -13,6 +13,9 @@ public class CarPartReference : MonoBehaviour
     public Transform[] wheelMeshes;
 
     public WheelCollider[] wheelColliders;
+
+
+    public Vector3 cachedVelocity; 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -64,5 +67,7 @@ public class CarPartReference : MonoBehaviour
         }
 
     }
+
+
 
 }

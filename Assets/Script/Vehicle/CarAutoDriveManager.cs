@@ -11,7 +11,7 @@ public class CarAutoDriveManager : MonoBehaviour
 
 
     [Header("Reference")]
-    [SerializeField] private CarPartReference carPartReference;
+    [SerializeField] private CarDataReference carDataReference;
 
     [Header("Car Settings")]
     [SerializeField] private float carMoveSpeedAcceleration;
@@ -131,6 +131,8 @@ public class CarAutoDriveManager : MonoBehaviour
 
         transform.position += currentVelocity * Time.deltaTime;
         transform.rotation = currentRotation;
+
+        carDataReference.cachedVelocity = currentVelocity; 
     }
 
 
@@ -138,18 +140,13 @@ public class CarAutoDriveManager : MonoBehaviour
     {
         float time = 0f;
         float transitionTimer = 0f;
-        bool shouldLoop = true;
 
-        Debug.Log($"[Transition] Starting transition. Initial Velocity magnitude: {startingVelocityOnSwitch.magnitude}");
-
-        while (shouldLoop)
+        while (time < 1f)
         {
             Vector3 targetAutoVelocity = transform.forward * forwardCruiseSpeed;
 
-            // Note: Using magnitude instead of sqrMagnitude for more intuitive debug reading, 
-            // but keeping your comparison logic intact
-            float currentSpeed = currentVelocity.magnitude;
-            float targetSpeed = targetAutoVelocity.magnitude;
+            float currentSpeed = currentVelocity.sqrMagnitude;
+            float targetSpeed = targetAutoVelocity.sqrMagnitude;
 
             Quaternion targetAutoRotation = Quaternion.Euler(
                 transform.rotation.eulerAngles.x,
@@ -162,9 +159,6 @@ public class CarAutoDriveManager : MonoBehaviour
             time = transitionTimer / transitionDuration;
             currentVelocity = Vector3.Lerp(startingVelocityOnSwitch, targetAutoVelocity, time);
             currentRotation = Quaternion.Slerp(startingRotationOnSwitch, targetAutoRotation, time);
-
-            if (time > 1f)
-                shouldLoop = false;
 
             yield return null;
         }
@@ -190,121 +184,6 @@ public class CarAutoDriveManager : MonoBehaviour
         currentVelocity = targetVelocity;
         currentRotation = targetRotation;
     }
-
-
-
-
-    //private IEnumerator TransitionToAutoDriveCoroutine()
-    //{
-    //    float time = 0f;
-    //    bool shouldLoop = true;
-
-    //    Debug.Log($"[Transition] Starting transition. Initial Velocity magnitude: {startingVelocityOnSwitch.magnitude}");
-
-    //    while (shouldLoop)
-    //    {
-    //        Vector3 targetAutoVelocity = transform.forward * forwardCruiseSpeed;
-
-    //        // Note: Using magnitude instead of sqrMagnitude for more intuitive debug reading, 
-    //        // but keeping your comparison logic intact
-    //        float currentSpeed = currentVelocity.magnitude;
-    //        float targetSpeed = targetAutoVelocity.magnitude;
-
-    //        Quaternion targetAutoRotation = Quaternion.Euler(
-    //            transform.rotation.eulerAngles.x,
-    //            transform.rotation.eulerAngles.y + CalculateDrivingAngle() * Time.fixedDeltaTime,
-    //            transform.rotation.eulerAngles.z
-    //        );
-
-    //        float dotProduct = Mathf.Abs(Quaternion.Dot(transform.rotation, targetAutoRotation));
-
-    //        bool isSpeedMet = Mathf.Abs(targetSpeed - currentSpeed) < 0.2f;
-    //        bool isRotationMet = dotProduct > 0.95f;
-
-    //        // Periodic logging to see progress without spamming every single frame
-    //        Debug.Log($"[Transitioning] Time: {time:F2}s | Speed Diff: {Mathf.Abs(targetSpeed - currentSpeed):F2} (Met: {isSpeedMet}) | Dot Product: {dotProduct:F3} (Met: {isRotationMet})");
-
-    //        if (isSpeedMet && isRotationMet)
-    //        {
-    //            // Fixed: Do NOT overwrite with starting velocity here, or it will snap backwards!
-    //            // Let it keep the final lerped velocity/rotation or assign targetAutoVelocity directly.
-    //            currentVelocity = targetAutoVelocity;
-    //            transform.rotation = targetAutoRotation;
-
-    //            Debug.Log("[Transition] Transition successfully completed!");
-    //            shouldLoop = false;
-    //            yield break;
-    //        }
-    //        else
-    //        {
-    //            time += Time.deltaTime;
-    //            currentVelocity = Vector3.Lerp(startingVelocityOnSwitch, targetAutoVelocity, time);
-    //            transform.rotation = Quaternion.Slerp(startingRotationOnSwitch, targetAutoRotation, time);
-    //        }
-
-    //        yield return null; // Important: Make sure to yield per frame so Unity doesn't freeze in an infinite loop!
-    //    }
-    //}
-
-
-    //private IEnumerator TransitionToAutoDriveCoroutine()
-    //{
-    //    float time = 0f;
-    //    bool shouldLoop = true; 
-    //    while (shouldLoop)
-    //    {
-    //        Vector3 targetAutoVelocity = transform.forward * forwardCruiseSpeed;
-    //        float currentSpeed = currentVelocity.sqrMagnitude;
-    //        float targetSpeed = targetAutoVelocity.sqrMagnitude;
-    //        Quaternion targetAutoRotation = Quaternion.Euler(
-    //                transform.rotation.eulerAngles.x,
-    //                transform.rotation.eulerAngles.y + CalculateDrivingAngle() * Time.fixedDeltaTime,
-    //                transform.rotation.eulerAngles.z
-    //            );
-    //        float dotProduct = Mathf.Abs(Quaternion.Dot(transform.rotation, targetAutoRotation));
-
-
-    //        bool isSpeedMet = Mathf.Abs(targetSpeed - currentSpeed) < 0.2f;
-    //        bool isRotationMet = dotProduct > 0.95f;
-    //        if (isSpeedMet && isRotationMet)
-    //        {
-    //            currentVelocity = startingVelocityOnSwitch;
-    //            transform.rotation = startingRotationOnSwitch;
-    //            shouldLoop = false;
-    //            yield break;
-    //        }
-    //        else
-    //        {
-    //            time += Time.deltaTime;
-    //            currentVelocity = Vector3.Lerp(startingVelocityOnSwitch, targetAutoVelocity, time);
-    //            transform.rotation = Quaternion.Slerp(startingRotationOnSwitch, targetAutoRotation, time);
-    //        }
-    //    }
-
-
-    //}
-
-    //private void FixedUpdate()
-    //{
-
-    //    //For now to test i will do transform forward, but if need abit more realistic i can add in a tiny movement vector like the ship stuff 
-
-    //    if (currentCheckpoint == null || !isAutoDrivingEnabled)
-    //    {
-    //        return;
-    //    }
-
-    //    Debug.Log("DRIVING!!");
-
-    //    currentVelocity = transform.forward * forwardCruiseSpeed;
-
-    //    angularPower = CalculateDrivingAngle();
-    //    Quaternion currentRotation = Quaternion.Euler(transform.rotation.eulerAngles.x,
-    //                                                  transform.rotation.eulerAngles.y + angularPower * Time.deltaTime,
-    //                                                  transform.rotation.eulerAngles.z);
-    //    transform.position += currentVelocity * Time.deltaTime;
-    //    transform.rotation = currentRotation;
-    //}
 
     private float CalculateDrivingAngle()
     {
@@ -332,11 +211,11 @@ public class CarAutoDriveManager : MonoBehaviour
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
 
-            startingVelocityOnSwitch = carPartReference.rb.linearVelocity;
+            startingVelocityOnSwitch = carDataReference.rb.linearVelocity;
             startingRotationOnSwitch = transform.rotation;
             isAutoDrivingEnabled = true;
-            carPartReference.ResetCarWheels(); 
-            carPartReference.ToggleKinematicMode(true);
+            carDataReference.ResetCarWheels(); 
+            carDataReference.ToggleKinematicMode(true);
             StartCoroutine(PollingForCheckpointCoroutine());
         }
 
@@ -364,26 +243,3 @@ public class CarAutoDriveManager : MonoBehaviour
 }
 
 
-
-//private void HandleAutoDrive()
-//{
-
-//    if (targetCheckpoint == null)
-//    {
-//        Debug.Log("NO CHECKPOINT");
-//        return;
-//    }
-
-//    Vector3 checkpointPos = targetCheckpoint.transform.position;
-//    //now how should i do this ??
-//    Vector3 directionVector = (checkpointPos - transform.position).normalized;
-
-//    propellerPower = shipWheel.GetPropellerCruiseSpeed();
-
-//    //havnet used this function b4 
-//    float angleToTarget = Vector3.SignedAngle(transform.forward, directionVector, Vector3.up);
-
-//    float rudderTurnAcceleration = shipWheel.GetRudderAcceleration();
-//    float rudderCruiseSpeed = shipWheel.GetRudderCruiseSpeed();
-//    angularPower = angleToTarget * rudderCruiseSpeed * Time.deltaTime;
-//}

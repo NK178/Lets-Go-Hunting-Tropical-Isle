@@ -1,34 +1,36 @@
 
-using System.Net.Sockets;
+using System.Collections;
 using UnityEngine;
+using static System.TimeZoneInfo;
 
 
 
 public class CarPlayerDriveManager : MonoBehaviour
 {
-    public float enginePower = 2000.0f; // Engine power
-    public float turnSpeed = 25.0f; // Maximum turn speed
-    public float turnSmoothness = 5.0f; // Turn smoothness
-    //public Transform[] wheels; // Array of Wheel Collider components
-    //public Transform[] wheelMeshes; // Array of wheel meshes
-    //public Transform centerOfMass; // Center of Mass point
-    //public GameObject steeringWheel;
+    public float enginePower = 2000.0f; 
+    public float turnSpeed = 25.0f; 
+    public float turnSmoothness = 5.0f; 
 
-    //private Rigidbody rb; // Car's Rigidbody component
     private float currentTurnAngle = 0.0f;
 
     private Vector2 currentMoveInput = Vector2.zero;
+    private Vector3 startingVelocityOnSwitch;
 
 
     [Header("References")]
-    [SerializeField] private CarPartReference carPartReference; 
+    [SerializeField] private CarDataReference carPartReference;
+
+    [Header("Transition Settings")]
+    [SerializeField] private float transitionDuration; 
 
     [Header("Debug")]
     [SerializeField] private bool debugIsDrivingEnabled;
 
+    private bool isManualDriveEnabled = false;
 
 
-    private bool isManualDriveEnabled = false; 
+    private Vector3 preservedVelocity;
+    private IEnumerator preserveMomentumCoroutine = null; 
 
     private void OnEnable()
     {
@@ -50,27 +52,20 @@ public class CarPlayerDriveManager : MonoBehaviour
     }
 
 
+
+    /// <summary>
+    /// 12/10 WORK ON BETTER TRANSITION BETWEEN MOVING STATES, PRESERVING MOMENTUM, PROB HAVE TO DO IT THROUGH THE 
+    /// </summary>
     void FixedUpdate()
     {
-        //for (int i = 0; i < wheels.Length; i++)
-        //{
-        //    WheelCollider wheelCollider = wheels[i].GetComponent<WheelCollider>();
-        //    Debug.Log("TORQUE: " + wheelCollider.motorTorque);
-        //}
-
 
         if (!debugIsDrivingEnabled && !isManualDriveEnabled)
             return;
 
-        //if (!isManualDriveEnabled)
-        //    return;
-
-
-        // Calculate turn angle
         float targetTurnAngle = currentMoveInput.x * turnSpeed;
         currentTurnAngle = Mathf.Lerp(currentTurnAngle, targetTurnAngle, Time.deltaTime * turnSmoothness);
-
         carPartReference.steeringWheel.transform.localEulerAngles = new Vector3(-64, 0, currentTurnAngle * 3);
+
 
         for (int i = 0; i < carPartReference.wheelColliders.Length; i++)
         {
@@ -84,9 +79,13 @@ public class CarPlayerDriveManager : MonoBehaviour
                 wheelCollider.steerAngle = 0f; // Other two wheels remain straight
             }
             // Wheels driving (forward/backward movement)
-            wheelCollider.motorTorque = currentMoveInput.y * enginePower;
 
-            // Rotate wheel meshes
+            //skip if preserveMomentum is still active 
+            if (preserveMomentumCoroutine == null)
+            {
+                wheelCollider.motorTorque = currentMoveInput.y * enginePower;
+            }
+
             Quaternion wheelRotation;
             Vector3 wheelPosition;
             wheelCollider.GetWorldPose(out wheelPosition, out wheelRotation);
@@ -95,55 +94,73 @@ public class CarPlayerDriveManager : MonoBehaviour
         }
 
 
+        //if (preserveMomentumCoroutine != null)
+        //{
+        //    Quaternion wheelRotation;
+        //    carPartReference.wheelColliders[0].GetWorldPose(out _, out wheelRotation);
+        //    Vector3 steerDirection = (wheelRotation * Vector3.forward).normalized;
+
+        //    float verticalVelocity = carPartReference.rb.linearVelocity.y;
+
+        //    Vector3 forcedVelocity = steerDirection * preservedVelocity.magnitude;
+        //    forcedVelocity.y = verticalVelocity; // Preserve gravity
+
+        //    // Apply it to the Rigidbody
+        //    carPartReference.rb.linearVelocity = forcedVelocity;
+
+        //    // Optional debug to check if it's steering correctly
+        //    // Debug.DrawRay(transform.position, steerDirection * 3f, Color.red);
+        //}
+
+
+        //if (preserveMomentumCoroutine != null)
+        //{
+        //    //Quaternion wheelRotation = Quaternion.identity;
+        //    //carPartReference.wheelColliders[0].GetWorldPose(out _, out wheelRotation);
+
+        //    carPartReference.rb.linearVelocity = preservedVelocity;
+
+        //    //    Vector3 rotationVector = wheelRotation.eulerAngles;
+        //    //    carPartReference.rb.linearVelocity = rotationVector * preservedVelocity.magnitude; 
+        //    //}
+
+        //}
+
+        ///TO CHANGE THIS METHOD TO MOTOR TORQUE 
+        if (preserveMomentumCoroutine != null)
+        {
+            carPartReference.rb.linearVelocity = preservedVelocity;
+        }
+
+
     }
 
-    //void FixedUpdate()
-    //{
-    //    //for (int i = 0; i < wheels.Length; i++)
-    //    //{
-    //    //    WheelCollider wheelCollider = wheels[i].GetComponent<WheelCollider>();
-    //    //    Debug.Log("TORQUE: " + wheelCollider.motorTorque);
-    //    //}
+
+    private IEnumerator PreserveVehicleMomentumAfterSwitch()
+    {
+
+        Vector3 initialVelocity = carPartReference.rb.linearVelocity;
+        float transitionTimer = 0f;
+        float time = 0f;
+
+        if (Mathf.Abs(preservedVelocity.sqrMagnitude - initialVelocity.sqrMagnitude) < 0.2f)
+            time = 1f;
+        while (time < 1f)
+        {
+
+            preservedVelocity = Vector3.Lerp(initialVelocity, Vector3.zero, time);
+            transitionTimer += Time.deltaTime;
+            time = transitionTimer / transitionDuration;
 
 
-    //    if (!debugIsDrivingEnabled && !isManualDriveEnabled)
-    //        return;
-
-    //    //if (!isManualDriveEnabled)
-    //    //    return;
+            //carPartReference.rb.linearVelocity = currentVelocity; 
+            yield return null; 
+        }
 
 
-    //    // Calculate turn angle
-    //    float targetTurnAngle = currentMoveInput.x * turnSpeed;
-    //    currentTurnAngle = Mathf.Lerp(currentTurnAngle, targetTurnAngle, Time.deltaTime * turnSmoothness);
-
-    //    carPartReference.steeringWheel.transform.localEulerAngles = new Vector3(-64, 0, currentTurnAngle * 3);
-
-    //    // Wheels rotation and steering
-    //    for (int i = 0; i < wheels.Length; i++)
-    //    {
-    //        WheelCollider wheelCollider = wheels[i].GetComponent<WheelCollider>();
-    //        if (i < 2) // First two wheels steer
-    //        {
-    //            wheelCollider.steerAngle = currentTurnAngle;
-    //        }
-    //        else
-    //        {
-    //            wheelCollider.steerAngle = 0f; // Other two wheels remain straight
-    //        }
-
-    //        // Wheels driving (forward/backward movement)
-    //        wheelCollider.motorTorque = currentMoveInput.y * enginePower;
-
-    //        // Rotate wheel meshes
-    //        Quaternion wheelRotation;
-    //        Vector3 wheelPosition;
-    //        wheelCollider.GetWorldPose(out wheelPosition, out wheelRotation);
-    //        wheelMeshes[i].position = wheelPosition;
-    //        wheelMeshes[i].rotation = wheelRotation;
-    //    }
-    //}
-
+        preserveMomentumCoroutine = null;
+        
+    }
 
     private void OnMove(Vector2 moveInput)
     {
@@ -152,14 +169,19 @@ public class CarPlayerDriveManager : MonoBehaviour
 
     private void OnCarModeChanged(CARMODE carMode)
     {
-        Debug.Log("AREU CALLING");
 
         if (carMode == CARMODE.PLAYER_DRIVE) {
-            Debug.Log("AREU CALLING");
-            //rb.linearVelocity = Vector3.zero;
+
+            startingVelocityOnSwitch = carPartReference.cachedVelocity;
+
             isManualDriveEnabled = true;
             carPartReference.ResetCarWheels();
             carPartReference.ToggleKinematicMode(false);
+
+            carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
+            preserveMomentumCoroutine = PreserveVehicleMomentumAfterSwitch();
+            StartCoroutine(preserveMomentumCoroutine);
+
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
             isManualDriveEnabled = false;
