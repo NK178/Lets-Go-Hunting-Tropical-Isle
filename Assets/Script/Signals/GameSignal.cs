@@ -3,9 +3,22 @@ using UnityEngine;
 
 public enum GAMESIGNALTYPE
 {
-    START_SECTION, 
+    START_SECTION,
     MID_SECTION,
     END_SECTION
+}
+
+//will contain the SO's unique ID for comparisions 
+[System.Serializable]
+public class SignalContainer
+{
+    public GAMESIGNALTYPE type;
+    public int id;
+    public SignalContainer(GAMESIGNALTYPE type, int id)
+    {
+        this.id = id;
+        this.type = type;
+    }
 }
 
 
@@ -14,19 +27,19 @@ public class GameSignal : ScriptableObject
 {
 
     [SerializeField] private GAMESIGNALTYPE gameSignalType;
-    private event Action<GAMESIGNALTYPE> OnSignalRaised;
+    private event Action<SignalContainer> OnSignalRaised;
 
     public void Raise()
     {
-        OnSignalRaised?.Invoke(gameSignalType);
+        OnSignalRaised?.Invoke(new SignalContainer(gameSignalType, GetInstanceID()));
     }
 
-    public void RegisterListener(Action<GAMESIGNALTYPE> listener)
+    public void RegisterListener(Action<SignalContainer> listener)
     {
         OnSignalRaised += listener;
     }
 
-    public void UnregisterListener(Action<GAMESIGNALTYPE> listener)
+    public void UnregisterListener(Action<SignalContainer> listener)
     {
         OnSignalRaised -= listener;
     }
@@ -41,49 +54,43 @@ public class GameSignal : ScriptableObject
 
 
 
+
+//using System;
+//using UnityEngine;
+
+//public enum GAMESIGNALTYPE
+//{
+//    START_SECTION, 
+//    MID_SECTION,
+//    END_SECTION
+//}
+
+
 //[CreateAssetMenu(fileName = "GameSignal", menuName = "Scriptable Objects/GameSignal")]
 //public class GameSignal : ScriptableObject
 //{
 
-//    [SerializeField] private GAMESIGNAL gamePhase;
-
-//    [SerializeField] private GAMESIGNAL gamePhase;
-//    private event Action<GAMESIGNAL> OnSignalRaised;
+//    [SerializeField] private GAMESIGNALTYPE gameSignalType;
+//    private event Action<GAMESIGNALTYPE> OnSignalRaised;
 
 //    public void Raise()
 //    {
-//        //Debug.Log("INVOKED SIGNAL");
-//        OnSignalRaised?.Invoke(gamePhase);
+//        OnSignalRaised?.Invoke(gameSignalType);
 //    }
 
-//    public void RegisterListener(Action<GAMESIGNAL> listener)
+//    public void RegisterListener(Action<GAMESIGNALTYPE> listener)
 //    {
 //        OnSignalRaised += listener;
 //    }
 
-//    public void UnregisterListener(Action<GAMESIGNAL> listener)
+//    public void UnregisterListener(Action<GAMESIGNALTYPE> listener)
 //    {
 //        OnSignalRaised -= listener;
 //    }
 
-//    public GAMESIGNAL GetSignalName()
+//    public GAMESIGNALTYPE GetSignalType()
 //    {
-//        return gamePhase; 
+//        return gameSignalType;
 //    }
 //}
 
-
-////USING THE START AND END FOR SUBSTRINGS KIDNA IMPORTANT
-////can consider changing the substring to STARTPHASE and ENDPHASE in the future i guess
-//public enum GAMESIGNAL { 
-//    START_SECTION_1_SWORDFISH,
-//    END_SECTION_1_SWORDFISH,
-//    START_SECTION2_INSECT_LEFTSIDE,
-//    MID_SECTION2_INSECT_RIGHTSIDE,
-//    END_SECTION2_INSECT,
-//    START_SECTION3_SHARK, 
-//    //PROB GONNA HAVE LOTS OF MID SECTIONS OR SMTH 
-//    //END_SECTION3_SHARK,
-//    END_AREA, //aka switch scene
-//    NUM_SIGNALS
-//}

@@ -202,7 +202,19 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1294445273}
         m_TargetAssemblyTypeName: CarManager, Assembly-CSharp
-        m_MethodName: HandleSignalTrigger
+        m_MethodName: OnSignalRecieved
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 1294445275}
+        m_TargetAssemblyTypeName: CarCombatManager, Assembly-CSharp
+        m_MethodName: OnSignalRecieved
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -892,6 +904,37 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &626677878
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 626677879}
+  m_Layer: 0
+  m_Name: Right Position
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &626677879
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 626677878}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.5, y: 3, z: -2.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 859526153}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &647345284
 GameObject:
   m_ObjectHideFlags: 0
@@ -1030,6 +1073,41 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &859526152
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 859526153}
+  m_Layer: 0
+  m_Name: Player Positions
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &859526153
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 859526152}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1290870110}
+  - {fileID: 1568486683}
+  - {fileID: 626677879}
+  - {fileID: 1658494182}
+  m_Father: {fileID: 1294445268}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!43 &877025380
 Mesh:
@@ -2492,7 +2570,7 @@ GameObject:
   - component: {fileID: 1066218839}
   m_Layer: 6
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2560,7 +2638,7 @@ MonoBehaviour:
   jumpForce: 20
   gravityForce: 45
   mouseSensitivity: {x: 0.06, y: 0.05}
-  debugFreezePlayerMovement: 1
+  debugFreezePlayerMovement: 0
 --- !u!143 &1066218840
 CharacterController:
   m_ObjectHideFlags: 0
@@ -2743,6 +2821,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1113944356}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1147703482
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1147703483}
+  m_Layer: 0
+  m_Name: SteeringWheelParent
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1147703483
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1147703482}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.13052616, y: 0, z: 0, w: 0.9914449}
+  m_LocalPosition: {x: -1.0644662, y: 2.9178767, z: 1.1055524}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4943056518992671522}
+  m_Father: {fileID: 8474960978964830492}
+  m_LocalEulerAnglesHint: {x: 15, y: 0, z: 0}
 --- !u!1 &1166790196
 GameObject:
   m_ObjectHideFlags: 0
@@ -3002,7 +3112,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1177050889}
         m_TargetAssemblyTypeName: DriveTrack, Assembly-CSharp
-        m_MethodName: RecieveSignal
+        m_MethodName: OnSignalRecieved
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -3375,6 +3485,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1245823799}
   m_Mesh: {fileID: 4300002, guid: 6f966b9a7c817ed49973b4a8762cbbdf, type: 3}
+--- !u!1 &1290870109
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1290870110}
+  m_Layer: 0
+  m_Name: Driver Position
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1290870110
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1290870109}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.755, y: 3.107, z: -0.137}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 859526153}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1294445267
 GameObject:
   m_ObjectHideFlags: 0
@@ -3389,6 +3530,7 @@ GameObject:
   - component: {fileID: 1294445272}
   - component: {fileID: 1294445274}
   - component: {fileID: 1294445273}
+  - component: {fileID: 1294445275}
   m_Layer: 0
   m_Name: Vehicle
   m_TagString: Vehicle
@@ -3412,6 +3554,7 @@ Transform:
   - {fileID: 1076196168932038449}
   - {fileID: 11986484}
   - {fileID: 1300858524}
+  - {fileID: 859526153}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &1294445269
@@ -3478,6 +3621,7 @@ MonoBehaviour:
   turnSpeed: 25
   turnSmoothness: 5
   carPartReference: {fileID: 1076196168932038450}
+  playerDrivePosition: {fileID: 1290870109}
   transitionDuration: 10
   debugIsDrivingEnabled: 0
 --- !u!114 &1294445273
@@ -3512,6 +3656,26 @@ MonoBehaviour:
   forwardCruiseSpeed: 15
   turnCruiseSpeed: 25
   transitionDuration: 1.5
+--- !u!114 &1294445275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1294445267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08914a69adc40a749a658aa40ca0f332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarCombatManager
+  positionReference: {fileID: 11400000, guid: 4584d7d8d0542cd41a6477f189afcf8f, type: 2}
+  combatPositionsList:
+  - type: 0
+    position: {fileID: 1658494181}
+  - type: 1
+    position: {fileID: 1568486682}
+  - type: 2
+    position: {fileID: 626677878}
 --- !u!1 &1300858523
 GameObject:
   m_ObjectHideFlags: 0
@@ -3563,7 +3727,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1294445273}
         m_TargetAssemblyTypeName: CarManager, Assembly-CSharp
-        m_MethodName: HandleSignalTrigger
+        m_MethodName: OnSignalRecieved
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4232,6 +4396,37 @@ MonoBehaviour:
   - Vehicle
   isReuseable: 0
   signal: {fileID: 11400000, guid: be1073e7aafc0fb4aa6c2a8a8f00ba4d, type: 2}
+--- !u!1 &1568486682
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1568486683}
+  m_Layer: 0
+  m_Name: Left Position
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1568486683
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1568486682}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.5, y: 3, z: -2.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 859526153}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1630567118
 GameObject:
   m_ObjectHideFlags: 0
@@ -4322,6 +4517,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1630567118}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1658494181
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1658494182}
+  m_Layer: 0
+  m_Name: Back Position
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1658494182
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1658494181}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 0, y: 3, z: -3.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 859526153}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1 &1659571774
 GameObject:
   m_ObjectHideFlags: 0
@@ -4832,7 +5058,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarPartReference
   rb: {fileID: 1294445270}
-  steeringWheel: {fileID: 365045271419755975}
+  steeringWheel: {fileID: 1147703482}
   centerOfMass: {fileID: 5514210230925847367}
   wheels:
   - {fileID: 5514210230577613635}
@@ -5480,13 +5706,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 365045271419755975}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.0644662, y: 2.9178767, z: 1.1055524}
+  m_LocalRotation: {x: -0.13052624, y: 0, z: 0, w: 0.9914449}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8474960978964830492}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_Father: {fileID: 1147703483}
+  m_LocalEulerAnglesHint: {x: -15, y: 0, z: 0}
 --- !u!137 &5041429712022373950
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
@@ -6479,7 +6705,7 @@ Transform:
   - {fileID: 2547720109796298547}
   - {fileID: 4862542787553150985}
   - {fileID: 8079639094552886422}
-  - {fileID: 4943056518992671522}
+  - {fileID: 1147703483}
   m_Father: {fileID: 1076196168932038449}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8551225629135197178

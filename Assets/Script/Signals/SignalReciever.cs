@@ -1,6 +1,10 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+
+
+
 
 public class SignalReciever : MonoBehaviour
 {
@@ -8,9 +12,9 @@ public class SignalReciever : MonoBehaviour
 
     [SerializeField] private GameSignal[] recieveSignals;
 
-    public UnityEvent<GAMESIGNALTYPE> OnSignalRecieved;
+    //public UnityEvent<GAMESIGNALTYPE> OnSignalRecieved;
 
-
+    public UnityEvent<SignalContainer> OnSignalRecieved;
 
     private void OnEnable()
     {
@@ -40,11 +44,11 @@ public class SignalReciever : MonoBehaviour
     {
 
     }
-
-    private void RespondToSignal(GAMESIGNALTYPE gamePhase)
+    
+    private void RespondToSignal(SignalContainer signalContainer)
     {
-        //Debug.Log("RECIEVED SIGNAL");
-        OnSignalRecieved?.Invoke(gamePhase);
+
+        OnSignalRecieved?.Invoke(signalContainer);
     }
 
     //useful function 

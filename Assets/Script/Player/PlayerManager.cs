@@ -1,4 +1,5 @@
 
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerManager : MonoBehaviour
@@ -31,16 +32,21 @@ public class PlayerManager : MonoBehaviour
     private float currentXRotation;
 
 
+    private bool freezePlayerMovement;
+    private bool freezePlayerRotation; 
+
     private void OnEnable()
     {
         InputManager.onMove += OnMove;
-        InputManager.onSpacebar += OnJump; 
+        InputManager.onSpacebar += OnJump;
+        CarManager.onCarModeChanged += OnCarModeChanged; 
     }
 
     private void OnDisable()
     {
         InputManager.onMove -= OnMove;
-        InputManager.onSpacebar += OnJump;
+        InputManager.onSpacebar -= OnJump;
+        CarManager.onCarModeChanged -= OnCarModeChanged;
 
     }
 
@@ -79,7 +85,7 @@ public class PlayerManager : MonoBehaviour
         Vector3 finalVelocity = (horizontalVelocity + finalVerticalVelocity);
 
 
-        if (debugFreezePlayerMovement)
+        if (debugFreezePlayerMovement || freezePlayerMovement)
             finalVelocity = Vector3.zero; 
 
         charController.Move(finalVelocity);
@@ -112,12 +118,10 @@ public class PlayerManager : MonoBehaviour
         return output;
     }
 
-
     private void OnMove(Vector2 moveInput)
     {
         currentMoveInput = moveInput;
     }
-
 
     private void OnJump()
     {
@@ -129,7 +133,23 @@ public class PlayerManager : MonoBehaviour
         currentVerticalVelocity += jumpVelocity;
     }
 
+    private void OnCarModeChanged(CARMODE carmode)
+    {
+        if (carmode == CARMODE.AUTO_DRIVE)
+        {
+            //need to toggle off to move position 
+            charController.enabled = false; 
+            freezePlayerMovement = true; 
+        }
+        else if (carmode == CARMODE.PLAYER_DRIVE)
+        {
 
+            charController.enabled = false;
+            freezePlayerMovement = true;
+
+        }
+
+    }
 
     public void DEBUG_TEST()
     {

@@ -1,9 +1,7 @@
 
 using System.Collections;
-using System.Linq;
 using UnityEngine;
-using UnityEngine.Rendering;
-using static System.TimeZoneInfo;
+
 
 
 public class CarAutoDriveManager : MonoBehaviour

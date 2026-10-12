@@ -1,5 +1,6 @@
 
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using static System.TimeZoneInfo;
 
@@ -19,6 +20,7 @@ public class CarPlayerDriveManager : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private CarDataReference carPartReference;
+    [SerializeField] private GameObject playerDrivePosition; 
 
     [Header("Transition Settings")]
     [SerializeField] private float transitionDuration; 
@@ -30,7 +32,9 @@ public class CarPlayerDriveManager : MonoBehaviour
 
 
     private Vector3 preservedVelocity;
-    private IEnumerator preserveMomentumCoroutine = null; 
+    private IEnumerator preserveMomentumCoroutine = null;
+
+    private GameObject playerReference;
 
     private void OnEnable()
     {
@@ -47,8 +51,9 @@ public class CarPlayerDriveManager : MonoBehaviour
 
     void Start()
     {
-        //rb = GetComponent<Rigidbody>();
-        //rb.centerOfMass = centerOfMass.localPosition; // Set center of mass
+
+        playerReference = GameObject.FindGameObjectWithTag("Player");
+
     }
 
 
@@ -64,7 +69,7 @@ public class CarPlayerDriveManager : MonoBehaviour
 
         float targetTurnAngle = currentMoveInput.x * turnSpeed;
         currentTurnAngle = Mathf.Lerp(currentTurnAngle, targetTurnAngle, Time.deltaTime * turnSmoothness);
-        carPartReference.steeringWheel.transform.localEulerAngles = new Vector3(-64, 0, currentTurnAngle * 3);
+        carPartReference.steeringWheel.transform.localEulerAngles = new Vector3(0, 0, -currentTurnAngle * 3);
 
 
         for (int i = 0; i < carPartReference.wheelColliders.Length; i++)
@@ -118,7 +123,7 @@ public class CarPlayerDriveManager : MonoBehaviour
         //    //Quaternion wheelRotation = Quaternion.identity;
         //    //carPartReference.wheelColliders[0].GetWorldPose(out _, out wheelRotation);
 
-        //    carPartReference.rb.linearVelocity = preservedVelocity;
+        //    carPartReference.rb.linearVelocity = preservedVelocity;   
 
         //    //    Vector3 rotationVector = wheelRotation.eulerAngles;
         //    //    carPartReference.rb.linearVelocity = rotationVector * preservedVelocity.magnitude; 
@@ -181,6 +186,10 @@ public class CarPlayerDriveManager : MonoBehaviour
             carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
             preserveMomentumCoroutine = PreserveVehicleMomentumAfterSwitch();
             StartCoroutine(preserveMomentumCoroutine);
+
+            playerReference.transform.parent = transform;
+            playerReference.transform.position = playerDrivePosition.transform.position;
+
 
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
