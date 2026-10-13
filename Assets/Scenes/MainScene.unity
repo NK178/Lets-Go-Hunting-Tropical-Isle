@@ -149,6 +149,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1246125841}
+  - {fileID: 1947615053}
   m_Father: {fileID: 15661629}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &11986483
@@ -269,6 +270,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c08f0a6692d62648ae72bcde238b54f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunShootingManager
+  trailRenderer: {fileID: 6731324645718166528, guid: 9511c9c2e85e05344a5e27683b4eac84, type: 3}
+  firepointTag: FirePoint
+  shootRaycastDistance: 80
+  autoReloadTime: 0.3
+  trailSpeed: 15
 --- !u!114 &12291939
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -281,10 +287,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: acb2f09c8bdcaae40b8ef38042d3153f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunManager
-  bulletTrailPrefab: {fileID: 0}
   startingType: 0
-  shootRaycastDistance: 80
-  autoReloadTime: 0.3
   containerList:
   - gunData: {fileID: 11400000, guid: 3faee9c69cb192643bc94f7bed65b162, type: 2}
     gunObject: {fileID: 6302279}
@@ -4807,6 +4810,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DriveCheckpoint
   orderIndex: 0
+--- !u!1 &1947615052
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1947615053}
+  m_Layer: 0
+  m_Name: FirePoint
+  m_TagString: FirePoint
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1947615053
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1947615052}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0.986}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6302280}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2077353125
 GameObject:
   m_ObjectHideFlags: 0

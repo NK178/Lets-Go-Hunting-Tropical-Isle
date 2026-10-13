@@ -9,6 +9,7 @@ public class GunShootingManager : MonoBehaviour
     [SerializeField] private TrailRenderer trailRenderer;
 
     [Header("Gun Settings")]
+    [SerializeField] private string firepointTag; 
     [SerializeField] private float shootRaycastDistance = 80f;
     [SerializeField] private float autoReloadTime = 0.3f;
     [SerializeField] private float trailSpeed = 15;
@@ -16,7 +17,7 @@ public class GunShootingManager : MonoBehaviour
 
     private GunReferenceContainer gunContainer; 
     private bool isWeaponFiring = false;
-
+    private GameObject currentFirePoint; 
 
     private IEnumerator fireWeaponCoroutine = null;
     private IEnumerator reloadWeaponCoroutine = null;
@@ -57,7 +58,7 @@ public class GunShootingManager : MonoBehaviour
         fireWeaponCoroutine = FireWeaponCoroutine(); 
         StartCoroutine(fireWeaponCoroutine);
         currentGunAmmo--;
-
+        isWeaponFiring = true;
         Debug.Log($"SHOOT CURR AMMO: {currentGunAmmo}");
 
         if (currentGunAmmo == 0 && reloadWeaponCoroutine == null)
@@ -65,13 +66,15 @@ public class GunShootingManager : MonoBehaviour
             reloadWeaponCoroutine = ReloadWeaponCoroutine();
             StartCoroutine(reloadWeaponCoroutine);
         }
+
+        HandleBulletTrail();    
     }
 
 
     private void HandleBulletTrail()
     {
-        //TrailRenderer trail = Instantiate(bullet , currentFirePoint.transform);
-        //StartCoroutine(BulletTrailCoroutine(trail, currentFirePoint.forward));
+        TrailRenderer trail = Instantiate(trailRenderer, currentFirePoint.transform);
+        StartCoroutine(BulletTrailCoroutine(trail, currentFirePoint.transform.forward));
     }
 
     private IEnumerator BulletTrailCoroutine(TrailRenderer trail, Vector3 direction)
@@ -90,7 +93,7 @@ public class GunShootingManager : MonoBehaviour
 
     private IEnumerator FireWeaponCoroutine()
     {
-        isWeaponFiring = true;
+
         yield return new WaitForSeconds(gunContainer.gunData.fireRate);
         isWeaponFiring = false;
         fireWeaponCoroutine = null;
@@ -107,6 +110,14 @@ public class GunShootingManager : MonoBehaviour
     {
         gunContainer = newContainer;
         currentGunAmmo = gunContainer.gunData.magazineAmmo; 
+
+        foreach(Transform child in gunContainer.gunObject.transform)
+        {
+            if (child.tag == firepointTag)
+            {
+                currentFirePoint = child.gameObject; 
+            }
+        }
     }
 
 

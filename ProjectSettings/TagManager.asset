@@ -5,6 +5,7 @@ TagManager:
   serializedVersion: 3
   tags:
   - Vehicle
+  - FirePoint
   layers:
   - Default
   - TransparentFX
