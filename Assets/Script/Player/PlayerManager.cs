@@ -1,5 +1,4 @@
 
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerManager : MonoBehaviour
@@ -56,15 +55,18 @@ public class PlayerManager : MonoBehaviour
     {
         currentYRotation = transform.rotation.eulerAngles.y;
         currentXRotation = playerHead.transform.rotation.eulerAngles.x;
+
+
     }
 
     // Update is called once per frame
     void Update()
     {
+        if (freezePlayerRotation)
+            return;
 
         Quaternion bodyRotation = CalculateYawRotation();
         Quaternion headRotation = CalculatePitchRotation();
-
 
         transform.rotation = bodyRotation;
         playerHead.transform.localRotation = headRotation;
@@ -144,7 +146,8 @@ public class PlayerManager : MonoBehaviour
         {
             //need to toggle off to move position 
             charController.enabled = false; 
-            freezePlayerMovement = true; 
+            freezePlayerMovement = true;
+            freezePlayerRotation = true; 
         }
         else if (carmode == CARMODE.PLAYER_DRIVE)
         {
@@ -154,6 +157,14 @@ public class PlayerManager : MonoBehaviour
 
         }
 
+    }
+
+
+    //I gotta create this method as now i need to manage head rotation as well, for now this head rotation will be reset to default 
+    public void RotateEntireBody(Vector3 eulerAngles)
+    {
+        playerHead.transform.localRotation = Quaternion.identity;
+        transform.rotation = Quaternion.Euler(eulerAngles); 
     }
 
     public void DEBUG_TEST()

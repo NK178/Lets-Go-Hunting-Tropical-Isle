@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -33,7 +34,8 @@ public class GunManager : MonoBehaviour
     [SerializeField] private List<GunReferenceContainer> containerList;
 
 
-    public static Action<GunReferenceContainer> onChangedGun; 
+    public static Action<GunReferenceContainer> onChangedGun;
+    public static Action<bool> onEnableGun;
 
     private Dictionary<GUNTYPE, GunReferenceContainer> gunMap;
 
@@ -56,6 +58,16 @@ public class GunManager : MonoBehaviour
 
 
 
+    private void OnEnable()
+    {
+        CarManager.onCarModeChanged += OnCarModeChanged;
+    }
+
+    private void OnDisable()
+    {
+        CarManager.onCarModeChanged -= OnCarModeChanged;
+
+    }
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -99,4 +111,19 @@ public class GunManager : MonoBehaviour
         }
     }
 
+
+    private void OnCarModeChanged(CARMODE carMode)
+    {
+        if (carMode == CARMODE.AUTO_DRIVE)
+        {
+            onEnableGun?.Invoke(true); 
+        }
+        else if (carMode == CARMODE.PLAYER_DRIVE)
+        {
+            onEnableGun?.Invoke(false);
+        }
+    }
+
+
+    
 }

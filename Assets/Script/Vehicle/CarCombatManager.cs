@@ -36,7 +36,8 @@ public class CarCombatManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+
+
     }
 
     public void OnSignalRecieved(SignalContainer signalContainer)
@@ -73,7 +74,11 @@ public class CarCombatManager : MonoBehaviour
         {
             playerReference.transform.parent = transform;
             playerReference.transform.position = targetPosition.transform.position;
-            Debug.Log($"PLAYER POS: {playerReference.transform.position} TARGETPOS: {targetPosition.transform.position}");
+
+
+            //works for now 
+            playerReference.GetComponent<PlayerManager>().RotateEntireBody(targetPosition.transform.eulerAngles);
+            //playerReference.transform.rotation = Quaternion.Euler(targetPosition.transform.eulerAngles);
 
         }
     }

@@ -58,13 +58,19 @@ public class CarManager : MonoBehaviour
         //}
 
         carMode = newCarMode;
-        onCarModeChanged?.Invoke(newCarMode); 
+        onCarModeChanged?.Invoke(newCarMode);
+
+        if (carMode == CARMODE.PLAYER_DRIVE)
+            UIEventBus.onMouseLockStatus?.Invoke(true);
+        else if (carMode == CARMODE.AUTO_DRIVE)
+            UIEventBus.onMouseLockStatus?.Invoke(false);
+
     }
 
 
     //public void HandleSignalTrigger(GAMESIGNALTYPE signalType)
     //{
-        
+
     //    if (signalType == GAMESIGNALTYPE.START_SECTION)
     //    {
     //        SwitchCarMode(CARMODE.AUTO_DRIVE);
