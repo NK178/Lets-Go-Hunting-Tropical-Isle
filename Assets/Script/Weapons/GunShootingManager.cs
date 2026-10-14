@@ -65,6 +65,10 @@ public class GunShootingManager : MonoBehaviour
     void Update()
     {
 
+
+        if (gunContainer == null || gunContainer.gunObject == null)
+            return; 
+
         //to make nicer 
 
         Vector3 newRotation = Vector3.zero;

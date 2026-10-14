@@ -49,12 +49,9 @@ public class TempNetworkSpawner : MonoBehaviour
 
     void StartHost()
     {
-        GameObject instance = Instantiate(vehicle, new Vector3(0, 3, 0), Quaternion.identity);
-
-        NetworkObject netObj = instance.GetComponent<NetworkObject>();
-        netObj.Spawn(); 
-
+        NetworkManager.Singleton.OnServerStarted += SpawningEvent;
         NetworkManager.Singleton.StartHost();
+
         DeactivateButtons();
     }
 
@@ -63,5 +60,13 @@ public class TempNetworkSpawner : MonoBehaviour
         UIContainer.gameObject.SetActive(false);
         m_StartHostButton.interactable = false;
         m_StartClientButton.interactable = false;
+    }
+
+    private void SpawningEvent()
+    {
+        GameObject instance = Instantiate(vehicle, new Vector3(0, 3, 0), Quaternion.identity);
+
+        NetworkObject netObj = instance.GetComponent<NetworkObject>();
+        netObj.Spawn();
     }
 }

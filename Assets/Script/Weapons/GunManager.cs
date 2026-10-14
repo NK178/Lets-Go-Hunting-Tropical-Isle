@@ -58,16 +58,16 @@ public class GunManager : MonoBehaviour
 
 
 
-    private void OnEnable()
-    {
-        CarManager.onCarModeChanged += OnCarModeChanged;
-    }
+    //private void OnEnable()
+    //{
+    //    CarManager.onCarModeChanged += OnCarModeChanged;
+    //}
 
-    private void OnDisable()
-    {
-        CarManager.onCarModeChanged -= OnCarModeChanged;
+    //private void OnDisable()
+    //{
+    //    CarManager.onCarModeChanged -= OnCarModeChanged;
 
-    }
+    //}
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created

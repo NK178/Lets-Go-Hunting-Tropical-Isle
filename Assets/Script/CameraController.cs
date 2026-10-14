@@ -45,7 +45,7 @@ public class CameraController : MonoBehaviour
     void Awake()
     {
 
-        ChangeCamera(CAMERATYPE.FIRST_PERSON);
+        //ChangeCamera(CAMERATYPE.FIRST_PERSON);
     }
 
 
