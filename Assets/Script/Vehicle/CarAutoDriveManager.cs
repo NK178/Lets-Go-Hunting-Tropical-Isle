@@ -100,7 +100,8 @@ public class CarAutoDriveManager : MonoBehaviour
 
 
     //    //Quaternion currentRotation = Quaternion.Euler(transform.rotation.eulerAngles.x,
-    //    //                                              transform.rotation.eulerAngles.y + angularPower * Time.deltaTime,
+    //    //                                              transform.rotation.eulerAngles.y + angularPower *
+    //    ,
     //    //                                              transform.rotation.eulerAngles.z);
     //    transform.position += currentVelocity * Time.deltaTime;
     //    //transform.rotation = currentRotation;

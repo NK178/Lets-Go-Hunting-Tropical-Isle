@@ -37,20 +37,15 @@ public class CameraController : MonoBehaviour
     public static Action<Transform> onCameraTransformChanged;
     public static Action<Vector2> onMouseMoved;
 
-   
-    
-
     private bool cameraLockRotate = false;
 
     private Transform shipShootPointTransform;
 
 
-  
     void Awake()
     {
 
         ChangeCamera(CAMERATYPE.FIRST_PERSON);
-
     }
 
 

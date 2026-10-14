@@ -32,7 +32,7 @@ public class CarManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        SwitchCarMode(CARMODE.PLAYER_DRIVE);
+        //SwitchCarMode(CARMODE.PLAYER_DRIVE);
     }
 
     // Update is called once per frame
