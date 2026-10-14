@@ -45,7 +45,7 @@ public class CameraController : MonoBehaviour
     private Transform shipShootPointTransform;
 
 
-
+  
     void Awake()
     {
 
