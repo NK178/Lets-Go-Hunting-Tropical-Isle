@@ -1,12 +1,13 @@
 
 using System.Collections;
 using TMPro;
+using Unity.Netcode;
 using UnityEngine;
 using static System.TimeZoneInfo;
 
 
 
-public class CarPlayerDriveManager : MonoBehaviour
+public class CarPlayerDriveManager : NetworkBehaviour
 {
     public float enginePower = 2000.0f; 
     public float turnSpeed = 25.0f; 
@@ -174,6 +175,7 @@ public class CarPlayerDriveManager : MonoBehaviour
 
     private void OnCarModeChanged(CARMODE carMode)
     {
+        Debug.Log("ARE U RECIEVING");
 
         if (carMode == CARMODE.PLAYER_DRIVE) {
 
@@ -187,13 +189,36 @@ public class CarPlayerDriveManager : MonoBehaviour
             preserveMomentumCoroutine = PreserveVehicleMomentumAfterSwitch();
             StartCoroutine(preserveMomentumCoroutine);
 
-            playerReference.transform.parent = transform;
-            playerReference.transform.position = playerDrivePosition.transform.position;
+            if (IsServer)
+            {
+                SetDriverSeat(); 
+            }
+            else
+            {
+                SetPassengerLocationRpc();
+            }
+            //playerReference.transform.parent = transform;
+            //playerReference.transform.position = playerDrivePosition.transform.position;
 
 
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
             isManualDriveEnabled = false;
+
+    }
+
+    private void SetDriverSeat()
+    {
+        Debug.Log("DRIVER SEAT");
+    }
+
+
+    [Rpc(SendTo.NotServer)]
+    private void SetPassengerLocationRpc()
+    {
+        Debug.Log("PASSENGER SEAT");
+        //playerReference.transform.parent = transform;
+        //playerReference.transform.position = playerDrivePosition.transform.position;
 
     }
 

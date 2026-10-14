@@ -74,14 +74,14 @@ public class GunManager : MonoBehaviour
     void Start()
     {
 
-        gunMap = new Dictionary<GUNTYPE, GunReferenceContainer>();
-        foreach (GunReferenceContainer container in containerList)
-        {
-            container.gunObject.SetActive(false); 
-            gunMap.Add(container.gunData.type, container);  
-        }
-        currentType = GUNTYPE.NUM_TYPE;
-        ChangeGun(startingType);
+        //gunMap = new Dictionary<GUNTYPE, GunReferenceContainer>();
+        //foreach (GunReferenceContainer container in containerList)
+        //{
+        //    container.gunObject.SetActive(false); 
+        //    gunMap.Add(container.gunData.type, container);  
+        //}
+        //currentType = GUNTYPE.NUM_TYPE;
+        //ChangeGun(startingType);
     }
 
     // Update is called once per frame

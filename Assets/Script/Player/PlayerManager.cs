@@ -85,10 +85,10 @@ public class PlayerManager : NetworkBehaviour
     private void FixedUpdate()
     {
 
-        Debug.Log("ARE U CALLING");
+        //Debug.Log("ARE U CALLING");
         if (!IsOwner)
             return;
-        Debug.Log("ARE U OWNER?");
+        //Debug.Log("ARE U OWNER?");
 
         if (!charController.isGrounded)
             currentVerticalVelocity.y -= gravityForce * Time.fixedDeltaTime;
@@ -106,7 +106,7 @@ public class PlayerManager : NetworkBehaviour
             finalVelocity = Vector3.zero;
         }
 
-        Debug.Log("VELOCITY: "  + finalVelocity);
+        //Debug.Log("VELOCITY: "  + finalVelocity);
         if (!freezePlayerMovement)
             charController.Move(finalVelocity);
 

@@ -13,7 +13,7 @@ public class TempNetworkSpawner : MonoBehaviour
 {
     [Tooltip("Network things that are required to spawn in.")]
     [Header("References")]
-    //[SerializeField] private GameObject inputManagerPrefab; 
+    [SerializeField] private GameObject vehicle;
 
     [SerializeField] private GameObject UIContainer; 
     [SerializeField]
@@ -49,6 +49,11 @@ public class TempNetworkSpawner : MonoBehaviour
 
     void StartHost()
     {
+        GameObject instance = Instantiate(vehicle, new Vector3(0, 3, 0), Quaternion.identity);
+
+        NetworkObject netObj = instance.GetComponent<NetworkObject>();
+        netObj.Spawn(); 
+
         NetworkManager.Singleton.StartHost();
         DeactivateButtons();
     }

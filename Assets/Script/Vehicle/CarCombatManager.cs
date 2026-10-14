@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 
 
@@ -55,18 +56,20 @@ public class CarCombatManager : MonoBehaviour
         }
     }
 
-    
+
+
+
     public void SetPlayerLocation(COMBATPOS combatType)
     {
 
-        GameObject targetPosition = null; 
+        GameObject targetPosition = null;
 
-        foreach(CombatPosition comb in combatPositionsList)
+        foreach (CombatPosition comb in combatPositionsList)
         {
             if (comb.type == combatType)
             {
                 targetPosition = comb.position;
-                break; 
+                break;
             }
         }
 
