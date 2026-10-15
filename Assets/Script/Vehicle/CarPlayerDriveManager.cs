@@ -199,7 +199,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
             if (IsServer)
             {
-                AssignDriver(); 
+                TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
             }
             else
             {
@@ -241,24 +241,27 @@ public class CarPlayerDriveManager : NetworkBehaviour
         }
     }
 
-
-    private void AssignDriver()
-    {
-        TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
-    }
-
     private void TeleportPlayerToSeat(GameObject player, Transform seat)
     {
         if (player.TryGetComponent<NetworkTransform>(out var netTransform))
         {
-            netTransform.Teleport(seat.position, seat.rotation, player.transform.localScale); 
+            netTransform.Teleport(seat.position, seat.rotation, player.transform.localScale);
         }
 
         if (player.TryGetComponent<NetworkObject>(out var netObject))
         {
-            netObject.TrySetParent(transform); 
+            netObject.TrySetParent(transform);
         }
     }
+
+
+
+
+    //private void AssignDriver()
+    //{
+    //    TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
+    //}
+
 
     //Use RPC parmas to identify the guy 
 

@@ -59,7 +59,7 @@ public class CarManager : NetworkBehaviour
     private IEnumerator WaitForPlayersCoroutine()
     {
         //For now Ill hardcode it to 2 players (ignoring solo gameplay for now) 
-        int targetPlayerCount = 2;
+        int targetPlayerCount = 1;
 
         while (GameObject.FindGameObjectsWithTag("Player").Length < targetPlayerCount)
         {

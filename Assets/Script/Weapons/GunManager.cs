@@ -81,7 +81,7 @@ public class GunManager : MonoBehaviour
         //    gunMap.Add(container.gunData.type, container);  
         //}
         //currentType = GUNTYPE.NUM_TYPE;
-        //ChangeGun(startingType);
+        //ChangeGun(startingType);  
     }
 
     // Update is called once per frame
