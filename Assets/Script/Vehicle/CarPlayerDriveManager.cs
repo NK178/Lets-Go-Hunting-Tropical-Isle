@@ -203,7 +203,11 @@ public class CarPlayerDriveManager : NetworkBehaviour
             }
             else
             {
-                AssignPassengerRpc();
+                //Since Network Transform is now owner based so ye can just do this 
+                TeleportPlayerToSeat(playerReference, playerPassengerPosition.transform);
+
+
+                //AssignPassengerRpc();
                 //SetPassengerLocationRpc();
             }
             //playerReference.transform.parent = transform;
@@ -258,22 +262,22 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     //Use RPC parmas to identify the guy 
 
-    [Rpc(SendTo.Server)]
-    private void AssignPassengerRpc(RpcParams rpcParams = default)
-    {
-        ulong clientId = rpcParams.Receive.SenderClientId;
-        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
-        {
-            GameObject passengerPlayer = client.PlayerObject.gameObject;
+    //[Rpc(SendTo.Server)]
+    //private void AssignPassengerRpc(RpcParams rpcParams = default)
+    //{
+    //    ulong clientId = rpcParams.Receive.SenderClientId;
+    //    if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+    //    {
+    //        GameObject passengerPlayer = client.PlayerObject.gameObject;
 
-            Debug.Log($"Assigning Client {clientId} ({passengerPlayer.name}) to Passenger Seat");
-            TeleportPlayerToSeat(passengerPlayer, playerPassengerPosition.transform);
-        }
-        else
-        {
-            Debug.LogError($"Could not find connected client for ID: {clientId}");
-        }
-    }
+    //        Debug.Log($"Assigning Client {clientId} ({passengerPlayer.name}) to Passenger Seat");
+    //        TeleportPlayerToSeat(passengerPlayer, playerPassengerPosition.transform);
+    //    }
+    //    else
+    //    {
+    //        Debug.LogError($"Could not find connected client for ID: {clientId}");
+    //    }
+    //}
 
 
     //[Rpc(SendTo.Server)]

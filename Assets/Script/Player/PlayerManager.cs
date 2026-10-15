@@ -86,6 +86,7 @@ public class PlayerManager : NetworkBehaviour
         if (freezePlayerRotation)
             return;
 
+
         Quaternion bodyRotation = CalculateYawRotation();
         Quaternion headRotation = CalculatePitchRotation();
 
