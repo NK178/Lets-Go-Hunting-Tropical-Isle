@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -23,14 +24,21 @@ public enum CAMERATYPE {
 public class CameraCatagory {
     public CAMERATYPE type;
     public CinemachineCamera camera; 
+
+    public CameraCatagory(CAMERATYPE type, CinemachineCamera camera) {
+        this.type = type;
+        this.camera = camera;   
+    }
 }
 
 
 public class CameraController : MonoBehaviour
 {
+    //Will local reference this 
+    [Header("Car Camera")]
+    [SerializeField] private CinemachineCamera carCam;
 
-    //[SerializeField] private Transform shipCameraTarget; 
-    [SerializeField] private List<CameraCatagory> cameraList;
+    private List<CameraCatagory> cameraList;
 
     private CameraCatagory activeCameraCat; 
     public static Action<Vector3, Vector3> onFirstPersonCameraRotate;
@@ -41,11 +49,33 @@ public class CameraController : MonoBehaviour
 
     private Transform shipShootPointTransform;
 
+    //Need this for player network object to call 
+    public static CameraController Instance { get; private set; }
+
+
+    private IEnumerator initialFPCameraSetup; 
 
     void Awake()
     {
+        if (Instance == null) 
+            Instance = this;
+        else 
+            Destroy(gameObject);
+
 
         //ChangeCamera(CAMERATYPE.FIRST_PERSON);
+
+
+        //initialFPCameraSetup = InitialFPCameraSetup();
+        //StartCoroutine(initialFPCameraSetup);
+    }
+
+    private void Start()
+    {
+
+        cameraList = new List<CameraCatagory>();
+        //Add the car camera to this later
+        //cameraList.Add(new CameraCatagory())
     }
 
     private void OnEnable()
@@ -60,6 +90,8 @@ public class CameraController : MonoBehaviour
 
     private void OnCarModeChanged(CARMODE carMode)
     {
+
+
         if (carMode == CARMODE.AUTO_DRIVE)
         {
             //LockCursor(false);
@@ -67,6 +99,7 @@ public class CameraController : MonoBehaviour
         else if (carMode == CARMODE.PLAYER_DRIVE)
         {
             //LockCursor(true);
+            ChangeCamera(CAMERATYPE.FIRST_PERSON);
         }
     }
 
@@ -123,6 +156,21 @@ public class CameraController : MonoBehaviour
     //    LockCursor(!cameraLockRotate);
     //}
 
+    //void ChangeCamera(CAMERATYPE type)
+    //{
+    //    //foreach (CameraCatagory camCategory in cameraList)
+    //    //{
+    //    //    if (camCategory.type == type)
+    //    //    {
+    //    //        activeCameraCat = camCategory;
+    //    //        activeCameraCat.camera.gameObject.SetActive(true);
+    //    //        HandleChangedCameraProperties(camCategory);
+    //    //    }
+    //    //    else
+    //    //        camCategory.camera.gameObject.SetActive(false);
+    //    //}
+    //}
+
     void ChangeCamera(CAMERATYPE type)
     {
         foreach (CameraCatagory camCategory in cameraList)
@@ -138,11 +186,40 @@ public class CameraController : MonoBehaviour
         }
     }
 
+
     void HandleChangedCameraProperties(CameraCatagory camCatagory)
     {
-        CAMERATYPE camType = camCatagory.type; 
+        CAMERATYPE camType = camCatagory.type;
+        //Insurance check against other cameras from other players, set local to high priority 
 
+        if (camType == CAMERATYPE.FIRST_PERSON)
+        {
+            camCatagory.camera.Priority = 20; 
+        }
     }
+
+    public void RegisterPlayerFPCamera(CinemachineCamera FPCam)
+    {
+        cameraList.Add(new CameraCatagory(CAMERATYPE.FIRST_PERSON, FPCam));
+       
+    }
+
+
+    //private IEnumerator InitialFPCameraSetup()
+    //{
+    //    bool isReady = false; 
+
+    //    while (!isReady)
+    //    {
+    //        if (cameraList != null && cameraList.Count > 0)
+    //            isReady = true;
+    //        else 
+    //            yield return null; 
+    //    }
+    //    Debug.Log("CHANING CAMERAS");
+    //    ChangeCamera(CAMERATYPE.FIRST_PERSON);
+    //}
+
 
     //void LockCursor(bool condition)
     //{

@@ -184,7 +184,6 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     private void OnCarModeChanged(CARMODE carMode)
     {
-        Debug.Log("ARE U RECIEVING");
 
         if (carMode == CARMODE.PLAYER_DRIVE) {
 

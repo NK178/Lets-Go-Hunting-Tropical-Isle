@@ -83,15 +83,7 @@ public class CarManager : NetworkBehaviour
 
     private void SwitchCarMode(CARMODE newCarMode)
     {
-
-        carMode = newCarMode;
         OnCarModeChangedRpc(newCarMode); 
-
-        if (carMode == CARMODE.PLAYER_DRIVE)
-            UIEventBus.onMouseLockStatus?.Invoke(true);
-        else if (carMode == CARMODE.AUTO_DRIVE)
-            UIEventBus.onMouseLockStatus?.Invoke(false);
-
     }
 
     [Rpc(SendTo.Everyone)]
@@ -99,6 +91,12 @@ public class CarManager : NetworkBehaviour
     {
         Debug.Log($"RPC received, IsServer: {IsServer}");
         onCarModeChanged?.Invoke(newCarMode);
+
+        carMode = newCarMode;
+        if (carMode == CARMODE.PLAYER_DRIVE)
+            UIEventBus.onMouseLockStatus?.Invoke(true);
+        else if (carMode == CARMODE.AUTO_DRIVE)
+            UIEventBus.onMouseLockStatus?.Invoke(false);
 
     }
 

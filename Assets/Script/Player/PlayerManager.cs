@@ -1,4 +1,5 @@
 
+using Unity.Cinemachine;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -47,6 +48,20 @@ public class PlayerManager : NetworkBehaviour
     }
 
 
+    public override void OnNetworkSpawn()
+    {
+        base.OnNetworkSpawn();
+
+        if (!IsOwner)
+            return; 
+
+        if (CameraController.Instance != null) {
+            Debug.Log("ARE U CALLING");
+            CinemachineCamera cam = playerHead.GetComponentInChildren<CinemachineCamera>();
+            CameraController.Instance.RegisterPlayerFPCamera(cam);
+        }
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -56,10 +71,8 @@ public class PlayerManager : NetworkBehaviour
 
         //Need to disable the features of character controller (if not owner) (actually this just for testign since I not even using thi) 
         //Good releaning on networking tho 
-
-
         if (!IsOwner)
-            charController.enabled = false; 
+            charController.enabled = false;
 
     }
 
@@ -81,7 +94,7 @@ public class PlayerManager : NetworkBehaviour
 
     }
 
-
+   
     private void FixedUpdate()
     {
 
@@ -90,25 +103,25 @@ public class PlayerManager : NetworkBehaviour
             return;
         //Debug.Log("ARE U OWNER?");
 
-        if (!charController.isGrounded)
-            currentVerticalVelocity.y -= gravityForce * Time.fixedDeltaTime;
-        if (currentVerticalVelocity.y < -15)
-            currentVerticalVelocity.y = -15;
+        //if (!charController.isGrounded)
+        //    currentVerticalVelocity.y -= gravityForce * Time.fixedDeltaTime;
+        //if (currentVerticalVelocity.y < -15)
+        //    currentVerticalVelocity.y = -15;
 
-        Vector3 horizontalVelocity = CalculateHorizontalVelocity();
-        Vector3 finalVerticalVelocity = currentVerticalVelocity;
-        //Vector3 finalVelocity = (horizontalVelocity + finalVerticalVelocity);
-        Vector3 finalVelocity = (horizontalVelocity + finalVerticalVelocity) * Time.fixedDeltaTime;
+        //Vector3 horizontalVelocity = CalculateHorizontalVelocity();
+        //Vector3 finalVerticalVelocity = currentVerticalVelocity;
+        ////Vector3 finalVelocity = (horizontalVelocity + finalVerticalVelocity);
+        //Vector3 finalVelocity = (horizontalVelocity + finalVerticalVelocity) * Time.fixedDeltaTime;
 
 
-        if (freezePlayerMovement)
-        {
-            finalVelocity = Vector3.zero;
-        }
+        //if (freezePlayerMovement)
+        //{
+        //    finalVelocity = Vector3.zero;
+        //}
 
-        //Debug.Log("VELOCITY: "  + finalVelocity);
-        if (!freezePlayerMovement)
-            charController.Move(finalVelocity);
+        ////Debug.Log("VELOCITY: "  + finalVelocity);
+        //if (!freezePlayerMovement)
+        //    charController.Move(finalVelocity);
 
     }
     private Vector3 CalculateHorizontalVelocity()
