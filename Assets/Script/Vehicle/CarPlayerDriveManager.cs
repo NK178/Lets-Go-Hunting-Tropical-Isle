@@ -2,6 +2,9 @@
 using System.Collections;
 using TMPro;
 using Unity.Netcode;
+using Unity.Netcode.Components;
+using Unity.VisualScripting;
+using UnityEditor.SceneTemplate;
 using UnityEngine;
 using static System.TimeZoneInfo;
 
@@ -22,6 +25,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
     [Header("References")]
     [SerializeField] private CarDataReference carPartReference;
     [SerializeField] private GameObject playerDrivePosition; 
+    [SerializeField] private GameObject playerPassengerPosition; 
 
     [Header("Transition Settings")]
     [SerializeField] private float transitionDuration; 
@@ -36,6 +40,9 @@ public class CarPlayerDriveManager : NetworkBehaviour
     private IEnumerator preserveMomentumCoroutine = null;
 
     private GameObject playerReference;
+
+
+    private IEnumerator searchForPlayerCoroutine; 
 
     private void OnEnable()
     {
@@ -53,8 +60,10 @@ public class CarPlayerDriveManager : NetworkBehaviour
     void Start()
     {
 
-        playerReference = GameObject.FindGameObjectWithTag("Player");
+        //playerReference = GameObject.FindGameObjectWithTag("Player");
 
+        searchForPlayerCoroutine = SearchForPlayerCoroutine();
+        StartCoroutine(searchForPlayerCoroutine); 
     }
 
 
@@ -191,11 +200,12 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
             if (IsServer)
             {
-                SetDriverSeat(); 
+                AssignDriver(); 
             }
             else
             {
-                SetPassengerLocationRpc();
+                AssignPassengerRpc();
+                //SetPassengerLocationRpc();
             }
             //playerReference.transform.parent = transform;
             //playerReference.transform.position = playerDrivePosition.transform.position;
@@ -207,19 +217,89 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     }
 
-    private void SetDriverSeat()
+
+    private IEnumerator SearchForPlayerCoroutine()
     {
-        Debug.Log("DRIVER SEAT");
+
+        bool isPlayerFound = false; 
+
+        while (!isPlayerFound)
+        {
+            if (playerReference == null && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+            {
+                if (NetworkManager.Singleton.LocalClient != null && NetworkManager.Singleton.LocalClient.PlayerObject != null)
+                {
+                    playerReference = NetworkManager.Singleton.LocalClient.PlayerObject.gameObject;
+                    Debug.Log("Found local player: " + playerReference.name);
+                    isPlayerFound = true; 
+                }
+            }
+            yield return null; 
+        }
     }
 
 
-    [Rpc(SendTo.NotServer)]
-    private void SetPassengerLocationRpc()
+    private void AssignDriver()
     {
-        Debug.Log("PASSENGER SEAT");
-        //playerReference.transform.parent = transform;
-        //playerReference.transform.position = playerDrivePosition.transform.position;
-
+        TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
     }
+
+    private void TeleportPlayerToSeat(GameObject player, Transform seat)
+    {
+        if (player.TryGetComponent<NetworkTransform>(out var netTransform))
+        {
+            netTransform.Teleport(seat.position, seat.rotation, player.transform.localScale); 
+        }
+
+        if (player.TryGetComponent<NetworkObject>(out var netObject))
+        {
+            netObject.TrySetParent(transform); 
+        }
+    }
+
+    //Use RPC parmas to identify the guy 
+
+    [Rpc(SendTo.Server)]
+    private void AssignPassengerRpc(RpcParams rpcParams = default)
+    {
+        ulong clientId = rpcParams.Receive.SenderClientId;
+        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+        {
+            GameObject passengerPlayer = client.PlayerObject.gameObject;
+
+            Debug.Log($"Assigning Client {clientId} ({passengerPlayer.name}) to Passenger Seat");
+            TeleportPlayerToSeat(passengerPlayer, playerPassengerPosition.transform);
+        }
+        else
+        {
+            Debug.LogError($"Could not find connected client for ID: {clientId}");
+        }
+    }
+
+
+    //[Rpc(SendTo.Server)]
+    //private void AssignPassengerRpc()
+    //{
+    //    Debug.Log("ASSIGN PASSENGER SEAT");
+    //    TeleportPlayerToSeat(playerReference, playerPassengerPosition.transform);
+    //}
+
+    ////For now, just make host the driver 
+    //private void SetDriverSeat()
+    //{
+    //    Debug.Log("DRIVER SEAT");
+
+
+    //}
+
+
+    //[Rpc(SendTo.NotServer)]
+    //private void SetPassengerLocationRpc()
+    //{
+    //    Debug.Log("PASSENGER SEAT");
+    //    //playerReference.transform.parent = transform;
+    //    //playerReference.transform.position = playerDrivePosition.transform.position;
+
+    //}
 
 }

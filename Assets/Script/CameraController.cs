@@ -48,7 +48,6 @@ public class CameraController : MonoBehaviour
         //ChangeCamera(CAMERATYPE.FIRST_PERSON);
     }
 
-
     private void OnEnable()
     {
         CarManager.onCarModeChanged += OnCarModeChanged; 

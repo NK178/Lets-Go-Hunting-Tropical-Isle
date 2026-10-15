@@ -1301,6 +1301,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7135227883011803339}
+  - {fileID: 5077859626226468345}
   - {fileID: 2714436726614294140}
   - {fileID: 3911837946472355529}
   - {fileID: 1997239528432457189}
@@ -1681,7 +1682,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 763826405
+  GlobalObjectIdHash: 3065298504
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -1714,6 +1715,7 @@ MonoBehaviour:
   turnSmoothness: 5
   carPartReference: {fileID: 3799842783165086555}
   playerDrivePosition: {fileID: 3666078728433726294}
+  playerPassengerPosition: {fileID: 8009283692003560847}
   transitionDuration: 10
   debugIsDrivingEnabled: 0
 --- !u!114 &359677488345569104
@@ -2012,6 +2014,37 @@ Transform:
   - {fileID: 5582920517394663605}
   m_Father: {fileID: 2146296606920156581}
   m_LocalEulerAnglesHint: {x: 15, y: 0, z: 0}
+--- !u!1 &8009283692003560847
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5077859626226468345}
+  m_Layer: 0
+  m_Name: Passenger Position
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5077859626226468345
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8009283692003560847}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.67, y: 3.107, z: -0.137}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1932018881521008169}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8028101145975200667
 GameObject:
   m_ObjectHideFlags: 0
