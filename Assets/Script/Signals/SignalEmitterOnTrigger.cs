@@ -35,9 +35,24 @@ public class SignalEmitterOnTrigger : MonoBehaviour
 
     private void EmitSignal()
     {
-        signal.Raise();
+        //Needa RPC this boi 
 
+        GameObject toDisable = null;
         if (!isReuseable)
-            gameObject.SetActive(false);
+            toDisable = this.gameObject; 
+        NetworkSignalManager.Instance.RaiseSignalGlobally(signal, toDisable); 
+
+        //Need to RPC this too 
+        //if (!isReuseable)
+        //    gameObject.SetActive(false);
     }
+
+
+    //private void EmitSignal()
+    //{
+    //    signal.Raise();
+
+    //    if (!isReuseable)
+    //        gameObject.SetActive(false);
+    //}
 }

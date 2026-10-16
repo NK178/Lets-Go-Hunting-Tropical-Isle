@@ -31,7 +31,10 @@ public class GameSignal : ScriptableObject
 
     public void Raise()
     {
-        OnSignalRaised?.Invoke(new SignalContainer(gameSignalType, GetInstanceID()));
+        int hashId = FNVHash(this.name);
+        OnSignalRaised?.Invoke(new SignalContainer(gameSignalType, hashId));
+
+        //OnSignalRaised?.Invoke(new SignalContainer(gameSignalType, GetInstanceID()));
     }
 
     public void RegisterListener(Action<SignalContainer> listener)
@@ -47,6 +50,23 @@ public class GameSignal : ScriptableObject
     public GAMESIGNALTYPE GetSignalType()
     {
         return gameSignalType;
+    }
+
+
+    //CONSIDER MOVING THIS TO A MATH FUNCTION CLASSS
+
+    private int FNVHash(string s)
+    {
+        unchecked
+        {
+            uint hash = 2166136261;
+            foreach (char c in s)
+            {
+                hash ^= c;
+                hash *= 16777619;
+            }
+            return (int)hash;
+        }
     }
 }
 
