@@ -4,6 +4,7 @@ using TMPro;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using Unity.VisualScripting;
+using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEditor.SceneTemplate;
 using UnityEngine;
 using static System.TimeZoneInfo;
@@ -197,22 +198,40 @@ public class CarPlayerDriveManager : NetworkBehaviour
             preserveMomentumCoroutine = PreserveVehicleMomentumAfterSwitch();
             StartCoroutine(preserveMomentumCoroutine);
 
+
+            //NEED TO PARENT HERE AS WELL
             if (IsServer)
             {
                 TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
+                if (playerReference.TryGetComponent<NetworkObject>(out var netObject))
+                    netObject.TrySetParent(transform);
             }
             else
             {
                 //Since Network Transform is now owner based so ye can just do this 
-                TeleportPlayerToSeat(playerReference, playerPassengerPosition.transform);
-
+                ParentClientToVehicleRpc(playerReference);
+                //TeleportPlayerToSeat(playerReference, playerPassengerPosition.transform);
 
                 //AssignPassengerRpc();
                 //SetPassengerLocationRpc();
             }
+
+
+            ////NEED TO PARENT HERE AS WELL
+            //if (IsServer)
+            //{
+            //    TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
+            //}
+            //else
+            //{
+            //    //Since Network Transform is now owner based so ye can just do this 
+            //    TeleportPlayerToSeat(playerReference, playerPassengerPosition.transform);
+
+            //    //AssignPassengerRpc();
+            //    //SetPassengerLocationRpc();
+            //}
             //playerReference.transform.parent = transform;
             //playerReference.transform.position = playerDrivePosition.transform.position;
-
 
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
@@ -245,14 +264,66 @@ public class CarPlayerDriveManager : NetworkBehaviour
     {
         if (player.TryGetComponent<NetworkTransform>(out var netTransform))
         {
+            Debug.Log("TELEPORT");
             netTransform.Teleport(seat.position, seat.rotation, player.transform.localScale);
         }
 
-        if (player.TryGetComponent<NetworkObject>(out var netObject))
+
+    }
+
+    [Rpc(SendTo.Server)]
+    private void ParentClientToVehicleRpc(NetworkObjectReference playerRef)
+    {
+        if (playerRef.TryGet(out NetworkObject networkObject))
         {
-            netObject.TrySetParent(transform);
+            networkObject.TrySetParent(transform);
+            AssignClientSeatRpc(playerRef); 
         }
     }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void AssignClientSeatRpc(NetworkObjectReference playerRef)
+    {
+        if (IsServer)
+            return; 
+
+        if (playerRef.TryGet(out NetworkObject networkObject))
+        {
+            TeleportPlayerToSeat(networkObject.gameObject, playerPassengerPosition.transform);
+        }
+    }
+
+    //[Rpc(SendTo.Server)]
+    //private void AssignPassengerRpc(RpcParams rpcParams = default)
+    //{
+    //    ulong clientId = rpcParams.Receive.SenderClientId;
+    //    if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+    //    {
+    //        GameObject passengerPlayer = client.PlayerObject.gameObject;
+
+    //        Debug.Log($"Assigning Client {clientId} ({passengerPlayer.name}) to Passenger Seat");
+    //        TeleportPlayerToSeat(passengerPlayer, playerPassengerPosition.transform);
+    //    }
+    //    else
+    //    {
+    //        Debug.LogError($"Could not find connected client for ID: {clientId}");
+    //    }
+    //}
+
+
+
+    //private void TeleportPlayerToSeat(GameObject player, Transform seat)
+    //{
+    //    if (player.TryGetComponent<NetworkTransform>(out var netTransform))
+    //    {
+    //        netTransform.Teleport(seat.position, seat.rotation, player.transform.localScale);
+    //    }
+
+    //    if (player.TryGetComponent<NetworkObject>(out var netObject))
+    //    {
+    //        netObject.TrySetParent(transform);
+    //    }
+    //}
 
 
 
