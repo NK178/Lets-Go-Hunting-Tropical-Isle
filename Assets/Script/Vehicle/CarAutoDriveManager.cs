@@ -1,10 +1,11 @@
 
 using System.Collections;
+using Unity.Netcode;
 using UnityEngine;
 
 
 
-public class CarAutoDriveManager : MonoBehaviour
+public class CarAutoDriveManager : NetworkBehaviour
 {
 
 
@@ -20,7 +21,6 @@ public class CarAutoDriveManager : MonoBehaviour
 
     [Header("Transition Settings")]
     [SerializeField] private float transitionDuration;
-
 
     private bool isAutoDrivingEnabled = false;
 
@@ -205,6 +205,10 @@ public class CarAutoDriveManager : MonoBehaviour
 
     private void OnCarModeChanged(CARMODE carMode)
     {
+        if (!IsServer)
+            return; 
+
+
         if (carMode == CARMODE.PLAYER_DRIVE)
             isAutoDrivingEnabled = false;
         else if (carMode == CARMODE.AUTO_DRIVE)

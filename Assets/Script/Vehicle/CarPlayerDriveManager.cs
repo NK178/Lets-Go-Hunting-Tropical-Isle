@@ -58,6 +58,20 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     }
 
+    public override void OnNetworkSpawn()
+    {
+
+        base.OnNetworkSpawn();
+
+        //To allow network transform to handle the positioning, gonna disable all clients rbs 
+        if (!IsServer)
+        {
+            carPartReference.ToggleKinematicMode(true); 
+            return;
+        }
+        //StartCoroutine(WaitForPlayersCoroutine());
+    }
+
     void Start()
     {
 
@@ -74,6 +88,9 @@ public class CarPlayerDriveManager : NetworkBehaviour
     /// </summary>
     void FixedUpdate()
     {
+
+        if (!IsServer)
+            return; 
 
         if (!debugIsDrivingEnabled && !isManualDriveEnabled)
             return;
@@ -181,30 +198,31 @@ public class CarPlayerDriveManager : NetworkBehaviour
     private void OnMove(Vector2 moveInput)
     {
         currentMoveInput = moveInput;
-    }   
+    }
+
 
     private void OnCarModeChanged(CARMODE carMode)
     {
 
-        if (carMode == CARMODE.PLAYER_DRIVE) {
-
-            startingVelocityOnSwitch = carPartReference.cachedVelocity;
-
-            isManualDriveEnabled = true;
-            carPartReference.ResetCarWheels();
-            carPartReference.ToggleKinematicMode(false);
-
-            carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
-            preserveMomentumCoroutine = PreserveVehicleMomentumAfterSwitch();
-            StartCoroutine(preserveMomentumCoroutine);
-
-
+        if (carMode == CARMODE.PLAYER_DRIVE)
+        {
             //NEED TO PARENT HERE AS WELL
             if (IsServer)
             {
                 TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
                 if (playerReference.TryGetComponent<NetworkObject>(out var netObject))
                     netObject.TrySetParent(transform);
+
+                startingVelocityOnSwitch = carPartReference.cachedVelocity;
+
+                isManualDriveEnabled = true;
+                carPartReference.ResetCarWheels();
+                carPartReference.ToggleKinematicMode(false);
+
+                carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
+                preserveMomentumCoroutine = PreserveVehicleMomentumAfterSwitch();
+                StartCoroutine(preserveMomentumCoroutine);
+
             }
             else
             {
@@ -238,6 +256,65 @@ public class CarPlayerDriveManager : NetworkBehaviour
             isManualDriveEnabled = false;
 
     }
+
+
+
+    //private void OnCarModeChanged(CARMODE carMode)
+    //{
+
+
+    //    if (carMode == CARMODE.PLAYER_DRIVE) {
+
+    //        startingVelocityOnSwitch = carPartReference.cachedVelocity;
+
+    //        isManualDriveEnabled = true;
+    //        carPartReference.ResetCarWheels();
+    //        carPartReference.ToggleKinematicMode(false);
+
+    //        carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
+    //        preserveMomentumCoroutine = PreserveVehicleMomentumAfterSwitch();
+    //        StartCoroutine(preserveMomentumCoroutine);
+
+
+    //        //NEED TO PARENT HERE AS WELL
+    //        if (IsServer)
+    //        {
+    //            TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
+    //            if (playerReference.TryGetComponent<NetworkObject>(out var netObject))
+    //                netObject.TrySetParent(transform);
+    //        }
+    //        else
+    //        {
+    //            //Since Network Transform is now owner based so ye can just do this 
+    //            ParentClientToVehicleRpc(playerReference);
+    //            //TeleportPlayerToSeat(playerReference, playerPassengerPosition.transform);
+
+    //            //AssignPassengerRpc();
+    //            //SetPassengerLocationRpc();
+    //        }
+
+
+    //        ////NEED TO PARENT HERE AS WELL
+    //        //if (IsServer)
+    //        //{
+    //        //    TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
+    //        //}
+    //        //else
+    //        //{
+    //        //    //Since Network Transform is now owner based so ye can just do this 
+    //        //    TeleportPlayerToSeat(playerReference, playerPassengerPosition.transform);
+
+    //        //    //AssignPassengerRpc();
+    //        //    //SetPassengerLocationRpc();
+    //        //}
+    //        //playerReference.transform.parent = transform;
+    //        //playerReference.transform.position = playerDrivePosition.transform.position;
+
+    //    }
+    //    else if (carMode == CARMODE.AUTO_DRIVE)
+    //        isManualDriveEnabled = false;
+
+    //}
 
 
     private IEnumerator SearchForPlayerCoroutine()

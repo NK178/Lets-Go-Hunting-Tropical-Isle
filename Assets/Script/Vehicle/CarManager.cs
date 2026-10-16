@@ -49,8 +49,9 @@ public class CarManager : NetworkBehaviour
 
         base.OnNetworkSpawn();
         if (!IsServer)
+        {
             return;
-
+        }
 
         StartCoroutine(WaitForPlayersCoroutine());
     }
