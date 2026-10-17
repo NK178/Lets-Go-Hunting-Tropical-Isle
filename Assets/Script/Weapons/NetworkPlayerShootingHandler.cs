@@ -1,7 +1,7 @@
 using System.Collections;
-using System.Runtime.InteropServices.WindowsRuntime;
-using Unity.Collections.LowLevel.Unsafe;
+
 using Unity.Netcode;
+using Unity.Services.Lobbies.Models;
 using UnityEngine;
 
 
@@ -50,6 +50,22 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
 
     private int currentGunAmmo = 0;
     private bool isGunActive = true;
+    private Vector2 smoothedAim;
+    private Vector2 lastSent;
+
+
+
+
+    /// <summary>
+    /// CONSIDER MOVING THIS GUN SMOOTHING THING ELSEWHERE
+    /// </summary>
+    private float remoteSmoothing = 15f;
+    private float sendThreshold = 0.25f;   // degrees
+    //To sync the aim with the 
+    private NetworkVariable<Vector2> networkAim = new(
+        Vector2.zero,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Owner);
 
 
     private void OnEnable()
@@ -73,38 +89,91 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
 
     }
 
-    // Update is called once per frame
     void Update()
     {
 
-
-        if (gunContainer == null || gunContainer.gunObject == null || !IsOwner)
+        if (gunContainer == null || gunContainer.gunObject == null)
             return;
+
+        if (IsOwner)
+        {
+            Vector3 newRotation = Vector3.zero;
+            Vector3 cameraForward = Camera.main.transform.forward;
+            Vector3 camPosition = Camera.main.transform.position;
+            Vector3 planePos = camPosition + cameraForward * 20;
+
+            Plane plane = new Plane(cameraForward, planePos);
+            Ray ray = Camera.main.ScreenPointToRay(InputManager.currentMousePosition);
+            if (plane.Raycast(ray, out float distance))
+            {
+                Vector3 worldMousePos = ray.GetPoint(distance);
+                newRotation = (worldMousePos - gunContainer.gunObject.transform.position).normalized;
+            }
+
+            currentGunPivotPoint.transform.rotation = Quaternion.LookRotation(newRotation);
+            currentGunPivotPoint.transform.localPosition = Vector3.Lerp(currentGunPivotPoint.transform.localPosition, Vector3.zero, Time.deltaTime * recoilRecoverySpeed);
+
+            Vector2 localPivotAngle = currentGunPivotPoint.transform.localEulerAngles;
+            Vector2 aim = new Vector2 (
+                Mathf.DeltaAngle(0,localPivotAngle.y),
+                Mathf.DeltaAngle(0,localPivotAngle.x));
+            if ((aim - lastSent).sqrMagnitude > sendThreshold * sendThreshold)
+            {
+                networkAim.Value = aim;
+                lastSent = aim;
+            }
+        }
+        else
+        {
+            float t = 1f - Mathf.Exp(-remoteSmoothing * Time.deltaTime);
+            smoothedAim.x = Mathf.LerpAngle(smoothedAim.x, networkAim.Value.x, t);
+            smoothedAim.y = Mathf.LerpAngle(smoothedAim.y, networkAim.Value.y, t);
+            currentGunPivotPoint.transform.localRotation = Quaternion.Euler(smoothedAim.y, smoothedAim.x, 0f);
+        }
+
 
         //to make nicer 
 
-        Vector3 newRotation = Vector3.zero;
-
-        Vector3 cameraForward = Camera.main.transform.forward;
-        Vector3 camPosition = Camera.main.transform.position;
-        Vector3 planePos = camPosition + cameraForward * 20;
-
-        Plane plane = new Plane(cameraForward, planePos);
-        Ray ray = Camera.main.ScreenPointToRay(InputManager.currentMousePosition);
-        if (plane.Raycast(ray, out float distance))
-        {
-            Vector3 worldMousePos = ray.GetPoint(distance);
-            newRotation = (worldMousePos - gunContainer.gunObject.transform.position).normalized;
-        }
-
-        currentGunPivotPoint.transform.rotation = Quaternion.LookRotation(newRotation);
-
-
-        currentGunPivotPoint.transform.localPosition = Vector3.Lerp(currentGunPivotPoint.transform.localPosition, Vector3.zero, Time.deltaTime * recoilRecoverySpeed);
 
         //gunContainer.gunObject.transform.rotation = Quaternion.LookRotation(newRotation);
 
     }
+
+
+
+
+    //// Update is called once per frame
+    //void Update()
+    //{
+
+
+    //    if (gunContainer == null || gunContainer.gunObject == null || !IsOwner)
+    //        return;
+
+    //    //to make nicer 
+
+    //    Vector3 newRotation = Vector3.zero;
+
+    //    Vector3 cameraForward = Camera.main.transform.forward;
+    //    Vector3 camPosition = Camera.main.transform.position;
+    //    Vector3 planePos = camPosition + cameraForward * 20;
+
+    //    Plane plane = new Plane(cameraForward, planePos);
+    //    Ray ray = Camera.main.ScreenPointToRay(InputManager.currentMousePosition);
+    //    if (plane.Raycast(ray, out float distance))
+    //    {
+    //        Vector3 worldMousePos = ray.GetPoint(distance);
+    //        newRotation = (worldMousePos - gunContainer.gunObject.transform.position).normalized;
+    //    }
+
+    //    currentGunPivotPoint.transform.rotation = Quaternion.LookRotation(newRotation);
+
+
+    //    currentGunPivotPoint.transform.localPosition = Vector3.Lerp(currentGunPivotPoint.transform.localPosition, Vector3.zero, Time.deltaTime * recoilRecoverySpeed);
+
+    //    //gunContainer.gunObject.transform.rotation = Quaternion.LookRotation(newRotation);
+
+    //}
 
 
     private void OnFireWeapon()
