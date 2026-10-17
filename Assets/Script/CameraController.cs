@@ -82,21 +82,26 @@ public class CameraController : MonoBehaviour
 
     private void OnEnable()
     {
-        CarManager.onCarModeChanged += OnCarModeChanged; 
+        CarManager.onCarModeChanged += OnCarModeChanged;
+        CarCombatManager.OnCombatPositionSet += OnCombatPositionSet; 
     }
 
     private void OnDisable()
     {
         CarManager.onCarModeChanged -= OnCarModeChanged;
+        CarCombatManager.OnCombatPositionSet -= OnCombatPositionSet;
+
     }
 
     private void OnCarModeChanged(CARMODE carMode)
     {
 
-
         if (carMode == CARMODE.AUTO_DRIVE)
         {
             //LockCursor(false);
+
+            ChangeCamera(CAMERATYPE.CAR);
+
         }
         else if (carMode == CARMODE.PLAYER_DRIVE)
         {
@@ -198,7 +203,35 @@ public class CameraController : MonoBehaviour
         {
             camCatagory.camera.Priority = 20; 
         }
+        else if (camType == CAMERATYPE.CAR)
+        {
+            //camCatagory.camera;
+        }
     }
+
+
+    private void OnCombatPositionSet(GameObject pos)
+    {
+        StartCoroutine(SetCarCameraToPosition(pos)); 
+    }
+
+    private IEnumerator SetCarCameraToPosition(GameObject pos)
+    {
+        if (activeCameraCat == null)
+            yield break; 
+
+        while (activeCameraCat.type != CAMERATYPE.CAR)
+        {
+            yield return null; 
+        }
+
+        Debug.Log("SETTING CAR CAMERA");
+        activeCameraCat.camera.Target.TrackingTarget = pos.transform; 
+
+        //activeCameraCat.camera.Follow = pos.transform; 
+
+    }
+
 
     public void RegisterPlayerFPCamera(CinemachineCamera FPCam)
     {

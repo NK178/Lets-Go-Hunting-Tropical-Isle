@@ -1733,6 +1733,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarCombatManager
   ShowTopMostFoldoutHeaderGroup: 1
   positionReference: {fileID: 11400000, guid: 4584d7d8d0542cd41a6477f189afcf8f, type: 2}
+  playerSideBySideOffset: 0.5
   combatPositionsList:
   - type: 0
     position: {fileID: 43345756464772998}

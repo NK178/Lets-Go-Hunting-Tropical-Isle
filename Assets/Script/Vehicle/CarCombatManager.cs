@@ -1,9 +1,9 @@
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using Unity.Netcode.Components;
-using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -22,8 +22,15 @@ public class CarCombatManager : NetworkBehaviour
     [Header("Reference")]
     [SerializeField] private CombatPositionReference positionReference;
 
+
+    [Header("Position Setting")]
+    [SerializeField] private float playerSideBySideOffset; 
+
+
+    [Header("Position List")]
     [SerializeField] private List<CombatPosition> combatPositionsList;
 
+    public static Action<GameObject> OnCombatPositionSet;
 
     private GameObject playerReference;
     private IEnumerator searchForPlayerCoroutine;
@@ -101,14 +108,22 @@ public class CarCombatManager : NetworkBehaviour
         }
 
 
+        //Gonna always put the host left and client right 
         //Since i checked transform local in the network transform, needa use the local stuff 
         if (targetPosition != null && playerReference.TryGetComponent<NetworkTransform>(out NetworkTransform netTransform))
         {
             Debug.Log("TP HERE");
-            netTransform.Teleport(targetPosition.transform.localPosition, targetPosition.transform.localRotation, playerReference.transform.localScale);
+
+            Vector3 finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * playerSideBySideOffset; 
+
+            if (IsServer)
+                finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * -playerSideBySideOffset;
+
+            netTransform.Teleport(finalPosition, targetPosition.transform.localRotation, playerReference.transform.localScale);
+
+            //set locally for camera 
+            OnCombatPositionSet?.Invoke(targetPosition);
         }
-
-
 
     }
 

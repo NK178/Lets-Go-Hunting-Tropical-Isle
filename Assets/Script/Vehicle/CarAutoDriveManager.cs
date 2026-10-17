@@ -126,6 +126,8 @@ public class CarAutoDriveManager : NetworkBehaviour
             CalculateAutoDrive();
         }
 
+
+        // 17/10 Some dumb issues bruh 
         //transform.position += currentVelocity * Time.deltaTime;
         //transform.rotation = currentRotation;
 
