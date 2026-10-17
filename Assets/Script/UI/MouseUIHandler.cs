@@ -32,8 +32,11 @@ public class MouseUIHandler : MonoBehaviour
     {
         if (shouldLock)
             Cursor.lockState = CursorLockMode.Locked;
-        else 
+        else
+        {
+            Cursor.visible = false; 
             Cursor.lockState = CursorLockMode.None;
+        }
 
 
         mouseUI.gameObject.SetActive(!shouldLock);

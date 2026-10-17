@@ -1,0 +1,720 @@
+using System.Collections;
+using System.Runtime.InteropServices.WindowsRuntime;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Netcode;
+using UnityEngine;
+
+
+
+
+/// <summary>
+/// 
+/// 
+/// Gonna turn into a playerbased network gun shooting
+/// </summary>
+public class NetworkPlayerShootingHandler : NetworkBehaviour
+{
+
+    //ig for now i will put this trail thingy here but see how ig 
+    [Header("References")]
+    [SerializeField] private NetworkWeaponContainer weaponContainer; 
+    [SerializeField] private TrailRenderer trailRenderer;
+    [SerializeField] private GameObject muzzleFlash;
+
+    //For now temp till i do object pooling 
+    [SerializeField] private GameObject objectDump;
+
+
+
+    [Header("Gun Settings")]
+    [SerializeField] private float shootRaycastDistance = 80f;
+    [SerializeField] private float autoReloadTime = 0.3f;
+    [SerializeField] private float trailSpeed = 15;
+
+    [Header("Other Settings")]
+    [SerializeField] private LayerMask shootableLayerMask;
+    [SerializeField] private string firepointTag;
+    [SerializeField] private string pivotPointTag;
+
+    //TEMP 
+    private float gunRecoilStrength = 0.6f;
+    private float recoilRecoverySpeed = 20f;
+
+    private GunReferenceContainer gunContainer;
+    private bool isWeaponFiring = false;
+    private GameObject currentFirePoint;
+    private GameObject currentGunPivotPoint;
+
+    private IEnumerator fireWeaponCoroutine = null;
+    private IEnumerator reloadWeaponCoroutine = null;
+
+    private int currentGunAmmo = 0;
+    private bool isGunActive = true;
+
+
+    private void OnEnable()
+    {
+        InputManager.onLeftMouseHold += OnFireWeapon;
+        GunManager.onChangedGun += OnWeaponChanged;
+        GunManager.onEnableGun += OnToggleGunStatus;
+    }
+
+    private void OnDisable()
+    {
+        InputManager.onLeftMouseHold -= OnFireWeapon;
+        GunManager.onChangedGun -= OnWeaponChanged;
+        GunManager.onEnableGun -= OnToggleGunStatus;
+
+    }
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+
+
+        if (gunContainer == null || gunContainer.gunObject == null || !IsOwner)
+            return;
+
+        //to make nicer 
+
+        Vector3 newRotation = Vector3.zero;
+
+        Vector3 cameraForward = Camera.main.transform.forward;
+        Vector3 camPosition = Camera.main.transform.position;
+        Vector3 planePos = camPosition + cameraForward * 20;
+
+        Plane plane = new Plane(cameraForward, planePos);
+        Ray ray = Camera.main.ScreenPointToRay(InputManager.currentMousePosition);
+        if (plane.Raycast(ray, out float distance))
+        {
+            Vector3 worldMousePos = ray.GetPoint(distance);
+            newRotation = (worldMousePos - gunContainer.gunObject.transform.position).normalized;
+        }
+
+        currentGunPivotPoint.transform.rotation = Quaternion.LookRotation(newRotation);
+
+
+        currentGunPivotPoint.transform.localPosition = Vector3.Lerp(currentGunPivotPoint.transform.localPosition, Vector3.zero, Time.deltaTime * recoilRecoverySpeed);
+
+        //gunContainer.gunObject.transform.rotation = Quaternion.LookRotation(newRotation);
+
+    }
+
+
+    private void OnFireWeapon()
+    {
+
+        if (!IsOwner)
+            return; 
+
+        //make this more readable pls, can combine current ammo and weapon fire rate into 1 bool sure 
+        if (isWeaponFiring || gunContainer == null || currentGunAmmo == 0 || !isGunActive)
+            return;
+
+        fireWeaponCoroutine = FireWeaponCoroutine();
+        StartCoroutine(fireWeaponCoroutine);
+
+
+        if (currentGunAmmo == 0 && reloadWeaponCoroutine == null)
+        {
+            reloadWeaponCoroutine = ReloadWeaponCoroutine();
+            StartCoroutine(reloadWeaponCoroutine);
+        }
+
+
+        //HandleMouseRaycastShoot();
+        HandleRaycastCheckRpc(InputManager.currentMousePosition);
+
+        //HandleMuzzleFlash();
+        //HandleBulletTrail();
+        //HandleRecoil();
+    }
+
+    
+
+    [Rpc(SendTo.Server)]
+    private void HandleRaycastCheckRpc(Vector2 mousePosition)
+    {
+        Ray ray = Camera.main.ScreenPointToRay(mousePosition);
+        RaycastHit hit;
+
+        if (Physics.Raycast(ray, out hit, shootRaycastDistance, shootableLayerMask))
+        {
+            Debug.Log("Hit: " + hit.collider.name);
+
+            //Enemy enemyRef = hit.collider.gameObject.GetComponent<Enemy>();
+            //if (enemyRef != null)
+            //{
+            //    enemyRef.TakeDamage(currentGunContainer.gunData.damage);
+            //    impluseSource.GenerateImpulse();
+            //}
+        }
+    }
+
+
+    //private void HandleMouseRaycastShoot()
+    //{
+    //    Vector2 mousePosition = InputManager.currentMousePosition;
+    //    Ray ray = Camera.main.ScreenPointToRay(mousePosition);
+    //    RaycastHit hit;
+
+    //    if (Physics.Raycast(ray, out hit, shootRaycastDistance, shootableLayerMask))
+    //    {
+    //        Debug.Log("Hit: " + hit.collider.name);
+
+    //        //Enemy enemyRef = hit.collider.gameObject.GetComponent<Enemy>();
+    //        //if (enemyRef != null)
+    //        //{
+    //        //    enemyRef.TakeDamage(currentGunContainer.gunData.damage);
+    //        //    impluseSource.GenerateImpulse();
+    //        //}
+    //    }
+    //}
+
+
+
+    //private void OnFireWeapon()
+    //{
+
+    //    //make this more readable pls, can combine current ammo and weapon fire rate into 1 bool sure 
+    //    if (isWeaponFiring || gunContainer == null || currentGunAmmo == 0 || !isGunActive)
+    //        return;
+
+    //    fireWeaponCoroutine = FireWeaponCoroutine();
+    //    StartCoroutine(fireWeaponCoroutine);
+    //    currentGunAmmo--;
+    //    isWeaponFiring = true;
+    //    Debug.Log($"SHOOT CURR AMMO: {currentGunAmmo}");
+
+    //    if (currentGunAmmo == 0 && reloadWeaponCoroutine == null)
+    //    {
+    //        reloadWeaponCoroutine = ReloadWeaponCoroutine();
+    //        StartCoroutine(reloadWeaponCoroutine);
+    //    }
+
+    //    HandleMouseRaycastShoot();
+    //    HandleMuzzleFlash();
+    //    HandleBulletTrail();
+
+    //    HandleRecoil();
+    //}
+
+
+
+
+    private void HandleRecoil()
+    {
+
+        Vector3 localBackwards = -currentGunPivotPoint.transform.forward;
+        Vector3 parentLocalBackward = gunContainer.gunObject.transform.InverseTransformDirection(localBackwards);
+        Vector3 kickbackPosition = currentGunPivotPoint.transform.localPosition + parentLocalBackward * gunRecoilStrength;
+        currentGunPivotPoint.transform.localPosition = kickbackPosition;
+    }
+
+    //private void HandleMouseRaycastShoot()
+    //{
+    //    Vector2 mousePosition = Mouse.current.position.ReadValue();
+    //    Ray ray = Camera.main.ScreenPointToRay(mousePosition);
+    //    RaycastHit hit;
+
+    //    if (Physics.Raycast(ray, out hit, shootRaycastDistance, enemyLayerMask))
+    //    {
+    //        //Debug.Log("Hit: " + hit.collider.name);
+
+    //        Enemy enemyRef = hit.collider.gameObject.GetComponent<Enemy>();
+    //        if (enemyRef != null)
+    //        {
+    //            enemyRef.TakeDamage(currentGunContainer.gunData.damage);
+    //            impluseSource.GenerateImpulse();
+    //        }
+    //    }
+    //}
+
+
+    private void OnToggleGunStatus(bool shouldEnableGun)
+    {
+        if (!IsOwner || gunContainer == null)
+            return; 
+
+        isGunActive = shouldEnableGun;
+
+        gunContainer.gunObject.gameObject.SetActive(isGunActive);
+    }
+
+    //ig in the futurue ill object pool this 
+    private void HandleMuzzleFlash()
+    {
+        GameObject instance = Instantiate(muzzleFlash, currentFirePoint.transform);
+    }
+
+    private void HandleBulletTrail()
+    {
+        TrailRenderer trail = Instantiate(trailRenderer, currentFirePoint.transform);
+        trail.transform.parent = objectDump.transform;
+        StartCoroutine(BulletTrailCoroutine(trail, currentFirePoint.transform.forward));
+    }
+
+
+    private IEnumerator BulletTrailCoroutine(TrailRenderer trail, Vector3 direction)
+    {
+        float timer = 0;
+        while (timer < 1)
+        {
+            trail.transform.position += direction * trailSpeed * timer;
+            timer += Time.deltaTime / trail.time;
+            yield return null;
+        }
+
+        Destroy(trail.gameObject, trail.time);
+    }
+
+
+    private IEnumerator FireWeaponCoroutine()
+    {
+        currentGunAmmo--;
+        isWeaponFiring = true;
+        Debug.Log($"SHOOT CURR AMMO: {currentGunAmmo}");
+        yield return new WaitForSeconds(gunContainer.gunData.fireRate);
+        isWeaponFiring = false;
+        fireWeaponCoroutine = null;
+    }
+
+    private IEnumerator ReloadWeaponCoroutine()
+    {
+        yield return new WaitForSeconds(autoReloadTime);
+        currentGunAmmo = gunContainer.gunData.magazineAmmo;
+        reloadWeaponCoroutine = null;
+    }
+
+
+    private void OnWeaponChanged(GUNTYPE gunType)
+    {
+        if (IsServer)
+            HandleWeaponChange(gunType);
+        else
+            OnWeaponChangedClientRpc(gunType);
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void OnWeaponChangedClientRpc(GUNTYPE gunType)
+    {
+        if (IsServer)
+            return;
+
+        Debug.Log("CLIENT RECIEVED TS");
+        HandleWeaponChange(gunType);
+    }
+
+    private void HandleWeaponChange(GUNTYPE gunType)
+    {
+        gunContainer = weaponContainer.GetGunContainer(gunType); 
+        currentGunAmmo = gunContainer.gunData.magazineAmmo;
+
+        foreach (Transform child in gunContainer.gunObject.transform)
+        {
+            if (child.tag == pivotPointTag)
+            {
+                currentGunPivotPoint = child.gameObject;
+                break;
+            }
+        }
+
+        if (currentGunPivotPoint != null)
+        {
+            foreach (Transform child in currentGunPivotPoint.transform)
+            {
+                if (child.tag == firepointTag)
+                {
+                    currentFirePoint = child.gameObject;
+                }
+            }
+        }
+    }
+
+
+
+
+    //private void OnWeaponChanged(GunReferenceContainer newContainer)
+    //{
+    //    if (IsServer)
+    //        HandleWeaponChange(newContainer);
+    //    else 
+    //        OnWeaponChangedClientRpc(newContainer);
+    //}
+
+    //[Rpc(SendTo.ClientsAndHost)]
+    //private void OnWeaponChangedClientRpc(GunReferenceContainer newContainer)
+    //{
+    //    if (!IsServer)
+    //        return;
+
+    //    HandleWeaponChange(newContainer); 
+    //}
+
+    //private void HandleWeaponChange(GunReferenceContainer newContainer)
+    //{
+    //    gunContainer = newContainer;
+    //    currentGunAmmo = gunContainer.gunData.magazineAmmo;
+
+    //    foreach (Transform child in gunContainer.gunObject.transform)
+    //    {
+    //        if (child.tag == pivotPointTag)
+    //        {
+    //            currentGunPivotPoint = child.gameObject;
+    //            break;
+    //        }
+    //    }
+
+    //    if (currentGunPivotPoint != null)
+    //    {
+    //        foreach (Transform child in currentGunPivotPoint.transform)
+    //        {
+    //            if (child.tag == firepointTag)
+    //            {
+    //                currentFirePoint = child.gameObject;
+    //            }
+    //        }
+    //    }
+    //}
+
+
+    //private void OnWeaponChanged(GunReferenceContainer newContainer)
+    //{
+
+    //    if (!IsOwner)
+    //        return; 
+
+    //    gunContainer = newContainer;
+    //    currentGunAmmo = gunContainer.gunData.magazineAmmo;
+
+    //    foreach (Transform child in gunContainer.gunObject.transform)
+    //    {
+    //        if (child.tag == pivotPointTag)
+    //        {
+    //            currentGunPivotPoint = child.gameObject;
+    //            break;
+    //        }
+    //    }
+
+    //    if (currentGunPivotPoint != null)
+    //    {
+    //        foreach (Transform child in currentGunPivotPoint.transform)
+    //        {
+    //            if (child.tag == firepointTag)
+    //            {
+    //                currentFirePoint = child.gameObject;
+    //            }
+    //        }
+    //    }
+    //}
+
+
+    //private void OnWeaponChanged(GunReferenceContainer newContainer)
+    //{
+    //    gunContainer = newContainer;
+    //    currentGunAmmo = gunContainer.gunData.magazineAmmo; 
+
+    //    foreach(Transform child in gunContainer.gunObject.transform)
+    //    {
+    //        if (child.tag == firepointTag)
+    //        {
+    //            currentFirePoint = child.gameObject; 
+    //        }
+    //        else if (child.tag == pivotPointTag)
+    //        {
+    //            currentGunPivotPoint = child.gameObject;
+    //        }
+    //    }
+    //}
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+//using System.Collections;
+//using UnityEngine;
+
+//public class GunShootingManager : MonoBehaviour
+//{
+
+//    //ig for now i will put this trail thingy here but see how ig 
+//    [Header("References")]
+//    [SerializeField] private TrailRenderer trailRenderer;
+//    [SerializeField] private GameObject muzzleFlash;
+
+//    //For now temp till i do object pooling 
+//    [SerializeField] private GameObject objectDump; 
+
+
+
+//    [Header("Gun Settings")]
+//    [SerializeField] private float shootRaycastDistance = 80f;
+//    [SerializeField] private float autoReloadTime = 0.3f;
+//    [SerializeField] private float trailSpeed = 15;
+
+//    [Header("Other Settings")]
+//    [SerializeField] private LayerMask shootableLayerMask;
+//    [SerializeField] private string firepointTag;
+//    [SerializeField] private string pivotPointTag;
+
+//    //TEMP 
+//    private float gunRecoilStrength = 0.6f;
+//    private float recoilRecoverySpeed = 20f;
+
+//    private GunReferenceContainer gunContainer; 
+//    private bool isWeaponFiring = false;
+//    private GameObject currentFirePoint; 
+//    private GameObject currentGunPivotPoint; 
+
+//    private IEnumerator fireWeaponCoroutine = null;
+//    private IEnumerator reloadWeaponCoroutine = null;
+
+//    private int currentGunAmmo = 0;
+//    private bool isGunActive = true; 
+
+
+//    private void OnEnable()
+//    {
+//        InputManager.onLeftMouseHold += OnFireWeapon;
+//        GunManager.onChangedGun += OnWeaponChanged;
+//        GunManager.onEnableGun += OnToggleGunStatus; 
+//    }
+
+//    private void OnDisable()
+//    {
+//        InputManager.onLeftMouseHold -= OnFireWeapon;
+//        GunManager.onChangedGun -= OnWeaponChanged;
+//        GunManager.onEnableGun -= OnToggleGunStatus;
+
+//    }
+
+//    // Start is called once before the first execution of Update after the MonoBehaviour is created
+//    void Start()
+//    {
+
+//    }
+
+//    // Update is called once per frame
+//    void Update()
+//    {
+
+
+//        if (gunContainer == null || gunContainer.gunObject == null)
+//            return; 
+
+//        //to make nicer 
+
+//        Vector3 newRotation = Vector3.zero;
+
+//        Vector3 cameraForward = Camera.main.transform.forward;
+//        Vector3 camPosition = Camera.main.transform.position;
+//        Vector3 planePos = camPosition + cameraForward * 20;
+
+//        Plane plane = new Plane(cameraForward, planePos);
+//        Ray ray = Camera.main.ScreenPointToRay(InputManager.currentMousePosition);
+//        if (plane.Raycast(ray, out float distance))
+//        {
+//            Vector3 worldMousePos = ray.GetPoint(distance);
+//            newRotation = (worldMousePos - gunContainer.gunObject.transform.position).normalized;
+//        }
+
+//        currentGunPivotPoint.transform.rotation = Quaternion.LookRotation(newRotation);
+
+
+//        currentGunPivotPoint.transform.localPosition = Vector3.Lerp(currentGunPivotPoint.transform.localPosition, Vector3.zero, Time.deltaTime * recoilRecoverySpeed);
+
+//        //gunContainer.gunObject.transform.rotation = Quaternion.LookRotation(newRotation);
+
+//    }
+
+//    private void OnFireWeapon() {
+
+//        //make this more readable pls, can combine current ammo and weapon fire rate into 1 bool sure 
+//        if (isWeaponFiring || gunContainer == null || currentGunAmmo == 0 || !isGunActive)
+//            return;
+
+//        fireWeaponCoroutine = FireWeaponCoroutine(); 
+//        StartCoroutine(fireWeaponCoroutine);
+//        currentGunAmmo--;
+//        isWeaponFiring = true;
+//        Debug.Log($"SHOOT CURR AMMO: {currentGunAmmo}");
+
+//        if (currentGunAmmo == 0 && reloadWeaponCoroutine == null)
+//        {
+//            reloadWeaponCoroutine = ReloadWeaponCoroutine();
+//            StartCoroutine(reloadWeaponCoroutine);
+//        }
+
+//        HandleMouseRaycastShoot();
+//        HandleMuzzleFlash(); 
+//        HandleBulletTrail();
+
+//        HandleRecoil();
+//    }
+
+
+
+
+//    private void HandleRecoil()
+//    {
+
+//        Vector3 localBackwards = -currentGunPivotPoint.transform.forward;
+//        Vector3 parentLocalBackward = gunContainer.gunObject.transform.InverseTransformDirection(localBackwards);
+//        Vector3 kickbackPosition = currentGunPivotPoint.transform.localPosition + parentLocalBackward * gunRecoilStrength;
+//        currentGunPivotPoint.transform.localPosition = kickbackPosition;
+//    }
+
+//    private void HandleMouseRaycastShoot()
+//    {
+//        Vector2 mousePosition = InputManager.currentMousePosition; 
+//        Ray ray = Camera.main.ScreenPointToRay(mousePosition);
+//        RaycastHit hit;
+
+//        if (Physics.Raycast(ray, out hit, shootRaycastDistance, shootableLayerMask))
+//        {
+//            Debug.Log("Hit: " + hit.collider.name);
+
+//            //Enemy enemyRef = hit.collider.gameObject.GetComponent<Enemy>();
+//            //if (enemyRef != null)
+//            //{
+//            //    enemyRef.TakeDamage(currentGunContainer.gunData.damage);
+//            //    impluseSource.GenerateImpulse();
+//            //}
+//        }
+//    }
+
+//    //private void HandleMouseRaycastShoot()
+//    //{
+//    //    Vector2 mousePosition = Mouse.current.position.ReadValue();
+//    //    Ray ray = Camera.main.ScreenPointToRay(mousePosition);
+//    //    RaycastHit hit;
+
+//    //    if (Physics.Raycast(ray, out hit, shootRaycastDistance, enemyLayerMask))
+//    //    {
+//    //        //Debug.Log("Hit: " + hit.collider.name);
+
+//    //        Enemy enemyRef = hit.collider.gameObject.GetComponent<Enemy>();
+//    //        if (enemyRef != null)
+//    //        {
+//    //            enemyRef.TakeDamage(currentGunContainer.gunData.damage);
+//    //            impluseSource.GenerateImpulse();
+//    //        }
+//    //    }
+//    //}
+
+
+//    private void OnToggleGunStatus(bool shouldEnableGun)
+//    {
+//        isGunActive = shouldEnableGun;
+
+//        gunContainer.gunObject.gameObject.SetActive(isGunActive); 
+//    }
+
+//    //ig in the futurue ill object pool this 
+//    private void HandleMuzzleFlash()
+//    {
+//        GameObject instance = Instantiate(muzzleFlash, currentFirePoint.transform);
+//    }
+
+//    private void HandleBulletTrail()
+//    {
+//        TrailRenderer trail = Instantiate(trailRenderer, currentFirePoint.transform);
+//        trail.transform.parent = objectDump.transform; 
+//        StartCoroutine(BulletTrailCoroutine(trail, currentFirePoint.transform.forward));
+//    }
+
+
+//    private IEnumerator BulletTrailCoroutine(TrailRenderer trail, Vector3 direction)
+//    {
+//        float timer = 0;
+//        while (timer < 1)
+//        {
+//            trail.transform.position += direction * trailSpeed * timer;
+//            timer += Time.deltaTime / trail.time;
+//            yield return null;
+//        }
+
+//        Destroy(trail.gameObject, trail.time);
+//    }
+
+
+//    private IEnumerator FireWeaponCoroutine()
+//    {
+
+//        yield return new WaitForSeconds(gunContainer.gunData.fireRate);
+//        isWeaponFiring = false;
+//        fireWeaponCoroutine = null;
+//    }
+
+//    private IEnumerator ReloadWeaponCoroutine()
+//    {
+//        yield return new WaitForSeconds(autoReloadTime);
+//        currentGunAmmo = gunContainer.gunData.magazineAmmo;
+//        reloadWeaponCoroutine = null; 
+//    }
+
+
+//    private void OnWeaponChanged(GunReferenceContainer newContainer)
+//    {
+//        gunContainer = newContainer;
+//        currentGunAmmo = gunContainer.gunData.magazineAmmo;
+
+//        foreach (Transform child in gunContainer.gunObject.transform)
+//        {
+//            if (child.tag == pivotPointTag)
+//            {
+//                currentGunPivotPoint = child.gameObject;
+//                break;  
+//            }
+//        }
+
+//        if (currentGunPivotPoint != null)
+//        {
+//            foreach (Transform child in currentGunPivotPoint.transform)
+//            {
+//                if (child.tag == firepointTag)
+//                {
+//                    currentFirePoint = child.gameObject;
+//                }
+//            }
+//        }
+
+
+//    }
+
+
+//    //private void OnWeaponChanged(GunReferenceContainer newContainer)
+//    //{
+//    //    gunContainer = newContainer;
+//    //    currentGunAmmo = gunContainer.gunData.magazineAmmo; 
+
+//    //    foreach(Transform child in gunContainer.gunObject.transform)
+//    //    {
+//    //        if (child.tag == firepointTag)
+//    //        {
+//    //            currentFirePoint = child.gameObject; 
+//    //        }
+//    //        else if (child.tag == pivotPointTag)
+//    //        {
+//    //            currentGunPivotPoint = child.gameObject;
+//    //        }
+//    //    }
+//    //}
+
+//}

@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using Unity.Netcode;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -23,8 +25,6 @@ public class GunManager : MonoBehaviour
 {
 
 
-
-
     [Header("Gun")]
     [SerializeField] private GUNTYPE startingType;
 
@@ -34,10 +34,12 @@ public class GunManager : MonoBehaviour
     [SerializeField] private List<GunReferenceContainer> containerList;
 
 
-    public static Action<GunReferenceContainer> onChangedGun;
+    //public static Action<GunReferenceContainer> onChangedGun;
+
+    public static Action<GUNTYPE> onChangedGun;
     public static Action<bool> onEnableGun;
 
-    private Dictionary<GUNTYPE, GunReferenceContainer> gunMap;
+
 
 
     //[Header("Gun Model Settings")]
@@ -58,30 +60,27 @@ public class GunManager : MonoBehaviour
 
 
 
-    //private void OnEnable()
-    //{
-    //    CarManager.onCarModeChanged += OnCarModeChanged;
-    //}
+    private void OnEnable()
+    {
+        CarManager.onCarModeChanged += OnCarModeChanged;
+    }
 
-    //private void OnDisable()
-    //{
-    //    CarManager.onCarModeChanged -= OnCarModeChanged;
+    private void OnDisable()
+    {
+        CarManager.onCarModeChanged -= OnCarModeChanged;
 
-    //}
+    }
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
 
-        //gunMap = new Dictionary<GUNTYPE, GunReferenceContainer>();
-        //foreach (GunReferenceContainer container in containerList)
-        //{
-        //    container.gunObject.SetActive(false); 
-        //    gunMap.Add(container.gunData.type, container);  
-        //}
-        //currentType = GUNTYPE.NUM_TYPE;
-        //ChangeGun(startingType);  
+
+        StartCoroutine(TemporaryWaitingForClients());
+
+        //currentType = GUNTYPE.AK47;
+        //ChangeGun(startingType);
     }
 
     // Update is called once per frame
@@ -91,38 +90,86 @@ public class GunManager : MonoBehaviour
     }
 
 
+    //temp cos i got no menu manager yet so ye
+    private IEnumerator TemporaryWaitingForClients()
+    {
+        int requiredClient = 2; 
+        while (requiredClient != NetworkManager.Singleton.ConnectedClients.Count)
+        {
+            yield return null;
+        }
+
+        currentType = GUNTYPE.AK47;
+        ChangeGun(startingType);
+
+    }
+
+
+
+    //Currently, this is set up for all players to have the same gun
     private void ChangeGun(GUNTYPE gunType)
     {
-        bool isValidGun = gunMap.TryGetValue(gunType, out GunReferenceContainer newGunContainer);
-        GUNTYPE previousType = currentType; 
-        if (isValidGun)
+
+        if (NetworkManager.Singleton == null)
+            return;
+
+        GunReferenceContainer refContainer = null;
+        foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClients.Values)
         {
-            if (gunMap.TryGetValue(previousType, out GunReferenceContainer oldGunContainer))
-                oldGunContainer.gunObject.SetActive(false);
+            if (client.PlayerObject.TryGetComponent<NetworkWeaponContainer>(out NetworkWeaponContainer container)){
 
-            currentType = gunType;
-            currentGunAmmo = newGunContainer.gunData.magazineAmmo;
-            newGunContainer.gunObject.gameObject.SetActive(true); 
-            //currentGunModel = newGunContainer.container.transform.Find("Model");
-            //currentFirePoint = currentGunModel.Find("FirePoint");
+                container.ToggleGunVisibility(gunType); 
+            }
 
-
-            onChangedGun?.Invoke(newGunContainer);
+            if (refContainer == null)
+                refContainer = container.GetGunContainer(gunType); 
         }
+
+        onChangedGun?.Invoke(refContainer.gunData.type);
+
+
+        //onChangedGun?.Invoke(refContainer);
+
     }
+
+
+
+    //private void ChangeGun(GUNTYPE gunType)
+    //{
+    //    bool isValidGun = gunMap.TryGetValue(gunType, out GunReferenceContainer newGunContainer);
+    //    GUNTYPE previousType = currentType; 
+    //    if (isValidGun)
+    //    {
+    //        if (gunMap.TryGetValue(previousType, out GunReferenceContainer oldGunContainer))
+    //            oldGunContainer.gunObject.SetActive(false);
+
+    //        currentType = gunType;
+    //        currentGunAmmo = newGunContainer.gunData.magazineAmmo;
+    //        newGunContainer.gunObject.gameObject.SetActive(true); 
+    //        //currentGunModel = newGunContainer.container.transform.Find("Model");
+    //        //currentFirePoint = currentGunModel.Find("FirePoint");
+
+
+    //        onChangedGun?.Invoke(newGunContainer);
+    //    }
+    //}
 
 
     private void OnCarModeChanged(CARMODE carMode)
     {
         if (carMode == CARMODE.AUTO_DRIVE)
         {
-            onEnableGun?.Invoke(true); 
+            onEnableGun?.Invoke(true);
         }
         else if (carMode == CARMODE.PLAYER_DRIVE)
         {
             onEnableGun?.Invoke(false);
         }
     }
+
+
+
+
 
 
     
