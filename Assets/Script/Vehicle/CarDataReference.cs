@@ -50,6 +50,7 @@ public class CarDataReference : MonoBehaviour
         }
     }
 
+
     public void ResetCarWheels()
     {
 
@@ -59,14 +60,30 @@ public class CarDataReference : MonoBehaviour
             wheelCollider.steerAngle = 0f;
             wheelCollider.motorTorque = 0f;
 
-            Quaternion wheelRotation;
-            Vector3 wheelPosition;
-            wheelCollider.GetWorldPose(out wheelPosition, out wheelRotation);
-            wheelMeshes[i].position = wheelPosition;
-            wheelMeshes[i].rotation = wheelRotation;
+            wheelMeshes[i].position = Vector3.zero;
+            wheelMeshes[i].rotation = Quaternion.identity;
         }
 
     }
+
+
+    //public void ResetCarWheels()
+    //{
+
+    //    for (int i = 0; i < wheelColliders.Length; i++)
+    //    {
+    //        WheelCollider wheelCollider = wheelColliders[i];
+    //        wheelCollider.steerAngle = 0f;
+    //        wheelCollider.motorTorque = 0f;
+
+    //        Quaternion wheelRotation;
+    //        Vector3 wheelPosition;
+    //        wheelCollider.GetWorldPose(out wheelPosition, out wheelRotation);
+    //        wheelMeshes[i].position = wheelPosition;
+    //        wheelMeshes[i].rotation = wheelRotation;
+    //    }
+
+    //}
 
 
 

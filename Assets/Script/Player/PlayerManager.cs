@@ -182,13 +182,14 @@ public class PlayerManager : NetworkBehaviour
             //need to toggle off to move position 
             //charController.enabled = false;
             //freezePlayerMovement = true;
-            //freezePlayerRotation = true;
+            freezePlayerRotation = true;
         }
         else if (carmode == CARMODE.PLAYER_DRIVE)
         {
 
             //charController.enabled = false;
             //freezePlayerMovement = true;
+            freezePlayerRotation = false;
 
         }
 

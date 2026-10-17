@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Data;
 
 [System.Serializable]
 public class CombatPositionData{
@@ -21,7 +22,7 @@ public class CombatPositionReference : ScriptableObject
     [SerializeField] private List<CombatPositionData> list;
 
 
-    public Dictionary<int, COMBATPOS> dictionary; 
+    public Dictionary<int, COMBATPOS> dictionary;
 
 
     public void Initialize()
@@ -29,7 +30,19 @@ public class CombatPositionReference : ScriptableObject
         dictionary = new Dictionary<int, COMBATPOS>();
         foreach (CombatPositionData data in list)
         {
-            dictionary.Add(data.signal.GetInstanceID(), data.position); 
+            int hashId = FunctionUtils.FNVHash(data.signal.name);
+
+            dictionary.Add(hashId, data.position);
         }
     }
+
+
+    //public void Initialize()
+    //{
+    //    dictionary = new Dictionary<int, COMBATPOS>();
+    //    foreach (CombatPositionData data in list)
+    //    {
+    //        dictionary.Add(data.signal.GetInstanceID(), data.position); 
+    //    }
+    //}
 }

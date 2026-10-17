@@ -1,13 +1,8 @@
 
 using System.Collections;
-using TMPro;
 using Unity.Netcode;
 using Unity.Netcode.Components;
-using Unity.VisualScripting;
-using Unity.VisualScripting.Antlr3.Runtime.Misc;
-using UnityEditor.SceneTemplate;
 using UnityEngine;
-using static System.TimeZoneInfo;
 
 
 
@@ -216,8 +211,8 @@ public class CarPlayerDriveManager : NetworkBehaviour
                 startingVelocityOnSwitch = carPartReference.cachedVelocity;
 
                 isManualDriveEnabled = true;
-                carPartReference.ResetCarWheels();
                 carPartReference.ToggleKinematicMode(false);
+                carPartReference.ResetCarWheels();
 
                 carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
                 preserveMomentumCoroutine = PreserveVehicleMomentumAfterSwitch();
@@ -253,7 +248,10 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
-            isManualDriveEnabled = false;
+        {
+            if (!IsServer)
+                isManualDriveEnabled = false;
+        }
 
     }
 
@@ -341,7 +339,6 @@ public class CarPlayerDriveManager : NetworkBehaviour
     {
         if (player.TryGetComponent<NetworkTransform>(out var netTransform))
         {
-            Debug.Log("TELEPORT");
             netTransform.Teleport(seat.position, seat.rotation, player.transform.localScale);
         }
 

@@ -120,16 +120,20 @@ public class CarAutoDriveManager : NetworkBehaviour
             return;
         }
 
-        Debug.Log("DRIVING!!");
-
 
         if (transitionModeCoroutine == null)
         {
             CalculateAutoDrive();
         }
 
-        transform.position += currentVelocity * Time.deltaTime;
-        transform.rotation = currentRotation;
+        //transform.position += currentVelocity * Time.deltaTime;
+        //transform.rotation = currentRotation;
+
+        Vector3 nextPosition = carDataReference.rb.position + (currentVelocity * Time.fixedDeltaTime);
+
+        carDataReference.rb.MovePosition(nextPosition);
+        carDataReference.rb.MoveRotation(currentRotation);
+
 
         carDataReference.cachedVelocity = currentVelocity; 
     }
@@ -156,7 +160,7 @@ public class CarAutoDriveManager : NetworkBehaviour
 
             transitionTimer += Time.deltaTime;
             time = transitionTimer / transitionDuration;
-            currentVelocity = Vector3.Lerp(startingVelocityOnSwitch, targetAutoVelocity, time);
+            currentVelocity = Vector3.  Lerp(startingVelocityOnSwitch, targetAutoVelocity, time);
             currentRotation = Quaternion.Slerp(startingRotationOnSwitch, targetAutoRotation, time);
 
             yield return null;
@@ -203,26 +207,48 @@ public class CarAutoDriveManager : NetworkBehaviour
         currentCheckpoint = checkpoint; 
     }
 
+
     private void OnCarModeChanged(CARMODE carMode)
     {
         if (!IsServer)
-            return; 
+            return;
 
 
         if (carMode == CARMODE.PLAYER_DRIVE)
             isAutoDrivingEnabled = false;
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
-
             startingVelocityOnSwitch = carDataReference.rb.linearVelocity;
             startingRotationOnSwitch = transform.rotation;
             isAutoDrivingEnabled = true;
-            carDataReference.ResetCarWheels(); 
             carDataReference.ToggleKinematicMode(true);
+            carDataReference.ResetCarWheels();
             StartCoroutine(PollingForCheckpointCoroutine());
         }
 
     }
+
+
+    //private void OnCarModeChanged(CARMODE carMode)
+    //{
+    //    if (!IsServer)
+    //        return; 
+
+
+    //    if (carMode == CARMODE.PLAYER_DRIVE)
+    //        isAutoDrivingEnabled = false;
+    //    else if (carMode == CARMODE.AUTO_DRIVE)
+    //    {
+
+    //        startingVelocityOnSwitch = carDataReference.rb.linearVelocity;
+    //        startingRotationOnSwitch = transform.rotation;
+    //        isAutoDrivingEnabled = true;
+    //        carDataReference.ResetCarWheels(); 
+    //        carDataReference.ToggleKinematicMode(true);
+    //        StartCoroutine(PollingForCheckpointCoroutine());
+    //    }
+
+    //}
 
 
     private IEnumerator PollingForCheckpointCoroutine()
@@ -236,7 +262,6 @@ public class CarAutoDriveManager : NetworkBehaviour
             {
                 transitionModeCoroutine = TransitionToAutoDriveCoroutine();
                 StartCoroutine(transitionModeCoroutine);
-                Debug.Log("LETS GO");
 
                 yield break;
             }
