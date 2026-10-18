@@ -3,6 +3,8 @@ using System.Collections;
 using Unity.Netcode;
 using Unity.Services.Lobbies.Models;
 using UnityEngine;
+using static UnityEditor.PlayerSettings;
+using static UnityEngine.Rendering.DebugUI.Table;
 
 
 
@@ -197,15 +199,114 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         }
 
 
-        //HandleMouseRaycastShoot();
         HandleRaycastCheckRpc(InputManager.currentMousePosition);
+        HandleVisualEffectsRpc();
 
-        //HandleMuzzleFlash();
-        //HandleBulletTrail();
+        //HandleMuzzleFlashRpc();
+        //HandleBulletTrailRpc();
+
+
+        //HandleMouseRaycastShoot();
+
+
+
+        //HandleMuzzleFlashRpc(currentFirePoint.transform.position, currentGunPivotPoint.transform.rotation);
         //HandleRecoil();
     }
 
-    
+    [Rpc(SendTo.Everyone)]
+    private void HandleVisualEffectsRpc(RpcParams rpcParams = default)
+    {
+        ulong senderId = rpcParams.Receive.SenderClientId;
+
+        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(senderId, out NetworkClient client))
+        {
+            NetworkObject playerObject = client.PlayerObject;
+
+            if (playerObject != null)
+            {
+                if (playerObject.TryGetComponent<NetworkPlayerShootingHandler>(out var shootHandler))
+                {
+                    Transform targetFirePoint = shootHandler.GetCurrentFirePoint();
+
+                    HandleMuzzleFlash(targetFirePoint);
+                    HandleBulletTrail(targetFirePoint);
+                }
+            }
+        }
+    }
+
+
+    //ig in the futurue ill object pool this 
+    private void HandleMuzzleFlash(Transform targetFirePoint)
+    {
+        GameObject instance = Instantiate(muzzleFlash, targetFirePoint);
+        instance.transform.parent = targetFirePoint.transform;
+    }
+
+    private void HandleBulletTrail(Transform targetFirePoint)
+    {
+        TrailRenderer trail = Instantiate(trailRenderer, targetFirePoint.transform);
+        trail.transform.parent = objectDump.transform;
+        StartCoroutine(BulletTrailCoroutine(trail, targetFirePoint.transform.forward));
+    }
+
+
+
+
+
+    ////ig in the futurue ill object pool this 
+    //[Rpc(SendTo.Everyone)]
+    //private void HandleMuzzleFlashRpc(RpcParams rpcParams = default)
+    //{
+    //    ulong senderId = rpcParams.Receive.SenderClientId;
+
+    //    if (NetworkManager.Singleton.ConnectedClients.TryGetValue(senderId, out NetworkClient client))
+    //    {
+    //        NetworkObject playerObject = client.PlayerObject;
+
+    //        if (playerObject != null)
+    //        {
+    //            if (playerObject.TryGetComponent<NetworkPlayerShootingHandler>(out var shootHandler))
+    //            {
+    //                Transform targetFirePoint = shootHandler.GetCurrentFirePoint();
+    //                GameObject instance = Instantiate(muzzleFlash, targetFirePoint);
+    //                instance.transform.parent = targetFirePoint.transform;  
+    //            }
+    //        }
+    //    }
+    //}
+
+
+    //[Rpc(SendTo.Everyone)]
+    //private void HandleBulletTrailRpc(RpcParams rpcParams = default)
+    //{
+    //    //TrailRenderer trail = Instantiate(trailRenderer, currentFirePoint.transform);
+    //    //trail.transform.parent = objectDump.transform;
+    //    //StartCoroutine(BulletTrailCoroutine(trail, currentFirePoint.transform.forward));
+    //}
+
+
+    public Transform GetCurrentFirePoint()
+    {
+        if (currentFirePoint != null)
+            return currentFirePoint.transform;
+        else
+            return null; 
+    }
+
+
+
+    ////ig in the futurue ill object pool this 
+    //[Rpc(SendTo.Everyone)]
+    //private void HandleMuzzleFlashRpc(Vector3 pos, Quaternion rot)
+    //{
+    //    GameObject instance = Instantiate(muzzleFlash, pos, rot);
+
+    //}
+
+
+
 
     [Rpc(SendTo.Server)]
     private void HandleRaycastCheckRpc(Vector2 mousePosition)
@@ -225,6 +326,8 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
             //}
         }
     }
+
+
 
 
     //private void HandleMouseRaycastShoot()
@@ -316,18 +419,18 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         gunContainer.gunObject.gameObject.SetActive(isGunActive);
     }
 
-    //ig in the futurue ill object pool this 
-    private void HandleMuzzleFlash()
-    {
-        GameObject instance = Instantiate(muzzleFlash, currentFirePoint.transform);
-    }
+    ////ig in the futurue ill object pool this 
+    //private void HandleMuzzleFlash()
+    //{
+    //    GameObject instance = Instantiate(muzzleFlash, currentFirePoint.transform);
+    //}
 
-    private void HandleBulletTrail()
-    {
-        TrailRenderer trail = Instantiate(trailRenderer, currentFirePoint.transform);
-        trail.transform.parent = objectDump.transform;
-        StartCoroutine(BulletTrailCoroutine(trail, currentFirePoint.transform.forward));
-    }
+    //private void HandleBulletTrail()
+    //{
+    //    TrailRenderer trail = Instantiate(trailRenderer, currentFirePoint.transform);
+    //    trail.transform.parent = objectDump.transform;
+    //    StartCoroutine(BulletTrailCoroutine(trail, currentFirePoint.transform.forward));
+    //}
 
 
     private IEnumerator BulletTrailCoroutine(TrailRenderer trail, Vector3 direction)

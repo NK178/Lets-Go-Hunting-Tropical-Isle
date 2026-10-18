@@ -526,8 +526,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NetworkPlayerShootingHandler
   ShowTopMostFoldoutHeaderGroup: 1
   weaponContainer: {fileID: 7625276150128981412}
-  trailRenderer: {fileID: 0}
-  muzzleFlash: {fileID: 0}
+  trailRenderer: {fileID: 6731324645718166528, guid: 9511c9c2e85e05344a5e27683b4eac84, type: 3}
+  muzzleFlash: {fileID: 1849383955377327187, guid: 745d1dcd4266f424996dddd8e9e17d43, type: 3}
   objectDump: {fileID: 6657891398089127151}
   shootRaycastDistance: 80
   autoReloadTime: 0.3
