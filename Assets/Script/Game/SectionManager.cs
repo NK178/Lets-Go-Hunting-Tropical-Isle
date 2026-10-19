@@ -1,13 +1,29 @@
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.VisualScripting;
 using UnityEngine;
+
+
+
+[System.Serializable]
+public class WaveData
+{
+    public BaseWaveFunction waveFunction;
+    public List<GameObject> spawnPoints;
+
+}
 
 public class SectionManager : MonoBehaviour
 {
 
-
+    [Header("Info")]
     [SerializeField] private int sectionIndex;
-    [SerializeField] private List<BaseWaveFunction> waveDataList;
+
+    [Header("Wave Datas")]
+    [SerializeField] private List<WaveData> waveDataList;
+
+    //[SerializeField] private List<BaseWaveFunction> waveDataList;
 
     [SerializeField] private bool enableDebugText = false;
 
@@ -16,6 +32,9 @@ public class SectionManager : MonoBehaviour
     private int currentWaveIndex;
 
     private bool isSectionOver = false;
+
+
+    public Coroutine waveFunctionCoroutine = null;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -28,23 +47,69 @@ public class SectionManager : MonoBehaviour
     void Update()
     {
 
+        if (isSectionOver)
+            return; 
+
+        //if (currentWaveFunction != null)
+        //{
+        //    currentWaveFunction.Process(this); 
+        //}
+
+
     }
+
 
 
     private void StartNextWave()
     {
-        StopAllCoroutines();
-        //if (currentWaveIndex >= waveDataList.Count)
-        //    return;
+        //StopAllCoroutines();
 
-        //currentWaveFunction = waveDataList[currentWaveIndex];
+        if (waveFunctionCoroutine != null)
+        {
+            StopCoroutine(waveFunctionCoroutine);
+            waveFunctionCoroutine = null;
+        }
 
-        //currentWaveFunction.Excute(this);
+        if (currentWaveIndex >= waveDataList.Count)
+            return;
 
-        //currentWaveIndex++;
+        currentWaveFunction = waveDataList[currentWaveIndex].waveFunction;
+        List<GameObject> objectList = waveDataList[currentWaveIndex].spawnPoints; 
+        currentWaveFunction.Initialize(objectList);
 
-        //isSectionOver = false;
+        waveFunctionCoroutine = StartCoroutine(
+            currentWaveFunction.SpawnRoutine(objectList, (isRunning) =>
+            {
+                //isCoroutineRunning = isRunning; 
+            })
+        );
+
+
+        currentWaveIndex++;
+        isSectionOver = false;
     }
+
+
+
+
+    //private void StartNextWave()
+    //{
+    //    //StopAllCoroutines();
+
+    //    if (waveFunctionCoroutine != null)
+    //    {
+    //        StopCoroutine(waveFunctionCoroutine);
+    //        waveFunctionCoroutine = null;
+    //    }
+
+    //    if (currentWaveIndex >= waveDataList.Count)
+    //        return;
+
+    //    currentWaveFunction = waveDataList[currentWaveIndex].waveFunction;
+    //    currentWaveFunction.Excute(this);
+    //    currentWaveIndex++;
+    //    isSectionOver = false;
+    //}
 
 
     private void EndWave()
@@ -53,25 +118,30 @@ public class SectionManager : MonoBehaviour
         //if (enableDebugText)
         //    Debug.Log("END WAVE CURR INDEX: " + currentWaveIndex + " TOTAL: " + waveDataList.Count);
 
-        //StopAllCoroutines();
-        //currentWaveFunction.Exit(this);
-        ////currentWaveIndex++;
-        ////to end this part 
-        //if (currentWaveIndex + 1 >= waveDataList.Count)
-        //{
-        //    Debug.Log("SECTION IS OVER");
-        //    isSectionOver = true;
-        //}
+        StopCoroutine(waveFunctionCoroutine);
+        waveFunctionCoroutine = null;
+        currentWaveFunction.Exit(this);
+
+        //currentWaveIndex++;
+        //to end this part 
+        if (currentWaveIndex + 1 >= waveDataList.Count)
+        {
+            Debug.Log("SECTION IS OVER");
+            isSectionOver = true;
+        }
     }
 
-
+    /// <summary>
+    /// 
+    ///  ONLY ALLOW SERVER TO RECIEVE CKYA, to ensure the enemies states are synced correctly 
+    /// </summary>
     public void ReadGameSignal(GAMESIGNALTYPE type)
     {
         if (!NetworkManager.Singleton.IsServer) return;
 
         if (type == GAMESIGNALTYPE.START_SECTION)
         {
-            StartNextWave(); 
+            StartNextWave();
         }
         else if (type == GAMESIGNALTYPE.MID_SECTION)
         {
@@ -85,18 +155,38 @@ public class SectionManager : MonoBehaviour
     }
 
 
-    
+    public List<GameObject> GetActiveWaveSpawnPoints()
+    {
+        if (currentWaveIndex >= waveDataList.Count)
+            return null;
+
+        if (waveDataList[currentWaveIndex] != null)
+            return waveDataList[currentWaveIndex].spawnPoints;
+        else
+            return null; 
+    }
+
+
+    //public void StartUpCoroutine(IEnumerator coroutine )
 
 
 }
 
 
-//using System.Collections.Generic;
-//using UnityEngine;
 
+
+
+
+
+//using System.Collections;
+//using System.Collections.Generic;
+//using Unity.Netcode;
+//using UnityEngine;
 
 //public class SectionManager : MonoBehaviour
 //{
+
+
 //    [SerializeField] private int sectionIndex;
 //    [SerializeField] private List<BaseWaveFunction> waveDataList;
 
@@ -108,92 +198,29 @@ public class SectionManager : MonoBehaviour
 
 //    private bool isSectionOver = false;
 
-//    //public GAMESIGNAL lastRecievedGameSignal; 
 
-//    //void Awake()
-//    //{
-//    //    currentWaveIndex = 0;
+//    public IEnumerator waveFunctionCoroutine = null; 
 
-//    //    //register itself with the Game Manager 
-//    //    if (GameManager.Instance != null)
-//    //    {
-//    //        GameManager.Instance.RegisterSection(this);
-//    //    }
-//    //}
 
-//    private void Start()
+//    // Start is called once before the first execution of Update after the MonoBehaviour is created
+//    void Start()
 //    {
-//        currentWaveIndex = 0;
 
-//        //register itself with the Game Manager 
-//        if (GameManager.Instance != null)
-//        {
-//            GameManager.Instance.RegisterSection(this);
-//        }
 //    }
 
 //    // Update is called once per frame
 //    void Update()
 //    {
 
-//        if (isSectionOver)
-//            return;
-
-//        if (currentWaveFunction != null)
-//        {
-//            currentWaveFunction.Process(this);
-//        }
-
-//        //if (!currentWaveFunction)
-//        //{
-//        //    currentWaveFunction.Excute(this);
-//        //}
-
-//    }
-
-//    public void InitSection()
-//    {
-//        isSectionOver = false;
-
-//        StartNextWave();
-//        //currentWaveFunction = waveDataList[currentWaveIndex];
-
-//        //currentWaveFunction.Excute(this);
-
-//        //currentWaveIndex++;
 //    }
 
 
-//    //public void SwitchToNextWave()
-//    //{
-//    //    StopAllCoroutines();
-//    //    if (currentWaveIndex >= waveDataList.Count)
-//    //        return; 
-
-//    //    currentWaveFunction = waveDataList[currentWaveIndex];
-
-//    //    currentWaveFunction.Excute(this);
-
-//    //    currentWaveIndex++;
-
-//    //    isSectionActive = true;
-//    //}
-
-
-//    //public void StartNextWave()
-//    //{
-//    //    if (enableDebugText)
-//    //        Debug.Log("START NEW WAVE");
-
-//    //    SwitchToNextWave();
-//    //    //currentWaveFunction = waveDataList[currentWaveIndex];
-//    //    //currentWaveFunction.Excute(this);
-//    //}
-
-
-//    public void StartNextWave()
+//    private void StartNextWave()
 //    {
-//        StopAllCoroutines();
+//        //StopAllCoroutines();
+
+//        StopCoroutine(waveFunctionCoroutine);
+//        waveFunctionCoroutine = null; 
 //        if (currentWaveIndex >= waveDataList.Count)
 //            return;
 
@@ -206,14 +233,17 @@ public class SectionManager : MonoBehaviour
 //        isSectionOver = false;
 //    }
 
-//    public void EndWave()
+
+//    private void EndWave()
 //    {
 
-//        if (enableDebugText)
-//            Debug.Log("END WAVE CURR INDEX: " + currentWaveIndex + " TOTAL: " + waveDataList.Count);
+//        //if (enableDebugText)
+//        //    Debug.Log("END WAVE CURR INDEX: " + currentWaveIndex + " TOTAL: " + waveDataList.Count);
 
-//        StopAllCoroutines();
+//        StopCoroutine(waveFunctionCoroutine);
+//        waveFunctionCoroutine = null; 
 //        currentWaveFunction.Exit(this);
+
 //        //currentWaveIndex++;
 //        //to end this part 
 //        if (currentWaveIndex + 1 >= waveDataList.Count)
@@ -224,42 +254,28 @@ public class SectionManager : MonoBehaviour
 //    }
 
 
-//    //Hmmmm potentially need to change this function 
-//    public void ReadGameSignal(GAMESIGNAL gameSignal)
+//    public void ReadGameSignal(GAMESIGNALTYPE type)
 //    {
-//        if (enableDebugText)
-//            Debug.Log("SectionManager reading signal: " + gameSignal);
+//        if (!NetworkManager.Singleton.IsServer) return;
 
-//        //lastRecievedGameSignal = gameSignal;
-//        string signal = gameSignal.ToString();
-
-//        if (signal.Contains("START"))
+//        if (type == GAMESIGNALTYPE.START_SECTION)
+//        {
+//            StartNextWave(); 
+//        }
+//        else if (type == GAMESIGNALTYPE.MID_SECTION)
 //        {
 //            EndWave();
 //            StartNextWave();
 //        }
-//        else if (signal.Contains("END"))
+//        else if (type == GAMESIGNALTYPE.END_SECTION)
 //        {
-//        }
-//        else if (signal.Contains("MID"))
-//        {
-//            Debug.Log("MID SECTION CHANGE");
 //            EndWave();
-//            StartNextWave();
 //        }
-
 //    }
 
-//    public bool IsSectionOver()
-//    {
-//        return isSectionOver;
-//    }
 
-//    public int GetSectionIndex()
-//    {
-//        return sectionIndex;
-//    }
 
 
 
 //}
+

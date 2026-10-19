@@ -1,3 +1,7 @@
+using NUnit.Framework;
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 
@@ -17,13 +21,17 @@ public enum WAVETYPE {
 abstract public class BaseWaveFunction : ScriptableObject
 {
 
-    public WAVETYPE waveType; 
+    public WAVETYPE waveType;
 
-    abstract public void Excute(SectionManager sectionManager); 
+    abstract public void Initialize(List<GameObject> spawnPoints);
 
     abstract public void Process(SectionManager sectionManager);
 
     abstract public void Exit(SectionManager sectionManager);
+
+    abstract public IEnumerator SpawnRoutine(List<GameObject> spawnPoints, Action<bool> onStateChanged);
+
+
 }
 
 
@@ -34,3 +42,32 @@ public interface IEnemy
 {
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//abstract public class BaseWaveFunction : ScriptableObject
+//{
+
+//    public WAVETYPE waveType; 
+
+//    abstract public void Excute(SectionManager sectionManager);
+
+//    abstract public void Process(SectionManager sectionManager);
+
+//    abstract public void Exit(SectionManager sectionManager);
+
+//    abstract public IEnumerator SpawnRoutine(List<GameObject> spawnPoints, Action<bool> onStateChanged);
+
+
+//}

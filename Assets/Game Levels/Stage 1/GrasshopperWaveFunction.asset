@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0dfeb20c1dee14740a1870384cb246e9, type: 3}
-  m_Name: SpiderWaveFunction
+  m_Name: GrasshopperWaveFunction
   m_EditorClassIdentifier: Assembly-CSharp::SwarmWaveFunction
   waveType: 0
   enemyVisualPrefab: {fileID: 2044716812420624938, guid: 1773530333f96474dae2d4c791aa9291, type: 3}
