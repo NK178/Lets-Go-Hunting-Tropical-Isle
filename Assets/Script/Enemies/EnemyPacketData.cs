@@ -1,3 +1,4 @@
+using NUnit.Compatibility;
 using UnityEngine;
 
 
@@ -7,6 +8,8 @@ using UnityEngine;
 /// Data that will be sent to clients in this form so that
 /// the multiplayer wont lag as much 
 /// 
+/// 
+/// Type id is a enemy type list, i gotta find somewhere to store that data 
 /// </summary>
 
 public struct EnemyPacketData
@@ -17,6 +20,17 @@ public struct EnemyPacketData
     public float yawRotation;  
     public byte animState;     
     public int health;
+
+
+    public EnemyPacketData(byte type, Vector3 pos, float yawRot, byte anim, int hp)
+    {
+        id = 0; //idk for now
+        typeId = type; 
+        position = pos;
+        yawRotation = yawRot;
+        animState = anim;
+        health = hp;
+    }
 }
 
 

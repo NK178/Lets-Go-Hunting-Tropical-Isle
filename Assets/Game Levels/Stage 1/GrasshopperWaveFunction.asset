@@ -14,16 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SwarmWaveFunction
   waveType: 0
   enemyVisualPrefab: {fileID: 2044716812420624938, guid: 1773530333f96474dae2d4c791aa9291, type: 3}
-  shipTargetPointName: 
-  spawnPointName: 
-  waveIntervalMax: 0
-  waveIntervalMin: 0
-  startingDelay: 0
-  spawnDensityMax: 0
-  spawnDensityMin: 0
+  waveIntervalMax: 5
+  waveIntervalMin: 2
+  startingDelay: 1
+  spawnDensityMax: 2
+  spawnDensityMin: 5
   spawnDeviationAxisMax: {x: 0, y: 0, z: 0}
   axisSpawnOffset: {x: 0, y: 0, z: 0}
-  followShipMovement: 0
+  followShipMovement: 1
   followDirectionOffset: {x: 0, y: 0, z: 0}
   projectMovementOnSurface: 0
   targetSurfaceTag: 

@@ -34,6 +34,7 @@ public class SectionManager : MonoBehaviour
     private bool isSectionOver = false;
 
 
+    private bool isWaveCoroutineActive = false; 
     public Coroutine waveFunctionCoroutine = null;
 
 
@@ -48,17 +49,15 @@ public class SectionManager : MonoBehaviour
     {
 
         if (isSectionOver)
-            return; 
+            return;
 
-        //if (currentWaveFunction != null)
-        //{
-        //    currentWaveFunction.Process(this); 
-        //}
+        if (currentWaveFunction != null)
+        {
+            currentWaveFunction.Process();
+        }
 
 
     }
-
-
 
     private void StartNextWave()
     {
@@ -80,7 +79,7 @@ public class SectionManager : MonoBehaviour
         waveFunctionCoroutine = StartCoroutine(
             currentWaveFunction.SpawnRoutine(objectList, (isRunning) =>
             {
-                //isCoroutineRunning = isRunning; 
+                isWaveCoroutineActive = isRunning;
             })
         );
 
@@ -91,64 +90,43 @@ public class SectionManager : MonoBehaviour
 
 
 
-
-    //private void StartNextWave()
-    //{
-    //    //StopAllCoroutines();
-
-    //    if (waveFunctionCoroutine != null)
-    //    {
-    //        StopCoroutine(waveFunctionCoroutine);
-    //        waveFunctionCoroutine = null;
-    //    }
-
-    //    if (currentWaveIndex >= waveDataList.Count)
-    //        return;
-
-    //    currentWaveFunction = waveDataList[currentWaveIndex].waveFunction;
-    //    currentWaveFunction.Excute(this);
-    //    currentWaveIndex++;
-    //    isSectionOver = false;
-    //}
-
-
     private void EndWave()
     {
-
         //if (enableDebugText)
         //    Debug.Log("END WAVE CURR INDEX: " + currentWaveIndex + " TOTAL: " + waveDataList.Count);
 
         StopCoroutine(waveFunctionCoroutine);
         waveFunctionCoroutine = null;
-        currentWaveFunction.Exit(this);
+        currentWaveFunction.Exit();
+        isWaveCoroutineActive = false; 
 
-        //currentWaveIndex++;
         //to end this part 
         if (currentWaveIndex + 1 >= waveDataList.Count)
         {
             Debug.Log("SECTION IS OVER");
             isSectionOver = true;
         }
+
     }
 
     /// <summary>
     /// 
     ///  ONLY ALLOW SERVER TO RECIEVE CKYA, to ensure the enemies states are synced correctly 
     /// </summary>
-    public void ReadGameSignal(GAMESIGNALTYPE type)
+    public void ReadGameSignal(SignalContainer signalContainer)
     {
         if (!NetworkManager.Singleton.IsServer) return;
 
-        if (type == GAMESIGNALTYPE.START_SECTION)
+        if (signalContainer.type == GAMESIGNALTYPE.START_SECTION)
         {
             StartNextWave();
         }
-        else if (type == GAMESIGNALTYPE.MID_SECTION)
+        else if (signalContainer.type == GAMESIGNALTYPE.MID_SECTION)
         {
             EndWave();
             StartNextWave();
         }
-        else if (type == GAMESIGNALTYPE.END_SECTION)
+        else if (signalContainer.type == GAMESIGNALTYPE.END_SECTION)
         {
             EndWave();
         }
@@ -232,6 +210,32 @@ public class SectionManager : MonoBehaviour
 
 //        isSectionOver = false;
 //    }
+
+
+///// <summary>
+///// 
+/////  ONLY ALLOW SERVER TO RECIEVE CKYA, to ensure the enemies states are synced correctly 
+///// </summary>
+//public void ReadGameSignal(GAMESIGNALTYPE type)
+//{
+//    if (!NetworkManager.Singleton.IsServer) return;
+
+//    if (type == GAMESIGNALTYPE.START_SECTION)
+//    {
+//        StartNextWave();
+//    }
+//    else if (type == GAMESIGNALTYPE.MID_SECTION)
+//    {
+//        EndWave();
+//        StartNextWave();
+//    }
+//    else if (type == GAMESIGNALTYPE.END_SECTION)
+//    {
+//        EndWave();
+//    }
+//}
+
+
 
 
 //    private void EndWave()

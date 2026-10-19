@@ -11,7 +11,10 @@ using UnityEngine;
 
 public class EnemyVisual : MonoBehaviour
 {
+    [Header("References")]
     [SerializeField] private MeshRenderer meshRenderer;
+    [SerializeField] private Animator animator;
+
 
     private EnemyPacketData enemyData;
 

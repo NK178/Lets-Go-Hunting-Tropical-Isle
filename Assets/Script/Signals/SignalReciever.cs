@@ -47,6 +47,7 @@ public class SignalReciever : MonoBehaviour
     
     private void RespondToSignal(SignalContainer signalContainer)
     {
+        Debug.Log("HELLO");
         OnSignalRecieved?.Invoke(signalContainer);
     }
 

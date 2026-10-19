@@ -23,11 +23,11 @@ abstract public class BaseWaveFunction : ScriptableObject
 
     public WAVETYPE waveType;
 
-    abstract public void Initialize(List<GameObject> spawnPoints);
+    abstract public void Initialize(List<GameObject> spawnPts);
 
-    abstract public void Process(SectionManager sectionManager);
+    abstract public void Process();
 
-    abstract public void Exit(SectionManager sectionManager);
+    abstract public void Exit();
 
     abstract public IEnumerator SpawnRoutine(List<GameObject> spawnPoints, Action<bool> onStateChanged);
 

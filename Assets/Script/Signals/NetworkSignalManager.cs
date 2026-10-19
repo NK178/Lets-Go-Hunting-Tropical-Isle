@@ -3,6 +3,15 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
+//wld be to have some way that can auto assign all signals into this guy    
+
+/// <summary>
+/// 
+/// 
+/// To help handling signals through network 
+/// 
+/// </summary>
+
 public class NetworkSignalManager : NetworkBehaviour
 {
 
@@ -10,7 +19,6 @@ public class NetworkSignalManager : NetworkBehaviour
 
 
     public static NetworkSignalManager Instance { get; private set; }
-
 
     private void Awake()
     {
@@ -60,6 +68,7 @@ public class NetworkSignalManager : NetworkBehaviour
 
         int hashId = FunctionUtils.FNVHash(signal.name);
 
+        Debug.Log("HELLO");
         BrodcastSignalRpc(hashId, objectPathName);
     }
 

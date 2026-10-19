@@ -60,8 +60,10 @@ public class CarManager : NetworkBehaviour
     // 16/10 Ngl i shld move this to section manager or smth 
     private IEnumerator WaitForPlayersCoroutine()
     {
-        //For now Ill hardcode it to 2 players (ignoring solo gameplay for now) 
-        int targetPlayerCount = 2;
+        ////For now Ill hardcode it to 2 players (ignoring solo gameplay for now) 
+        //int targetPlayerCount = 1;
+
+        int targetPlayerCount = TEMPORARY_GetPlayerRef.TotalClientsRequired;
 
         while (GameObject.FindGameObjectsWithTag("Player").Length < targetPlayerCount)
         {
@@ -122,6 +124,7 @@ public class CarManager : NetworkBehaviour
     {
         if (signalContainer.type == GAMESIGNALTYPE.START_SECTION)
         {
+            Debug.Log("WHAT ARE U");
             SwitchCarMode(CARMODE.AUTO_DRIVE);
         }
         else if (signalContainer.type == GAMESIGNALTYPE.END_SECTION)

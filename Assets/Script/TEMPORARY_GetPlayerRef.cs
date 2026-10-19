@@ -17,6 +17,9 @@ public class TEMPORARY_GetPlayerRef : NetworkBehaviour
 {
 
     public static TEMPORARY_GetPlayerRef Instance {  get; private set; }
+
+    public const int TotalClientsRequired = 1; 
+
     private IEnumerator searchForPlayerCoroutine;
     public GameObject playerReference; 
 

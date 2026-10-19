@@ -93,9 +93,19 @@ public class GunManager : MonoBehaviour
     //temp cos i got no menu manager yet so ye
     private IEnumerator TemporaryWaitingForClients()
     {
-        int requiredClient = 2; 
-        while (requiredClient != NetworkManager.Singleton.ConnectedClients.Count)
+        float pollingCount = 10;
+        float pollTimer = 0;
+        int requiredClient = TEMPORARY_GetPlayerRef.TotalClientsRequired;
+
+
+        while (pollTimer < pollingCount) 
         {
+            if (NetworkManager.Singleton != null)
+            {
+                if (requiredClient == NetworkManager.Singleton.ConnectedClients.Count)
+                    break;
+            }
+            pollTimer += Time.deltaTime;
             yield return null;
         }
 

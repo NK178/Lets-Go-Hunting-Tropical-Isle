@@ -76,7 +76,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SignalReciever
   recieveSignals:
-  - {fileID: 11400000, guid: be1073e7aafc0fb4aa6c2a8a8f00ba4d, type: 2}
+  - {fileID: 11400000, guid: 91ababbe0d9727b43aec7f42b11082ab, type: 2}
   OnSignalRecieved:
     m_PersistentCalls:
       m_Calls:
@@ -857,7 +857,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SignalReciever
   recieveSignals:
-  - {fileID: 11400000, guid: 7bbe04d40f2f5eb42ae6d0cc7a409e34, type: 2}
+  - {fileID: 11400000, guid: b9629cdc96ef3124db524cd677c2ef70, type: 2}
   OnSignalRecieved:
     m_PersistentCalls:
       m_Calls:
@@ -1649,7 +1649,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3065298504
+  GlobalObjectIdHash: 1951293611
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
