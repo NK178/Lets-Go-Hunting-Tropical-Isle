@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -40,10 +41,18 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
 
     //Only server calls this ig 
+
+    //21/10 needa maintain a internal list to keep track of who has spawned or not, (ig just use the id?) 
     [Rpc(SendTo.Everyone)]
-    public void SpawnEnemyClientRpc()
+    public void UpdateClientEnemyRpc(byte[] packetData)
     {
         Debug.Log("SPAWNING ENEMY");
+
+
+        List<EnemyPacketData> enemiesData = PacketManager.UnpackEnemies(packetData);
+
+        
+        
     }
 
 

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.Services.Multiplayer;
+using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -32,6 +34,18 @@ public class EnemyManager : MonoBehaviour
 
     public static EnemyManager Instance { get; private set; }
 
+
+    private void OnEnable()
+    {
+        SectionManager.onWaveActive += OnWaveActive;
+    }
+
+    private void OnDisable()
+    {
+        SectionManager.onWaveActive -= OnWaveActive;
+
+    }
+
     private void Awake()
     {
         activeEnemies = new List<EnemyPacketData>();
@@ -53,11 +67,9 @@ public class EnemyManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (!NetworkManager.Singleton.IsServer)
+        if (!NetworkManager.Singleton.IsServer || !isActive)
             return; 
 
-        if (!isActive)
-            return;
 
         timer += Time.deltaTime;
 
@@ -74,13 +86,12 @@ public class EnemyManager : MonoBehaviour
     // 19/10 TO DO
     private void SendEnemyDataToClients()
     {
+        Debug.Log("SENDING DATA TO CLIENT");
 
-        //// Pack activeEnemies into a single byte array and fire network message/RPC
-        //byte[] compressedPacket = PacketCompressor.PackEnemies(activeEnemies);
-
+        byte[] compressedPacket = PacketManager.PackEnemies(activeEnemies);
 
         //JUST SEND TO THEGUY ONCE U GUD WITH PACKETS 
-        //NetworkEnemyHandler.Instance.SpawnEnemyClientRpc();
+        NetworkEnemyHandler.Instance.UpdateClientEnemyRpc(compressedPacket);
 
     }
 
@@ -115,6 +126,14 @@ public class EnemyManager : MonoBehaviour
             0,
             10);
     }
+
+
+    public void OnWaveActive(bool isWaveActive)
+    {
+        isActive = isWaveActive;
+    }
+
+
 
 
     //public void AddEnemyToList(EnemyPacketData enemyData)

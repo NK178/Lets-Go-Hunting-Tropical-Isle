@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
@@ -27,6 +28,7 @@ public class SectionManager : MonoBehaviour
 
     [SerializeField] private bool enableDebugText = false;
 
+
     private BaseWaveFunction currentWaveFunction;
 
     private int currentWaveIndex;
@@ -34,7 +36,10 @@ public class SectionManager : MonoBehaviour
     private bool isSectionOver = false;
 
 
-    private bool isWaveCoroutineActive = false; 
+    private bool isWaveCoroutineActive = false;
+
+    //To alert enemy manager 
+    public static Action<bool> onWaveActive; 
     public Coroutine waveFunctionCoroutine = null;
 
 
@@ -86,6 +91,7 @@ public class SectionManager : MonoBehaviour
 
         currentWaveIndex++;
         isSectionOver = false;
+        onWaveActive?.Invoke(true); 
     }
 
 
@@ -105,7 +111,9 @@ public class SectionManager : MonoBehaviour
         {
             Debug.Log("SECTION IS OVER");
             isSectionOver = true;
+
         }
+        onWaveActive?.Invoke(false);
 
     }
 
