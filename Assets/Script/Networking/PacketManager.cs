@@ -19,7 +19,9 @@ public static class PacketManager
     public static byte[] PackEnemies(List<EnemyPacketData> packetDataList)
     {
         byte[] finalPackage = null;
-       
+
+        if (packetDataList.Count == 0)
+            return finalPackage;
 
         //Need to clean up 
         MemoryStream ms = new MemoryStream();
@@ -51,7 +53,7 @@ public static class PacketManager
     }
 
 
-
+    //22/10 some out of mem reading issue here 
     public static List<EnemyPacketData> UnpackEnemies(byte[] package)
     {
         //Need to clean up 
@@ -60,7 +62,8 @@ public static class PacketManager
 
         List<EnemyPacketData> enemiesList = new List<EnemyPacketData>();
 
-        ushort enemyCount = reader.ReadUInt16(); 
+        ushort enemyCount = reader.ReadUInt16();
+
 
         for(int i = 0; i < enemyCount; i++)
         {

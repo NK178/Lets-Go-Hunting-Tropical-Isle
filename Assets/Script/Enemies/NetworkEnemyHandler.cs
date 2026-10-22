@@ -14,6 +14,8 @@ public class NetworkEnemyHandler : NetworkBehaviour
     [SerializeField] private EnemyVisualRegistry visualRegistry;
 
 
+    private List<EnemyVisual> internalTrackingList; 
+
     public static NetworkEnemyHandler Instance;
 
 
@@ -22,7 +24,9 @@ public class NetworkEnemyHandler : NetworkBehaviour
         if (Instance == null)
             Instance = this;
         else
-            Destroy(Instance); 
+            Destroy(Instance);
+
+        internalTrackingList = new List<EnemyVisual>(); 
 
     }
 
@@ -46,16 +50,80 @@ public class NetworkEnemyHandler : NetworkBehaviour
     [Rpc(SendTo.Everyone)]
     public void UpdateClientEnemyRpc(byte[] packetData)
     {
-        Debug.Log("SPAWNING ENEMY");
 
+        Debug.Log("SPAWNING ENEMY" + packetData.Length);
 
         List<EnemyPacketData> enemiesData = PacketManager.UnpackEnemies(packetData);
 
-        
-        
+
+        for (int i = 0; i < enemiesData.Count; i++) {
+
+            EnemyPacketData newEnemyData = enemiesData[i];
+            //for (int j = 0; j < internalTrackingList.Count; j++)
+            //{
+            //    //TODO: shld change to track with Id instead, or use a hashmap or something better lol
+            //    if (internalTrackingList[j].id == newEnemyData.id)
+            //    {
+
+            //    }
+            //}
+
+
+            ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)newEnemyData.typeId;
+
+            EnemyVisual enemyVisualPrefab = visualRegistry.GetPrefab(enemyType);
+
+            //TODO: NEEDA SET PROPER PARENT HERE, GOTTTA FIND PARENT SOMEWHERE 
+            if (enemyVisualPrefab != null)
+            {
+                EnemyVisual instance = Instantiate(enemyVisualPrefab, Vector3.zero, Quaternion.identity);
+                internalTrackingList.Add(instance);
+
+            }
+        }
+
+
+        //foreach (EnemyPacketData data in enemiesData)
+        //{
+        //    data.PrintData();
+        //}
+
+
+
     }
 
 
 
-   
+
+
+
+
+    ////Only server calls this ig 
+
+    ////21/10 needa maintain a internal list to keep track of who has spawned or not, (ig just use the id?) 
+    //[Rpc(SendTo.Everyone)]
+    //public void UpdateClientEnemyRpc(byte[] packetData)
+    //{
+
+    //    //if (packetData.Length == 0)
+    //    //    return;
+
+    //    Debug.Log("SPAWNING ENEMY" + packetData.Length);
+
+
+    //    List<EnemyPacketData> enemiesData = PacketManager.UnpackEnemies(packetData);
+
+
+    //    foreach (EnemyPacketData data in enemiesData)
+    //    {
+    //        data.PrintData(); 
+    //    }
+
+
+
+    //}
+
+
+
+
 }

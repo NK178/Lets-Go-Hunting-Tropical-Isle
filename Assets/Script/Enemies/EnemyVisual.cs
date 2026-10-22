@@ -9,6 +9,7 @@ using UnityEngine;
 /// </summary>
 
 
+//22/12 Needa figure this bs out soon with regards to meshRenderer and animations and all that 
 public class EnemyVisual : MonoBehaviour
 {
     [Header("References")]

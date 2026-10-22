@@ -31,6 +31,11 @@ public struct EnemyPacketData
         animState = anim;
         health = hp;
     }
+
+    public void PrintData()
+    {
+        Debug.Log($"ID:{0} TYPE:{typeId} POS:{position} YAW:{yawRotation} ANIM:{animState} HP:{health}");
+    }
 }
 
 

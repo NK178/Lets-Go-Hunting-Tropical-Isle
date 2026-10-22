@@ -82,16 +82,16 @@ public class EnemyManager : MonoBehaviour
         
     }
 
-
-    // 19/10 TO DO
     private void SendEnemyDataToClients()
     {
         Debug.Log("SENDING DATA TO CLIENT");
 
         byte[] compressedPacket = PacketManager.PackEnemies(activeEnemies);
 
-        //JUST SEND TO THEGUY ONCE U GUD WITH PACKETS 
-        NetworkEnemyHandler.Instance.UpdateClientEnemyRpc(compressedPacket);
+        //22/10 SOMETHING WRONG WITH THIS PACKETS BRUH 
+        if (compressedPacket != null)
+            NetworkEnemyHandler.Instance.UpdateClientEnemyRpc(compressedPacket);
+
 
     }
 
@@ -125,6 +125,9 @@ public class EnemyManager : MonoBehaviour
             rotation.eulerAngles.y,
             0,
             10);
+
+
+        activeEnemies.Add(packetData); 
     }
 
 

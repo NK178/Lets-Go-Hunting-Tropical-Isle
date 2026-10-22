@@ -55,7 +55,7 @@ public class SwarmWaveFunction : BaseWaveFunction
     private float waveInterval;
 
 
-    private List<GameObject> spawnPoints; 
+    private List<GameObject> spawnPoints;
 
 
     //Fish = 1
@@ -67,6 +67,7 @@ public class SwarmWaveFunction : BaseWaveFunction
     /// TODO WRITE A RANDOMIZER FOR THE SPAWN POINTS
     /// 
     /// </summary>
+    /// 
 
     public override IEnumerator SpawnRoutine(List<GameObject> spawnPoints, System.Action<bool> onStateChanged)
     {
@@ -76,7 +77,7 @@ public class SwarmWaveFunction : BaseWaveFunction
         int spawnPointCount = spawnPoints.Count;
 
         yield return new WaitForSeconds(startingDelay);
-        onStateChanged?.Invoke(true); 
+        onStateChanged?.Invoke(true);
 
         while (true)
         {
@@ -113,7 +114,6 @@ public class SwarmWaveFunction : BaseWaveFunction
                 //EnemyVisual enemyVisual = Instantiate(enemyVisualPrefab, objectSpawnPoint, targetSpawnPoint.rotation);
 
 
-        
                 EnemyManager.Instance.RequestSpawnEnemy(enemyArchetype, objectSpawnPoint, targetSpawnPoint.rotation);
 
 
@@ -140,7 +140,82 @@ public class SwarmWaveFunction : BaseWaveFunction
     }
 
 
-    
+
+
+
+    //public override IEnumerator SpawnRoutine(List<GameObject> spawnPoints, System.Action<bool> onStateChanged)
+    //{
+    //    //Need to handle network reference later ig 
+
+
+    //    int spawnPointCount = spawnPoints.Count;
+
+    //    yield return new WaitForSeconds(startingDelay);
+    //    onStateChanged?.Invoke(true); 
+
+    //    while (true)
+    //    {
+    //        waveInterval = Random.Range(waveIntervalMin, waveIntervalMax);
+    //        yield return new WaitForSeconds(waveInterval);
+
+    //        int spawnPointIndex = Random.Range(0, spawnPoints.Count);
+    //        Transform targetSpawnPoint = spawnPoints[spawnPointIndex].transform;
+
+    //        Vector3 xOffset = targetSpawnPoint.right * axisSpawnOffset.x;
+    //        Vector3 yOffset = targetSpawnPoint.up * axisSpawnOffset.y;
+    //        Vector3 zOffset = targetSpawnPoint.forward * axisSpawnOffset.z;
+    //        Vector3 spawnOffsetVector = xOffset + yOffset + zOffset;
+
+    //        int spawnDensity = Random.Range(spawnDensityMin, spawnDensityMax + 1);
+
+    //        Vector3 xDeviation = targetSpawnPoint.right * Random.Range(-spawnDeviationAxisMax.x, spawnDeviationAxisMax.x);
+    //        Vector3 yDeviation = targetSpawnPoint.up * Random.Range(-spawnDeviationAxisMax.y, spawnDeviationAxisMax.y);
+    //        Vector3 zDeviation = targetSpawnPoint.forward * Random.Range(-spawnDeviationAxisMax.z, spawnDeviationAxisMax.z);
+
+    //        for (int i = 0; i < spawnDensity; i++)
+    //        {
+    //            float randomSpawnDelay = Random.Range(0f, 0.2f);
+
+    //            //This will work for now 
+    //            //Deviation between enemies spawned together in the same batch 
+    //            float localDeviationFactor = 1.2f;
+    //            Vector3 spawnDeviationVector = (xDeviation + yDeviation + zDeviation) * localDeviationFactor;
+    //            Vector3 objectSpawnPoint = targetSpawnPoint.position + spawnDeviationVector + spawnOffsetVector;
+
+
+    //            /// DO NOT SPAWN HERE 
+    //            ////Should optimise this later in some object pool 
+    //            //EnemyVisual enemyVisual = Instantiate(enemyVisualPrefab, objectSpawnPoint, targetSpawnPoint.rotation);
+
+
+
+    //            EnemyManager.Instance.RequestSpawnEnemy(enemyArchetype, objectSpawnPoint, targetSpawnPoint.rotation);
+
+
+
+    //            ////Needa add some stats here 
+    //            //EnemyPacketData packetData = new EnemyPacketData(
+    //            //    (byte)enemyArchetype,
+    //            //    objectSpawnPoint,
+    //            //    targetSpawnPoint.eulerAngles.y,
+    //            //    0, 
+    //            //    10);
+
+    //            //EnemyManager.Instance.AddEnemyToList(packetData);
+
+    //            yield return new WaitForSeconds(randomSpawnDelay);
+    //        }
+
+    //        //For one time spawning, stop coroutine immedietly if wave interval = 0 
+    //        if (waveInterval == 0)
+    //            break;
+    //    }
+
+    //    onStateChanged?.Invoke(false);
+    //}
+
+
+
     /// <summary>
     /// 
     /// TODO: HANDLE THE PROJECTION LATER 
