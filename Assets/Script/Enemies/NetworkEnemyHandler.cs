@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -26,7 +27,9 @@ public class NetworkEnemyHandler : NetworkBehaviour
         else
             Destroy(Instance);
 
-        internalTrackingList = new List<EnemyVisual>(); 
+        internalTrackingList = new List<EnemyVisual>();
+
+        visualRegistry.Initialize();
 
     }
 
@@ -44,6 +47,7 @@ public class NetworkEnemyHandler : NetworkBehaviour
     }
 
 
+
     //Only server calls this ig 
 
     //21/10 needa maintain a internal list to keep track of who has spawned or not, (ig just use the id?) 
@@ -51,12 +55,11 @@ public class NetworkEnemyHandler : NetworkBehaviour
     public void UpdateClientEnemyRpc(byte[] packetData)
     {
 
-        Debug.Log("SPAWNING ENEMY" + packetData.Length);
 
-        List<EnemyPacketData> enemiesData = PacketManager.UnpackEnemies(packetData);
+        List<EnemyPacketData> enemiesData =  PacketManager.UnpackEnemies(packetData);
 
-
-        for (int i = 0; i < enemiesData.Count; i++) {
+        for (int i = 0; i < enemiesData.Count; i++)
+        {
 
             EnemyPacketData newEnemyData = enemiesData[i];
             //for (int j = 0; j < internalTrackingList.Count; j++)
@@ -91,6 +94,72 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
 
     }
+
+
+
+
+    ////Only server calls this ig 
+
+    ////21/10 needa maintain a internal list to keep track of who has spawned or not, (ig just use the id?) 
+    //[Rpc(SendTo.Everyone)]
+    //public void UpdateClientEnemyRpc(byte[] packetData)
+    //{
+
+    //    Debug.Log("SPAWNING ENEMY" + packetData.Length);
+
+
+    //    List<EnemyPacketData> enemiesData = null; 
+
+    //    try
+    //    {
+    //        enemiesData = PacketManager.UnpackEnemies(packetData);
+    //    }
+    //    //using (EndOfStreamException ex)
+    //    //{
+    //    //    Debug.LogError($"[NetworkEnemyHandler] Truncated packet received in UpdateClientEnemyRpc: {ex.Message}");
+    //    //}
+    //    catch (System.Exception ex)
+    //    {
+    //        Debug.LogError($"[NetworkEnemyHandler] Failed to parse enemy packet: {ex}");
+    //        return; 
+    //    }
+
+
+    //    for (int i = 0; i < enemiesData.Count; i++) {
+
+    //        EnemyPacketData newEnemyData = enemiesData[i];
+    //        //for (int j = 0; j < internalTrackingList.Count; j++)
+    //        //{
+    //        //    //TODO: shld change to track with Id instead, or use a hashmap or something better lol
+    //        //    if (internalTrackingList[j].id == newEnemyData.id)
+    //        //    {
+
+    //        //    }
+    //        //}
+
+
+    //        ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)newEnemyData.typeId;
+
+    //        EnemyVisual enemyVisualPrefab = visualRegistry.GetPrefab(enemyType);
+
+    //        //TODO: NEEDA SET PROPER PARENT HERE, GOTTTA FIND PARENT SOMEWHERE 
+    //        if (enemyVisualPrefab != null)
+    //        {
+    //            EnemyVisual instance = Instantiate(enemyVisualPrefab, Vector3.zero, Quaternion.identity);
+    //            internalTrackingList.Add(instance);
+
+    //        }
+    //    }
+
+
+    //    //foreach (EnemyPacketData data in enemiesData)
+    //    //{
+    //    //    data.PrintData();
+    //    //}
+
+
+
+    //}
 
 
 

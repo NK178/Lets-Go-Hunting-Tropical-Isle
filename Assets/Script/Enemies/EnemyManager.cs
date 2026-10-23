@@ -3,6 +3,7 @@ using Unity.Netcode;
 using Unity.Services.Multiplayer;
 using Unity.VisualScripting;
 using UnityEngine;
+using static UnityEditor.U2D.ScriptablePacker;
 
 
 
@@ -84,13 +85,17 @@ public class EnemyManager : MonoBehaviour
 
     private void SendEnemyDataToClients()
     {
-        Debug.Log("SENDING DATA TO CLIENT");
 
         byte[] compressedPacket = PacketManager.PackEnemies(activeEnemies);
 
+
         //22/10 SOMETHING WRONG WITH THIS PACKETS BRUH 
-        if (compressedPacket != null)
+        if (compressedPacket != null) {
+
+            Debug.Log($"[EnemyManager] Sending packet of size: {compressedPacket.Length} bytes");
             NetworkEnemyHandler.Instance.UpdateClientEnemyRpc(compressedPacket);
+
+        }
 
 
     }
