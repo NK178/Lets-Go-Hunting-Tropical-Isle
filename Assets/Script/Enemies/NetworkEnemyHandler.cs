@@ -15,7 +15,11 @@ public class NetworkEnemyHandler : NetworkBehaviour
     [SerializeField] private EnemyVisualRegistry visualRegistry;
 
 
-    private List<EnemyVisual> internalTrackingList; 
+    //private List<EnemyVisual> internalTrackingList;
+
+
+    private Dictionary<ushort, EnemyVisual> internalTrackingList; 
+
 
     public static NetworkEnemyHandler Instance;
 
@@ -27,7 +31,9 @@ public class NetworkEnemyHandler : NetworkBehaviour
         else
             Destroy(Instance);
 
-        internalTrackingList = new List<EnemyVisual>();
+        //internalTrackingList = new List<EnemyVisual>();
+
+        internalTrackingList = new Dictionary<ushort, EnemyVisual>();
 
         visualRegistry.Initialize();
 
@@ -47,53 +53,100 @@ public class NetworkEnemyHandler : NetworkBehaviour
     }
 
 
-
-    //Only server calls this ig 
-
     //21/10 needa maintain a internal list to keep track of who has spawned or not, (ig just use the id?) 
     [Rpc(SendTo.Everyone)]
     public void UpdateClientEnemyRpc(byte[] packetData)
     {
 
+        byte[] unpackedPacket = PacketManager.UnpackHeader(packetData, out ushort currentTick);
 
-        List<EnemyPacketData> enemiesData =  PacketManager.UnpackEnemies(packetData);
+        Debug.Log($"CURRENT TICK {currentTick}");
+
+        List<EnemyPacketData> enemiesData = PacketManager.UnpackEnemies(unpackedPacket);
 
         for (int i = 0; i < enemiesData.Count; i++)
         {
-
             EnemyPacketData newEnemyData = enemiesData[i];
-            //for (int j = 0; j < internalTrackingList.Count; j++)
-            //{
-            //    //TODO: shld change to track with Id instead, or use a hashmap or something better lol
-            //    if (internalTrackingList[j].id == newEnemyData.id)
-            //    {
+            ushort targetId = newEnemyData.id;
 
-            //    }
-            //}
-
-
-            ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)newEnemyData.typeId;
-
-            EnemyVisual enemyVisualPrefab = visualRegistry.GetPrefab(enemyType);
-
-            //TODO: NEEDA SET PROPER PARENT HERE, GOTTTA FIND PARENT SOMEWHERE 
-            if (enemyVisualPrefab != null)
+            //If not tracked yet, spawn it in 
+            if (!internalTrackingList.ContainsKey(targetId))
             {
-                EnemyVisual instance = Instantiate(enemyVisualPrefab, Vector3.zero, Quaternion.identity);
-                internalTrackingList.Add(instance);
+                ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)newEnemyData.typeId;
+                EnemyVisual enemyVisualPrefab = visualRegistry.GetPrefab(enemyType);
 
+                //TODO: NEEDA SET PROPER PARENT HERE, GOTTTA FIND PARENT SOMEWHERE 
+                if (enemyVisualPrefab != null)
+                {
+                    EnemyVisual instance = Instantiate(enemyVisualPrefab, Vector3.zero, Quaternion.identity);
+                    internalTrackingList.Add(newEnemyData.id, instance);
+                }
             }
+
+
+            if (internalTrackingList.TryGetValue(targetId, out EnemyVisual enemyVisual))
+            {
+
+
+                //Update enemy here
+
+                //enemyVisual
+
+                enemyVisual.transform.rotation = Quaternion.Euler(enemyVisual.transform.eulerAngles.x,
+                                                                  newEnemyData.yawRotation,
+                                                                  enemyVisual.transform.eulerAngles.z);
+
+                Debug.Log("ROTATING: " + newEnemyData.yawRotation);
+            }
+
         }
-
-
-        //foreach (EnemyPacketData data in enemiesData)
-        //{
-        //    data.PrintData();
-        //}
-
-
-
     }
+
+
+
+
+
+
+
+
+    ////21/10 needa maintain a internal list to keep track of who has spawned or not, (ig just use the id?) 
+    //[Rpc(SendTo.Everyone)]
+    //public void UpdateClientEnemyRpc(byte[] packetData)
+    //{
+    //    List<EnemyPacketData> enemiesData = PacketManager.UnpackEnemies(packetData);
+
+    //    for (int i = 0; i < enemiesData.Count; i++)
+    //    {
+
+    //        //if exist, just update else add 
+
+    //        EnemyPacketData newEnemyData = enemiesData[i];
+    //        ushort targetId = newEnemyData.id;
+
+    //        if (!internalTrackingList.ContainsKey(targetId))
+    //        {
+    //            ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)newEnemyData.typeId;
+    //            EnemyVisual enemyVisualPrefab = visualRegistry.GetPrefab(enemyType);
+
+    //            //TODO: NEEDA SET PROPER PARENT HERE, GOTTTA FIND PARENT SOMEWHERE 
+    //            if (enemyVisualPrefab != null)
+    //            {
+    //                EnemyVisual instance = Instantiate(enemyVisualPrefab, Vector3.zero, Quaternion.identity);
+    //                internalTrackingList.Add(newEnemyData.id, instance);
+    //            }
+    //        }
+
+
+    //        if (internalTrackingList.TryGetValue(targetId, out EnemyVisual enemyVisual)){
+
+
+    //            //Update enemy here
+
+    //            //enemyVisual
+    //        }
+
+    //    }
+    //}
 
 
 

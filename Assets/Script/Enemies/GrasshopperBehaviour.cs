@@ -1,3 +1,4 @@
+using Unity.Hierarchy;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -11,11 +12,23 @@ using UnityEngine;
 /// </summary>
 public static class GrasshopperBehaviour
 {
-    
 
-    public static void Debug_DoSomething()
+
+    private static float rotationSpeed = 20f; 
+
+
+
+    public static void Debug_DoSomething(ref EnemyPacketData enemyPacketData, float deltaTime)
     {
         Debug.Log("DOING SOMETING");
+
+
+        enemyPacketData.yawRotation += rotationSpeed * deltaTime;
+
+        //Debug.Log("ENMEEY: " + enemyPacketData.yawRotation);
+        //Transform.Rotate(new Vector3(0, rotationSpeed * deltaTime, 0));
     }
+
+
 
 }

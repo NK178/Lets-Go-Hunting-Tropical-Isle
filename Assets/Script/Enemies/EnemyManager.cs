@@ -1,9 +1,6 @@
 using System.Collections.Generic;
 using Unity.Netcode;
-using Unity.Services.Multiplayer;
-using Unity.VisualScripting;
 using UnityEngine;
-using static UnityEditor.U2D.ScriptablePacker;
 
 
 
@@ -26,7 +23,7 @@ public enum ENEMYARCHETYPE
 public class EnemyManager : MonoBehaviour
 {
     [Header("Settings")]
-    [SerializeField] private float tickRate = 0.05f; 
+    [SerializeField] private float tickRate = 0.05f; //20 times per second 
 
     private List<EnemyPacketData> activeEnemies;
 
@@ -34,6 +31,12 @@ public class EnemyManager : MonoBehaviour
     private bool isActive = false; 
 
     public static EnemyManager Instance { get; private set; }
+
+    //not too sure how to track this but for now i will store it here 
+    private ushort enemyIdCount = 0;
+
+    //Tracking the tick count for packet identificatio 
+    private ushort tickCount = 0; 
 
 
     private void OnEnable()
@@ -61,37 +64,39 @@ public class EnemyManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-     
-       
+
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (!NetworkManager.Singleton.IsServer || !isActive)
-            return; 
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer || !isActive)
+            return;
 
 
         timer += Time.deltaTime;
 
-        while(timer >= tickRate)
+        while (timer >= tickRate)
         {
             UpdateAllEnemies(timer);
             SendEnemyDataToClients();
-            timer = 0f; 
+            timer = 0f;
+            tickCount++;
         }
-        
+
     }
 
     private void SendEnemyDataToClients()
     {
 
-        byte[] compressedPacket = PacketManager.PackEnemies(activeEnemies);
+        byte[] headerPacket = PacketManager.PackHeader(tickCount); 
+        byte[] compressedPacket = PacketManager.PackEnemies(headerPacket, activeEnemies);
 
 
         //22/10 SOMETHING WRONG WITH THIS PACKETS BRUH 
-        if (compressedPacket != null) {
-
+        if (compressedPacket != null)
+        {
             Debug.Log($"[EnemyManager] Sending packet of size: {compressedPacket.Length} bytes");
             NetworkEnemyHandler.Instance.UpdateClientEnemyRpc(compressedPacket);
 
@@ -100,23 +105,46 @@ public class EnemyManager : MonoBehaviour
 
     }
 
+
+
+    //private void SendEnemyDataToClients()
+    //{
+
+    //    byte[] compressedPacket = PacketManager.PackEnemies(activeEnemies);
+
+
+    //    //22/10 SOMETHING WRONG WITH THIS PACKETS BRUH 
+    //    if (compressedPacket != null) {
+
+    //        Debug.Log($"[EnemyManager] Sending packet of size: {compressedPacket.Length} bytes");
+    //        NetworkEnemyHandler.Instance.UpdateClientEnemyRpc(compressedPacket);
+
+    //    }
+
+
+    //}
+
     private void UpdateAllEnemies(float time)
     {
         for (int i = 0; i < activeEnemies.Count; i++)
         {
 
             EnemyPacketData enemyData = activeEnemies[i];
-            ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyData.id;
+            ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyData.typeId;
 
             switch (enemyType)
             {
 
                 case ENEMYARCHETYPE.GRASSHOPPER:
-                    GrasshopperBehaviour.Debug_DoSomething();
+                    GrasshopperBehaviour.Debug_DoSomething(ref enemyData, time);
                     break; 
 
             }
 
+
+
+            //cos its struct, needa add it back 
+            activeEnemies[i] = enemyData; 
         }
     }
 
@@ -125,13 +153,14 @@ public class EnemyManager : MonoBehaviour
     {
         //Since i spawning from new, dont need to worry about hp and anim states for now 
         EnemyPacketData packetData = new EnemyPacketData(
+            enemyIdCount,
             (byte)type,
             position,
             rotation.eulerAngles.y,
             0,
             10);
 
-
+        enemyIdCount++;
         activeEnemies.Add(packetData); 
     }
 

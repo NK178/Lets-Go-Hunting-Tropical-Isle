@@ -22,9 +22,9 @@ public struct EnemyPacketData
     public int health;
 
 
-    public EnemyPacketData(byte type, Vector3 pos, float yawRot, byte anim, int hp)
+    public EnemyPacketData(ushort code, byte type, Vector3 pos, float yawRot, byte anim, int hp)
     {
-        id = 0; //idk for now
+        id = code;
         typeId = type; 
         position = pos;
         yawRotation = yawRot;
