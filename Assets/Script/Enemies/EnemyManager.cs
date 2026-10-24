@@ -74,7 +74,6 @@ public class EnemyManager : MonoBehaviour
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer || !isActive)
             return;
 
-
         timer += Time.deltaTime;
 
         while (timer >= tickRate)
@@ -93,36 +92,14 @@ public class EnemyManager : MonoBehaviour
         byte[] headerPacket = PacketManager.PackHeader(tickCount); 
         byte[] compressedPacket = PacketManager.PackEnemies(headerPacket, activeEnemies);
 
-
-        //22/10 SOMETHING WRONG WITH THIS PACKETS BRUH 
         if (compressedPacket != null)
         {
-            Debug.Log($"[EnemyManager] Sending packet of size: {compressedPacket.Length} bytes");
             NetworkEnemyHandler.Instance.UpdateClientEnemyRpc(compressedPacket);
-
         }
 
 
     }
 
-
-
-    //private void SendEnemyDataToClients()
-    //{
-
-    //    byte[] compressedPacket = PacketManager.PackEnemies(activeEnemies);
-
-
-    //    //22/10 SOMETHING WRONG WITH THIS PACKETS BRUH 
-    //    if (compressedPacket != null) {
-
-    //        Debug.Log($"[EnemyManager] Sending packet of size: {compressedPacket.Length} bytes");
-    //        NetworkEnemyHandler.Instance.UpdateClientEnemyRpc(compressedPacket);
-
-    //    }
-
-
-    //}
 
     private void UpdateAllEnemies(float time)
     {

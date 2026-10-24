@@ -60,8 +60,8 @@ public class CarDataReference : MonoBehaviour
             wheelCollider.steerAngle = 0f;
             wheelCollider.motorTorque = 0f;
 
-            wheelMeshes[i].position = Vector3.zero;
-            wheelMeshes[i].rotation = Quaternion.identity;
+            wheelMeshes[i].localPosition = Vector3.zero;
+            wheelMeshes[i].localRotation = Quaternion.identity;
         }
 
     }

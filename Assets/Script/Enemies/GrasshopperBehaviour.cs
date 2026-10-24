@@ -20,8 +20,6 @@ public static class GrasshopperBehaviour
 
     public static void Debug_DoSomething(ref EnemyPacketData enemyPacketData, float deltaTime)
     {
-        Debug.Log("DOING SOMETING");
-
 
         enemyPacketData.yawRotation += rotationSpeed * deltaTime;
 

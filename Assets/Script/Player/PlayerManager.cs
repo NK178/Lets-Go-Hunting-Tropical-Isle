@@ -56,7 +56,6 @@ public class PlayerManager : NetworkBehaviour
             return; 
 
         if (CameraController.Instance != null) {
-            Debug.Log("ARE U CALLING");
             CinemachineCamera cam = playerHead.GetComponentInChildren<CinemachineCamera>();
             CameraController.Instance.RegisterPlayerFPCamera(cam);
         }

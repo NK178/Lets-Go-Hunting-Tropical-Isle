@@ -70,7 +70,6 @@ public class CarCombatManager : NetworkBehaviour
     ///set position locally 
     public void OnSignalRecieved(SignalContainer signalContainer)
     {
-
         if (signalContainer.type == GAMESIGNALTYPE.START_SECTION)
         {
             if (positionReference.dictionary.TryGetValue(signalContainer.id, out COMBATPOS value))
@@ -108,6 +107,7 @@ public class CarCombatManager : NetworkBehaviour
         }
 
 
+        Debug.Log("WHY U NOT CALLING PLAYT LOCATION ");
         //Gonna always put the host left and client right 
         //Since i checked transform local in the network transform, needa use the local stuff 
         if (targetPosition != null && playerReference.TryGetComponent<NetworkTransform>(out NetworkTransform netTransform))

@@ -225,7 +225,6 @@ public class CameraController : MonoBehaviour
             yield return null; 
         }
 
-        Debug.Log("SETTING CAR CAMERA");
         activeCameraCat.camera.Target.TrackingTarget = pos.transform; 
 
         //activeCameraCat.camera.Follow = pos.transform; 

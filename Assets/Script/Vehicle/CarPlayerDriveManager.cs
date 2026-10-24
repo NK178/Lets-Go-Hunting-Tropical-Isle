@@ -249,8 +249,8 @@ public class CarPlayerDriveManager : NetworkBehaviour
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
-            if (!IsServer)
-                isManualDriveEnabled = false;
+            isManualDriveEnabled = false;
+
         }
 
     }

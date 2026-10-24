@@ -14,15 +14,11 @@ public class NetworkEnemyHandler : NetworkBehaviour
     [Header("References")]
     [SerializeField] private EnemyVisualRegistry visualRegistry;
 
-
-    //private List<EnemyVisual> internalTrackingList;
-
-
     private Dictionary<ushort, EnemyVisual> internalTrackingList; 
-
 
     public static NetworkEnemyHandler Instance;
 
+    //private List<EnemyVisual> internalTrackingList;
 
     private void Awake()
     {
@@ -60,7 +56,7 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
         byte[] unpackedPacket = PacketManager.UnpackHeader(packetData, out ushort currentTick);
 
-        Debug.Log($"CURRENT TICK {currentTick}");
+        //Debug.Log($"CURRENT TICK {currentTick}");
 
         List<EnemyPacketData> enemiesData = PacketManager.UnpackEnemies(unpackedPacket);
 
@@ -72,15 +68,7 @@ public class NetworkEnemyHandler : NetworkBehaviour
             //If not tracked yet, spawn it in 
             if (!internalTrackingList.ContainsKey(targetId))
             {
-                ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)newEnemyData.typeId;
-                EnemyVisual enemyVisualPrefab = visualRegistry.GetPrefab(enemyType);
-
-                //TODO: NEEDA SET PROPER PARENT HERE, GOTTTA FIND PARENT SOMEWHERE 
-                if (enemyVisualPrefab != null)
-                {
-                    EnemyVisual instance = Instantiate(enemyVisualPrefab, Vector3.zero, Quaternion.identity);
-                    internalTrackingList.Add(newEnemyData.id, instance);
-                }
+                CreateEnemyInstance(newEnemyData);
             }
 
 
@@ -96,9 +84,22 @@ public class NetworkEnemyHandler : NetworkBehaviour
                                                                   newEnemyData.yawRotation,
                                                                   enemyVisual.transform.eulerAngles.z);
 
-                Debug.Log("ROTATING: " + newEnemyData.yawRotation);
             }
 
+        }
+    }
+
+
+    private void CreateEnemyInstance(EnemyPacketData enemyData)
+    {
+        ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyData.typeId;
+        EnemyVisual enemyVisualPrefab = visualRegistry.GetPrefab(enemyType);
+
+        //TODO: NEEDA SET PROPER PARENT HERE, GOTTTA FIND PARENT SOMEWHERE 
+        if (enemyVisualPrefab != null)
+        {
+            EnemyVisual instance = Instantiate(enemyVisualPrefab, Vector3.zero, Quaternion.identity);
+            internalTrackingList.Add(enemyData.id, instance);
         }
     }
 

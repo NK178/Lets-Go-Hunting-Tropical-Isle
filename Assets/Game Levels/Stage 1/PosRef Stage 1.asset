@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: PosRef Stage 1
   m_EditorClassIdentifier: Assembly-CSharp::CombatPositionReference
   list:
-  - signal: {fileID: 11400000, guid: be1073e7aafc0fb4aa6c2a8a8f00ba4d, type: 2}
+  - signal: {fileID: 11400000, guid: 91ababbe0d9727b43aec7f42b11082ab, type: 2}
     position: 0

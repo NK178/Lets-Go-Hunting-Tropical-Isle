@@ -223,8 +223,10 @@ public class CarAutoDriveManager : NetworkBehaviour
             startingVelocityOnSwitch = carDataReference.rb.linearVelocity;
             startingRotationOnSwitch = transform.rotation;
             isAutoDrivingEnabled = true;
+
             carDataReference.ToggleKinematicMode(true);
             carDataReference.ResetCarWheels();
+
             StartCoroutine(PollingForCheckpointCoroutine());
         }
 
