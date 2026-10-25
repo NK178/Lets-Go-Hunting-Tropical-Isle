@@ -21,13 +21,16 @@ public enum ENEMYARCHETYPE
 /// They will manage the visuals and wtver by the locals themselves 
 /// 
 /// </summary>
+/// 
 
 public class EnemyManager : MonoBehaviour
 {
     [Header("Settings")]
     [SerializeField] private float tickRate = 0.05f; //20 times per second 
 
-    private List<EnemyPacketData> activeEnemies;
+    //private List<EnemyPacketData> activeEnemies;
+
+    private List<ServerEnemy> activeEnemies;
 
     private float timer = 0f; 
     private bool isActive = false; 
@@ -71,7 +74,8 @@ public class EnemyManager : MonoBehaviour
 
     private void Awake()
     {
-        activeEnemies = new List<EnemyPacketData>();
+        //activeEnemies = new List<EnemyPacketData>();
+        activeEnemies = new List<ServerEnemy>();
 
         if (Instance == null)
             Instance = this;
@@ -86,6 +90,7 @@ public class EnemyManager : MonoBehaviour
 
 
     }
+
 
     // Update is called once per frame
     void Update()
@@ -108,8 +113,16 @@ public class EnemyManager : MonoBehaviour
     private void SendEnemyDataToClients()
     {
 
-        byte[] headerPacket = PacketManager.PackHeader(tickCount); 
-        byte[] compressedPacket = PacketManager.PackEnemies(headerPacket, activeEnemies);
+        byte[] headerPacket = PacketManager.PackHeader(tickCount);
+        byte[] compressedPacket = null;
+
+        List<EnemyPacketData> enemyPacketDataList = new List<EnemyPacketData>();
+        for (int i = 0; i < activeEnemies.Count; i++)
+        {
+            enemyPacketDataList.Add(activeEnemies[i].enemyPacketData);
+        }
+        if (enemyPacketDataList.Count > 0)
+            compressedPacket = PacketManager.PackEnemies(headerPacket, enemyPacketDataList);
 
         if (compressedPacket != null)
         {
@@ -120,29 +133,92 @@ public class EnemyManager : MonoBehaviour
     }
 
 
-    private void UpdateAllEnemies(float time)
+    //25/10 SOMETHING TO CONSIDER NEXT TIME FOR BETTER CODE
+    //FOR NOW I WILL JUST GET REFERENCE DIRECLTY 
+    //public class EnemyWorldContext
+    //{
+    //    public Transform combatTarget;     // refreshed by the manager
+    //    public Vector3 combatPosition;     // cached each tick
+    //    public Ship ship;
+    //    public float waterHeight;
+    //}
+
+
+    private void UpdateAllEnemies(float dt)
     {
+
         for (int i = 0; i < activeEnemies.Count; i++)
         {
+            activeEnemies[i].Tick(dt);
 
-            EnemyPacketData enemyData = activeEnemies[i];
-            ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyData.typeId;
-
-            switch (enemyType)
-            {
-
-                case ENEMYARCHETYPE.GRASSHOPPER:
-                    GrasshopperBehaviour.Debug_DoSomething(ref enemyData, time);
-                    break; 
-
-            }
-
-
-
-            //cos its struct, needa add it back 
-            activeEnemies[i] = enemyData; 
         }
+
     }
+
+
+
+
+    //private void SendEnemyDataToClients()
+    //{
+
+    //    byte[] headerPacket = PacketManager.PackHeader(tickCount); 
+    //    byte[] compressedPacket = PacketManager.PackEnemies(headerPacket, activeEnemies);
+
+    //    if (compressedPacket != null)
+    //    {
+    //        NetworkEnemyHandler.Instance.UpdateClientEnemyRpc(compressedPacket);
+    //    }
+
+
+    //}
+
+
+
+
+    //for (int i = 0; i < activeEnemies.Count; i++)
+    //{
+
+    //    EnemyPacketData enemyData = activeEnemies[i].enemyPacketData;
+    //    ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyData.typeId;
+
+    //    switch (enemyType)
+    //    {
+
+    //        case ENEMYARCHETYPE.GRASSHOPPER:
+    //            //GrasshopperBehaviour.Debug_DoSomething(ref enemyData, time);
+    //            break;
+
+    //    }
+
+
+
+    //    //cos its struct, needa add it back 
+    //    activeEnemies[i].enemyPacketData = enemyData;
+    //}
+
+    //private void UpdateAllEnemies(float time)
+    //{
+    //    for (int i = 0; i < activeEnemies.Count; i++)
+    //    {
+
+    //        EnemyPacketData enemyData = activeEnemies[i];
+    //        ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyData.typeId;
+
+    //        switch (enemyType)
+    //        {
+
+    //            case ENEMYARCHETYPE.GRASSHOPPER:
+    //                GrasshopperBehaviour.Debug_DoSomething(ref enemyData, time);
+    //                break; 
+
+    //        }
+
+
+
+    //        //cos its struct, needa add it back 
+    //        activeEnemies[i] = enemyData; 
+    //    }
+    //}
 
 
     public void RequestSpawnEnemy(ENEMYARCHETYPE type, Vector3 position, Quaternion rotation)
@@ -157,14 +233,33 @@ public class EnemyManager : MonoBehaviour
             10);
 
         enemyIdCount++;
-        activeEnemies.Add(packetData); 
+
+        ServerEnemy enemyTemplate = CastIntoEnemyType(type); 
+
+        if (enemyTemplate != null)
+        {
+            enemyTemplate.enemyPacketData = packetData; 
+            activeEnemies.Add(enemyTemplate);
+        }
     }
 
+
+    private ServerEnemy CastIntoEnemyType(ENEMYARCHETYPE type)
+    {
+        switch (type)
+        {
+            case ENEMYARCHETYPE.GRASSHOPPER:
+                return new GrasshopperEnemy(); 
+        }
+        return null; 
+    }
 
     public void OnWaveActive(bool isWaveActive)
     {
         isActive = isWaveActive;
     }
+
+
 
 
 

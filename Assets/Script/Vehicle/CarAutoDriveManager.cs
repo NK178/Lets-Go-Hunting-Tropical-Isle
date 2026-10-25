@@ -1,5 +1,6 @@
 
 using System.Collections;
+using Unity.Hierarchy;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -271,6 +272,12 @@ public class CarAutoDriveManager : NetworkBehaviour
             }
             yield return null; 
         }
+    }
+
+
+    public Vector3 GetCurrentVelocity()
+    {
+        return currentVelocity; 
     }
 }
 
