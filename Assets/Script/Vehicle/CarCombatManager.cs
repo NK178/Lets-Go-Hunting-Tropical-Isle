@@ -35,6 +35,7 @@ public class CarCombatManager : NetworkBehaviour
     private GameObject playerReference;
     private IEnumerator searchForPlayerCoroutine;
 
+    private GameObject currentCombatPosition = null;
 
     //// Start is called once before the first execution of Update after the MonoBehaviour is created
     //void Start()
@@ -89,45 +90,6 @@ public class CarCombatManager : NetworkBehaviour
         }
     }
 
-
-
-
-    public void SetPlayerLocation(COMBATPOS combatType)
-    {
-
-        GameObject targetPosition = null;
-
-        foreach (CombatPosition comb in combatPositionsList)
-        {
-            if (comb.type == combatType)
-            {
-                targetPosition = comb.position;
-                break;
-            }
-        }
-
-
-        Debug.Log("WHY U NOT CALLING PLAYT LOCATION ");
-        //Gonna always put the host left and client right 
-        //Since i checked transform local in the network transform, needa use the local stuff 
-        if (targetPosition != null && playerReference.TryGetComponent<NetworkTransform>(out NetworkTransform netTransform))
-        {
-            Debug.Log("TP HERE");
-
-            Vector3 finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * playerSideBySideOffset; 
-
-            if (IsServer)
-                finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * -playerSideBySideOffset;
-
-            netTransform.Teleport(finalPosition, targetPosition.transform.localRotation, playerReference.transform.localScale);
-
-            //set locally for camera 
-            OnCombatPositionSet?.Invoke(targetPosition);
-        }
-
-    }
-
-
     private IEnumerator SearchForPlayerCoroutine()
     {
 
@@ -148,124 +110,46 @@ public class CarCombatManager : NetworkBehaviour
         }
     }
 
-    //public void SetPlayerLocation(COMBATPOS combatType)
-    //{
 
-    //    GameObject targetPosition = null;
+    public void SetPlayerLocation(COMBATPOS combatType)
+    {
 
-    //    foreach (CombatPosition comb in combatPositionsList)
-    //    {
-    //        if (comb.type == combatType)
-    //        {
-    //            targetPosition = comb.position;
-    //            break;
-    //        }
-    //    }
+        GameObject targetPosition = null;
 
-    //    if (targetPosition != null)
-    //    {
-    //        playerReference.transform.parent = transform;
-    //        playerReference.transform.position = targetPosition.transform.position;
+        foreach (CombatPosition comb in combatPositionsList)
+        {
+            if (comb.type == combatType)
+            {
+                targetPosition = comb.position;
+                break;
+            }
+        }
+
+        //Gonna always put the host left and client right 
+        //Since i checked transform local in the network transform, needa use the local stuff 
+        if (targetPosition != null && playerReference.TryGetComponent<NetworkTransform>(out NetworkTransform netTransform))
+        {
+
+            Vector3 finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * playerSideBySideOffset;
+
+            if (IsServer)
+                finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * -playerSideBySideOffset;
+
+            netTransform.Teleport(finalPosition, targetPosition.transform.localRotation, playerReference.transform.localScale);
+
+            currentCombatPosition = targetPosition; 
+            //set locally for camera 
+            OnCombatPositionSet?.Invoke(targetPosition);
+        }
+
+    }
 
 
-    //        //works for now 
-    //        playerReference.GetComponent<PlayerManager>().RotateEntireBody(targetPosition.transform.eulerAngles);
-    //        //playerReference.transform.rotation = Quaternion.Euler(targetPosition.transform.eulerAngles);
+    public GameObject GetCurrentCombatPosition()
+    {
+        return currentCombatPosition; 
+    }
 
-    //    }
-    //}
 }
 
 
-
-
-
-
-//using System.Collections.Generic;
-//using Unity.Netcode;
-//using UnityEngine;
-
-
-
-//[System.Serializable]
-//public class CombatPosition
-//{
-//    public COMBATPOS type;
-//    public GameObject position; 
-//}
-
-
-//public class CarCombatManager : MonoBehaviour
-//{
-
-//    [Header("Reference")]
-//    [SerializeField] private CombatPositionReference positionReference;
-
-//    [SerializeField] private List<CombatPosition> combatPositionsList;
-
-
-//    private GameObject playerReference; 
-
-//    // Start is called once before the first execution of Update after the MonoBehaviour is created
-//    void Start()
-//    {
-//        playerReference = GameObject.FindGameObjectWithTag("Player");
-
-//        positionReference.Initialize(); 
-
-//        if (playerReference == null)
-//            Debug.LogError("PLAYER NOT FOUND"); 
-//    }
-
-//    // Update is called once per frame
-//    void Update()
-//    {
-
-
-//    }
-
-//    public void OnSignalRecieved(SignalContainer signalContainer)
-//    {
-//        if (signalContainer.type == GAMESIGNALTYPE.START_SECTION)
-//        {
-//            if (positionReference.dictionary.TryGetValue(signalContainer.id, out COMBATPOS value)){
-//                SetPlayerLocation(value); 
-//            }
-
-//        }
-//        else if (signalContainer.type == GAMESIGNALTYPE.END_SECTION)
-//        {
-
-//        }
-//    }
-
-
-
-
-//    public void SetPlayerLocation(COMBATPOS combatType)
-//    {
-
-//        GameObject targetPosition = null;
-
-//        foreach (CombatPosition comb in combatPositionsList)
-//        {
-//            if (comb.type == combatType)
-//            {
-//                targetPosition = comb.position;
-//                break;
-//            }
-//        }
-
-//        if (targetPosition != null)
-//        {
-//            playerReference.transform.parent = transform;
-//            playerReference.transform.position = targetPosition.transform.position;
-
-
-//            //works for now 
-//            playerReference.GetComponent<PlayerManager>().RotateEntireBody(targetPosition.transform.eulerAngles);
-//            //playerReference.transform.rotation = Quaternion.Euler(targetPosition.transform.eulerAngles);
-
-//        }
-//    }
-//}

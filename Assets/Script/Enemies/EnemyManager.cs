@@ -1,4 +1,6 @@
+using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -36,7 +38,13 @@ public class EnemyManager : MonoBehaviour
     private ushort enemyIdCount = 0;
 
     //Tracking the tick count for packet identificatio 
-    private ushort tickCount = 0; 
+    private ushort tickCount = 0;
+
+
+
+
+    //ok idk how to get the position direclty 
+    private CarCombatManager carReference; 
 
 
     private void OnEnable()
@@ -48,6 +56,17 @@ public class EnemyManager : MonoBehaviour
     {
         SectionManager.onWaveActive -= OnWaveActive;
 
+    }
+
+    private IEnumerator SearchForCarCoroutine()
+    {
+        float ticks = 10f;
+        float tick = 0f; 
+        while (tick > ticks)
+        {
+            tick += Time.deltaTime;
+            yield return null; 
+        }
     }
 
     private void Awake()
