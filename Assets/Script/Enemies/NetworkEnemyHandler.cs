@@ -80,6 +80,8 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
                 //enemyVisual
 
+                enemyVisual.transform.position = newEnemyData.position; 
+
                 enemyVisual.transform.rotation = Quaternion.Euler(enemyVisual.transform.eulerAngles.x,
                                                                   newEnemyData.yawRotation,
                                                                   enemyVisual.transform.eulerAngles.z);

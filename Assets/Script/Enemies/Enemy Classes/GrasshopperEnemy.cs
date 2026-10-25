@@ -66,7 +66,10 @@ public class GrasshopperEnemy : ServerEnemy
         }
 
         Vector3 currentPosition = enemyPacketData.position;
-        float yawRotation = 
+
+        // 25/10 will do for full rotation next time, this mock rotation for testing 
+        float currentYawRotation = enemyPacketData.yawRotation;
+        Quaternion mockRotation = Quaternion.Euler(0, currentYawRotation, 0);
 
 
         followPoint = mainTargetBody.position;
@@ -81,15 +84,16 @@ public class GrasshopperEnemy : ServerEnemy
             if (currentVelocity.sqrMagnitude > 0.1f)
             {
                 Quaternion targetRotation = Quaternion.LookRotation(currentVelocity.normalized, Vector3.up);
-                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 10f * Time.deltaTime);
+                mockRotation = Quaternion.Slerp(mockRotation, targetRotation, 10f * Time.deltaTime);
             }
         }
         else
         {
-            transform.rotation = Quaternion.LookRotation(currentVelocity.normalized);
-
+            mockRotation = Quaternion.LookRotation(currentVelocity.normalized);
         }
 
+        enemyPacketData.position = currentPosition;
+        enemyPacketData.yawRotation = mockRotation.eulerAngles.y; 
 
     }
 

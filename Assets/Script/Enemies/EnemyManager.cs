@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Unity.Netcode;
+using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -65,9 +66,18 @@ public class EnemyManager : MonoBehaviour
     {
         float ticks = 10f;
         float tick = 0f; 
-        while (tick > ticks)
+        while (tick < ticks)
         {
             tick += Time.deltaTime;
+            GameObject targetObject = GameObject.FindGameObjectWithTag("Vehicle");
+            if (targetObject != null)
+            {
+                if (targetObject.TryGetComponent<CarCombatManager>(out CarCombatManager value))
+                {
+                    carReference = value;
+                    yield break; 
+                }
+            }
             yield return null; 
         }
     }
@@ -81,6 +91,9 @@ public class EnemyManager : MonoBehaviour
             Instance = this;
         else
             Destroy(Instance);
+
+
+        StartCoroutine(SearchForCarCoroutine());        
 
     }
 
@@ -128,7 +141,6 @@ public class EnemyManager : MonoBehaviour
         {
             NetworkEnemyHandler.Instance.UpdateClientEnemyRpc(compressedPacket);
         }
-
 
     }
 
@@ -238,7 +250,13 @@ public class EnemyManager : MonoBehaviour
 
         if (enemyTemplate != null)
         {
-            enemyTemplate.enemyPacketData = packetData; 
+            enemyTemplate.enemyPacketData = packetData;
+
+            if (carReference == null)
+                Debug.Log("NULL BLYAT");
+
+
+            enemyTemplate.Init(carReference.gameObject.transform);
             activeEnemies.Add(enemyTemplate);
         }
     }
