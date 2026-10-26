@@ -9,7 +9,7 @@ public class GrasshopperEnemy : ServerEnemy
     private static int numOfHopsMax = 5;
     private static float desiredFlightTime = 1.5f;
     private static float percentageJumpDistTarget = 0.7f;
-    private static float gravityY = 9.8f; 
+    private static float gravityY = -9.8f; 
 
     //Follow Settings 
     private static float followPointYOffset = 3f;
@@ -154,6 +154,12 @@ public class GrasshopperEnemy : ServerEnemy
             verticalSpeed,
             normalizeHorizontal.z * horizontalSpeed
         );
+    }
+
+
+    public void CheckCollisionWithGround()
+    {
+        Debug.Log("COLLIDING WITH GROUND");
     }
 
 }

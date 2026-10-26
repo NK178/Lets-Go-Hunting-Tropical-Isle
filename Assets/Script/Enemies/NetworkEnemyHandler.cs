@@ -75,16 +75,24 @@ public class NetworkEnemyHandler : NetworkBehaviour
             if (internalTrackingList.TryGetValue(targetId, out EnemyVisual enemyVisual))
             {
 
+                enemyVisual.RecieveData(newEnemyData); 
 
+
+
+
+
+
+
+                //enemyVisual.Tick(newEnemyData, Time.deltaTime); 
                 //Update enemy here
 
                 //enemyVisual
 
-                enemyVisual.transform.position = newEnemyData.position; 
+                //enemyVisual.transform.position = newEnemyData.position; 
 
-                enemyVisual.transform.rotation = Quaternion.Euler(enemyVisual.transform.eulerAngles.x,
-                                                                  newEnemyData.yawRotation,
-                                                                  enemyVisual.transform.eulerAngles.z);
+                //enemyVisual.transform.rotation = Quaternion.Euler(enemyVisual.transform.eulerAngles.x,
+                //                                                  newEnemyData.yawRotation,
+                //                                                  enemyVisual.transform.eulerAngles.z);
 
             }
 
