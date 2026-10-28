@@ -147,7 +147,7 @@ public static class PacketManager
     //22/10 some out of mem reading issue here 
     public static List<EnemyPacketData> UnpackEnemies(byte[] package)
     {
-        Debug.Log($"[PacketManager] Received packet of size: {package.Length} bytes");
+        //Debug.Log($"[PacketManager] Received packet of size: {package.Length} bytes");
         if (package == null || package.Length == 0)
         {
             Debug.LogWarning("Received null or empty enemy packet data.");

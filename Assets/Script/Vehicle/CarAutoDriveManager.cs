@@ -163,7 +163,7 @@ public class CarAutoDriveManager : NetworkBehaviour
 
             transitionTimer += Time.deltaTime;
             time = transitionTimer / transitionDuration;
-            currentVelocity = Vector3.  Lerp(startingVelocityOnSwitch, targetAutoVelocity, time);
+            currentVelocity = Vector3.Lerp(startingVelocityOnSwitch, targetAutoVelocity, time);
             currentRotation = Quaternion.Slerp(startingRotationOnSwitch, targetAutoRotation, time);
 
             yield return null;

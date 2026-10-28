@@ -19,7 +19,7 @@ public class EnemyVisual : MonoBehaviour
 
     [Header("Networking")]
     [SerializeField] private float teleportDistance; 
-    [SerializeField] private float lerpSpeed = 10f; 
+    [SerializeField] private float lerpSpeed = 100f; 
 
     private Vector3 targetPos = Vector3.zero;
 

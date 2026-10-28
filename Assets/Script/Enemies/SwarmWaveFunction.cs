@@ -314,12 +314,14 @@ public class SwarmWaveFunction : BaseWaveFunction
     private Vector3 CalculatePositionWithShip()
     {
         Vector3 newPosition = Vector3.zero;
-        Vector3 localOffset = new Vector3(followDirectionOffset.x, 0, followDirectionOffset.z);
+        Vector3 localOffset = new Vector3(followDirectionOffset.x, followDirectionOffset.y, followDirectionOffset.z);
 
         //interesting function 
         Vector3 rotatedOffset = targetTransform.TransformDirection(localOffset);
 
-        newPosition = rotatedOffset + new Vector3(targetTransform.position.x, startingPosY, targetTransform.position.z);
+        newPosition = rotatedOffset; 
+
+        //newPosition = rotatedOffset + new Vector3(targetTransform.position.x, targetTransform., targetTransform.position.z);
         return newPosition;
     }
 

@@ -115,7 +115,7 @@ public class EnemyManager : MonoBehaviour
 
         while (timer >= tickRate)
         {
-            UpdateAllEnemies(timer);
+            UpdateAllEnemies(tickRate);
             SendEnemyDataToClients();
             timer = 0f;
             tickCount++;
