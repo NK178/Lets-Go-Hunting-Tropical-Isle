@@ -331,7 +331,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1730304276593289652}
   - component: {fileID: 2044716812420624938}
-  m_Layer: 0
+  - component: {fileID: -5806579775178723991}
+  m_Layer: 7
   m_Name: EnemyGrasshopper
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -368,6 +369,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyVisual
   meshRenderer: {fileID: 0}
   animator: {fileID: 0}
+  teleportDistance: 0
+  lerpSpeed: 10
+--- !u!136 &-5806579775178723991
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1780523553995310112}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.57
+  m_Height: 2.86
+  m_Direction: 2
+  m_Center: {x: 0, y: 0.69, z: 0}
 --- !u!1 &1999415354547164808
 GameObject:
   m_ObjectHideFlags: 0

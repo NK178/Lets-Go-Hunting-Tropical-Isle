@@ -168,6 +168,31 @@ public class EnemyManager : MonoBehaviour
     }
 
 
+    public void DealDamageToEnemy(ushort id, int damage)
+    {
+        for(int i = 0; i < activeEnemies.Count; i++)
+        {
+            if (activeEnemies[i].enemyPacketData.id == id)
+            {
+                activeEnemies[i].enemyPacketData.health -= damage; 
+                //TODO: DEATH CLEAN UP SOMEWHERE; 
+
+
+                Debug.Log($"ENEMY HP: { activeEnemies[i].enemyPacketData.health }" );
+
+                if (activeEnemies[i].enemyPacketData.health < 0)
+                {
+                    HandleDeathCleanUp(activeEnemies[i]);
+                }
+            }
+        }
+    }
+
+
+    private void HandleDeathCleanUp(ServerEnemy enemy)
+    {
+
+    }
 
 
     //private void SendEnemyDataToClients()

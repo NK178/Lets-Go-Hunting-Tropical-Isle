@@ -23,7 +23,7 @@ MonoBehaviour:
   spawnDeviationAxisMax: {x: 0, y: 0, z: 0}
   axisSpawnOffset: {x: 0, y: 0, z: 0}
   followShipMovement: 1
-  followDirectionOffset: {x: 0, y: 10, z: -10}
+  followDirectionOffset: {x: 0, y: 4, z: -10}
   projectMovementOnSurface: 0
   targetSurfaceTag: 
   targetSurfaceName: 

@@ -318,6 +318,13 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         {
             Debug.Log("Hit: " + hit.collider.name);
 
+
+            //TODO: DAMAGE CALCS HERE 
+
+            NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(hit.collider.gameObject.GetComponent<EnemyVisual>(), 10); 
+
+
+
             //Enemy enemyRef = hit.collider.gameObject.GetComponent<Enemy>();
             //if (enemyRef != null)
             //{

@@ -261,7 +261,7 @@ public class SwarmWaveFunction : BaseWaveFunction
         if (followShipMovement)
         {
             Vector3 newSpawnPosition = Vector3.zero;
-            Vector3 positionFromShip = CalculatePositionWithShip();
+            Vector3 positionFromShip = CalculatePositionWithTarget();
 
             //works well lol
             if (projectMovementOnSurface && targetSurface != null)
@@ -310,20 +310,36 @@ public class SwarmWaveFunction : BaseWaveFunction
     }
 
 
-
-    private Vector3 CalculatePositionWithShip()
+    //TODO: SPLIT THE Y OFFSET WITH OF THIS FUNCTION TO SOMETHING ELSE, BASICALLY IT CAN ONLY HANDLE HORIZONTAL OFFSET BECAUSE IT FOLLOWS THE PARENT
+    private Vector3 CalculatePositionWithTarget()
     {
         Vector3 newPosition = Vector3.zero;
-        Vector3 localOffset = new Vector3(followDirectionOffset.x, followDirectionOffset.y, followDirectionOffset.z);
+        Vector3 localOffset = new Vector3(followDirectionOffset.x, 0f, followDirectionOffset.z);
 
         //interesting function 
         Vector3 rotatedOffset = targetTransform.TransformDirection(localOffset);
 
-        newPosition = rotatedOffset; 
+        newPosition = rotatedOffset;
 
-        //newPosition = rotatedOffset + new Vector3(targetTransform.position.x, targetTransform., targetTransform.position.z);
+        newPosition = rotatedOffset + new Vector3(targetTransform.position.x, followDirectionOffset.y, targetTransform.position.z);
         return newPosition;
     }
+
+
+
+    //private Vector3 CalculatePositionWithShip()
+    //{
+    //    Vector3 newPosition = Vector3.zero;
+    //    Vector3 localOffset = new Vector3(followDirectionOffset.x, followDirectionOffset.y, followDirectionOffset.z);
+
+    //    //interesting function 
+    //    Vector3 rotatedOffset = targetTransform.TransformDirection(localOffset);
+
+    //    newPosition = rotatedOffset; 
+
+    //    //newPosition = rotatedOffset + new Vector3(targetTransform.position.x, targetTransform., targetTransform.position.z);
+    //    return newPosition;
+    //}
 
 
     /// bool action event as the param hmmm....

@@ -115,7 +115,23 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
 
 
+    public void HandleEnemyTakeDamage(EnemyVisual target, int damage)
+    {
+        bool isEnemyIdFound = false;
+        ushort targetId = 0; 
+        foreach (KeyValuePair<ushort, EnemyVisual> pair in internalTrackingList)
+        {
+            if (target == pair.Value)
+            {
+                targetId = pair.Key;
+                isEnemyIdFound = true;
+                break; 
+            }
+        }
 
+        if (isEnemyIdFound) 
+            EnemyManager.Instance.DealDamageToEnemy(targetId, damage); 
+    }
 
 
 
