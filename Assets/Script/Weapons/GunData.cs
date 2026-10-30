@@ -8,7 +8,7 @@ public class GunData : ScriptableObject
     [Header("Gameplay Settings")]
     public int magazineAmmo;
     public float fireRate;
-    public float damage;
+    public int damage;
 
 
     [Header("Visual Settings")]

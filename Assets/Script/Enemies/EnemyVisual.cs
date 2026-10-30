@@ -1,4 +1,7 @@
+using System;
+using System.Collections;
 using UnityEngine;
+
 
 /// <summary>
 /// 
@@ -7,6 +10,19 @@ using UnityEngine;
 /// 
 /// 
 /// </summary>
+/// 
+
+
+//Considered having like a name based reference but ig i dont need it for now 
+public enum EnemyAnimState
+{
+    IDLE = 0,
+    MOVE = 1,
+    ATTACK = 2,
+    SPECIAL = 3,
+    DEATH = 4
+}
+
 
 
 //22/12 Needa figure this bs out soon with regards to meshRenderer and animations and all that 
@@ -23,7 +39,11 @@ public class EnemyVisual : MonoBehaviour
 
     private Vector3 targetPos = Vector3.zero;
 
-    private bool hasTarget = false; 
+    private bool hasTarget = false;
+
+    private int currentAnimIndex = -1;
+
+    private bool isDeathAnimActive = false; 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -38,6 +58,9 @@ public class EnemyVisual : MonoBehaviour
         if (!hasTarget)
             return;
 
+        if (isDeathAnimActive)
+            return; 
+
         //if ((transform.position - targetPos).sqrMagnitude > teleportDistance * teleportDistance)
         //{
         //    Debug.Log("TP COS OF LAG");
@@ -49,9 +72,46 @@ public class EnemyVisual : MonoBehaviour
     }
 
 
+    private void HandleAnimation(byte animId)
+    {
+        if ((animator == null) || (currentAnimIndex == animId))
+            return;
+
+        currentAnimIndex = animId;
+
+        string animationName = AnimationIdToName(animId);
+
+        animator.Play(animationName);
+    }
+
+    private string AnimationIdToName(byte animId)
+    {
+        EnemyAnimState state = (EnemyAnimState)animId;
+
+        switch (state)
+        {
+            case EnemyAnimState.IDLE:
+                return "IDLE";
+            case EnemyAnimState.MOVE:
+                return "MOVE";
+            case EnemyAnimState.ATTACK:
+                return "ATTACK";
+            case EnemyAnimState.SPECIAL:
+                return "SPECIAL";
+            case EnemyAnimState.DEATH:
+                return "DEATH";
+        }
+
+        return string.Empty; 
+    }
+
+
     //to set data like next target position
     public void RecieveData(EnemyPacketData data)
     {
+
+        if (isDeathAnimActive)
+            return; 
 
         targetPos = data.position;
 
@@ -60,25 +120,40 @@ public class EnemyVisual : MonoBehaviour
             transform.position = targetPos; 
             hasTarget = true; 
         }
+
+
+        HandleAnimation(data.animState); 
+    }
+
+    public Action OnDeathAnimComplete; 
+
+    private IEnumerator DeathCleanUpCoroutine()
+    {
+        float pauseTime = 2f; 
+        float tick = 0f; 
+        while (tick < 10f)
+        {
+            tick += Time.deltaTime;
+            AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
+
+            if (info.normalizedTime >= 1.0f)
+            {
+                yield return new WaitForSeconds(pauseTime);
+                OnDeathAnimComplete?.Invoke();
+                yield break;  
+            }
+            yield return null; 
+        }
     }
 
 
-    //public void Tick(EnemyPacketData data, float dt)
-    //{
-    //    float time = dt * lerpSpeed;    
-    //    transform.position = Vector3.MoveTowards(transform.position, data.position, time);
 
-    //    transform.rotation = Quaternion.Euler(transform.eulerAngles.x,
-    //                                          data.yawRotation,
-    //                                          transform.eulerAngles.z);
+    public void PlayDeathAnimation()
+    {
+        string animString = AnimationIdToName((byte)EnemyAnimState.DEATH);
+        isDeathAnimActive = true; 
+        animator.Play(animString);
+        StartCoroutine(DeathCleanUpCoroutine());
+    }
 
-
-
-    //    //enemyVisual.transform.position = newEnemyData.position; 
-
-    //    //enemyVisual.transform.rotation = Quaternion.Euler(enemyVisual.transform.eulerAngles.x,
-    //    //                                                  newEnemyData.yawRotation,
-    //    //                                                  enemyVisual.transform.eulerAngles.z);
-
-    //}
 }

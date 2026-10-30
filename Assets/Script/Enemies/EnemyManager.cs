@@ -33,6 +33,8 @@ public class EnemyManager : MonoBehaviour
 
     private List<ServerEnemy> activeEnemies;
 
+    private List<ServerEnemy> enemiesToDelete = new List<ServerEnemy>(); 
+
     private float timer = 0f; 
     private bool isActive = false; 
 
@@ -165,6 +167,8 @@ public class EnemyManager : MonoBehaviour
 
         }
 
+        HandleEnemyDeath();
+
     }
 
 
@@ -182,17 +186,38 @@ public class EnemyManager : MonoBehaviour
 
                 if (activeEnemies[i].enemyPacketData.health < 0)
                 {
-                    HandleDeathCleanUp(activeEnemies[i]);
+                    enemiesToDelete.Add(activeEnemies[i]);
                 }
             }
         }
     }
 
-
-    private void HandleDeathCleanUp(ServerEnemy enemy)
+    private void HandleEnemyDeath()
     {
+        if (enemiesToDelete == null || enemiesToDelete.Count == 0)
+            return; 
 
+        
+        for(int i = 0; i < enemiesToDelete.Count; i++)
+        {
+            ServerEnemy enemy = enemiesToDelete[i];
+            NetworkEnemyHandler.Instance.EnemyDiedRpc(enemy.enemyPacketData.id);
+
+            int idx = activeEnemies.IndexOf(enemy);
+            activeEnemies[idx] = activeEnemies[activeEnemies.Count - 1];
+            activeEnemies.RemoveAt(activeEnemies.Count - 1);
+        }
+
+        enemiesToDelete.Clear(); 
     }
+
+
+
+    //private void HandleDeathCleanUp(ServerEnemy enemy)
+    //{
+
+        
+    //}
 
 
     //private void SendEnemyDataToClients()

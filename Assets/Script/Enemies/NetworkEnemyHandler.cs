@@ -100,6 +100,56 @@ public class NetworkEnemyHandler : NetworkBehaviour
     }
 
 
+    [Rpc(SendTo.Everyone)]
+    public void EnemyDiedRpc(ushort deleteId)
+    {
+        if (internalTrackingList.TryGetValue(deleteId, out EnemyVisual enemyVisual))
+        {
+            internalTrackingList.Remove(deleteId);
+
+            //Play the death anim
+
+            enemyVisual.PlayDeathAnimation();
+            CleanUpEnemy(enemyVisual);
+        }
+
+    }
+
+    //TODO OBEJCT POOLING
+    private void CleanUpEnemy(EnemyVisual enemyVisual)
+    {
+
+        enemyVisual.OnDeathAnimComplete += () =>
+        {
+            Debug.Log("DIED: " + enemyVisual.name);
+
+            Destroy(enemyVisual.gameObject);
+        };
+
+
+    }
+
+
+
+    //[Rpc(SendTo.Everyone)]
+    //public void EnemyDiedRpc(ushort deleteId)
+    //{
+    //    if (internalTrackingList.TryGetValue(deleteId, out EnemyVisual enemyVisual)){
+
+    //        internalTrackingList.Remove(deleteId);
+
+    //        CleanUpEnemy(enemyVisual);
+
+    //        Debug.Log("DIED: " + deleteId); 
+
+    //        //TODO: DO LIKE DEATH ANIMATIONS HERE 
+    //    }
+
+    //}
+
+
+
+
     private void CreateEnemyInstance(EnemyPacketData enemyData)
     {
         ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyData.typeId;

@@ -2,6 +2,7 @@ using System.Collections;
 
 using Unity.Netcode;
 using Unity.Services.Lobbies.Models;
+using Unity.VisualScripting;
 using UnityEngine;
 using static UnityEditor.PlayerSettings;
 using static UnityEngine.Rendering.DebugUI.Table;
@@ -55,8 +56,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     private Vector2 smoothedAim;
     private Vector2 lastSent;
 
-
-
+    private GUNTYPE currentGunType = GUNTYPE.NUM_TYPE; 
 
     /// <summary>
     /// CONSIDER MOVING THIS GUN SMOOTHING THING ELSEWHERE
@@ -75,6 +75,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         InputManager.onLeftMouseHold += OnFireWeapon;
         GunManager.onChangedGun += OnWeaponChanged;
         GunManager.onEnableGun += OnToggleGunStatus;
+
     }
 
     private void OnDisable()
@@ -199,7 +200,10 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         }
 
 
-        HandleRaycastCheckRpc(InputManager.currentMousePosition);
+        //HandleRaycastCheckRpc(InputManager.currentMousePosition);
+
+        Ray ray = Camera.main.ScreenPointToRay(InputManager.currentMousePosition);
+        HandleRaycastCheckRpc(ray.origin, ray.direction, currentGunType); 
         HandleVisualEffectsRpc();
 
         //HandleMuzzleFlashRpc();
@@ -252,7 +256,40 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     }
 
 
+    [Rpc(SendTo.Server)]
+    private void HandleRaycastCheckRpc(Vector3 origin, Vector3 direction, GUNTYPE gunType)
+    {
+        RaycastHit hit;
 
+        if (Physics.Raycast(origin, direction.normalized, out hit, shootRaycastDistance, shootableLayerMask))
+        {
+            Debug.Log("Hit: " + hit.collider.name);
+
+            //TODO: DAMAGE CALCS HERE 
+            //CalculateGunDamage();
+
+            int gunDamage = 0;
+            if (currentGunType != GUNTYPE.NUM_TYPE)
+                gunDamage = weaponContainer.GetGunContainer(gunType).gunData.damage;
+
+            NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(hit.collider.gameObject.GetComponent<EnemyVisual>(), gunDamage);
+        }
+    }
+
+    // 30/10 TODO..
+    private int CalculateGunDamage(int baseDamage)
+    {
+        return 0; 
+    }
+
+
+    public Transform GetCurrentFirePoint()
+    {
+        if (currentFirePoint != null)
+            return currentFirePoint.transform;
+        else
+            return null;
+    }
 
 
     ////ig in the futurue ill object pool this 
@@ -287,14 +324,6 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     //}
 
 
-    public Transform GetCurrentFirePoint()
-    {
-        if (currentFirePoint != null)
-            return currentFirePoint.transform;
-        else
-            return null; 
-    }
-
 
 
     ////ig in the futurue ill object pool this 
@@ -308,31 +337,35 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
 
 
 
-    [Rpc(SendTo.Server)]
-    private void HandleRaycastCheckRpc(Vector2 mousePosition)
-    {
-        Ray ray = Camera.main.ScreenPointToRay(mousePosition);
-        RaycastHit hit;
-
-        if (Physics.Raycast(ray, out hit, shootRaycastDistance, shootableLayerMask))
-        {
-            Debug.Log("Hit: " + hit.collider.name);
-
-
-            //TODO: DAMAGE CALCS HERE 
-
-            NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(hit.collider.gameObject.GetComponent<EnemyVisual>(), 10); 
 
 
 
-            //Enemy enemyRef = hit.collider.gameObject.GetComponent<Enemy>();
-            //if (enemyRef != null)
-            //{
-            //    enemyRef.TakeDamage(currentGunContainer.gunData.damage);
-            //    impluseSource.GenerateImpulse();
-            //}
-        }
-    }
+
+    //[Rpc(SendTo.Server)]
+    //private void HandleRaycastCheckRpc(Vector2 mousePosition)
+    //{
+    //    Ray ray = Camera.main.ScreenPointToRay(mousePosition);
+    //    RaycastHit hit;
+
+    //    if (Physics.Raycast(ray, out hit, shootRaycastDistance, shootableLayerMask))
+    //    {
+    //        Debug.Log("Hit: " + hit.collider.name);
+
+
+    //        //TODO: DAMAGE CALCS HERE 
+
+    //        NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(hit.collider.gameObject.GetComponent<EnemyVisual>(), 10); 
+
+
+
+    //        //Enemy enemyRef = hit.collider.gameObject.GetComponent<Enemy>();
+    //        //if (enemyRef != null)
+    //        //{
+    //        //    enemyRef.TakeDamage(currentGunContainer.gunData.damage);
+    //        //    impluseSource.GenerateImpulse();
+    //        //}
+    //    }
+    //}
 
 
 
@@ -478,6 +511,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
             HandleWeaponChange(gunType);
         else
             OnWeaponChangedClientRpc(gunType);
+
     }
 
     [Rpc(SendTo.ClientsAndHost)]
@@ -492,7 +526,9 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
 
     private void HandleWeaponChange(GUNTYPE gunType)
     {
-        gunContainer = weaponContainer.GetGunContainer(gunType); 
+
+        currentGunType = gunType;
+        gunContainer = weaponContainer.GetGunContainer(gunType);
         currentGunAmmo = gunContainer.gunData.magazineAmmo;
 
         foreach (Transform child in gunContainer.gunObject.transform)

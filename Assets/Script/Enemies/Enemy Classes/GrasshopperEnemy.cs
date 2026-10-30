@@ -363,7 +363,7 @@ public class GrasshopperEnemy : ServerEnemy
 
         enemyPacketData.position = currentPosition;
         enemyPacketData.yawRotation = mockRotation.eulerAngles.y;
-
+        enemyPacketData.animState = (byte)EnemyAnimState.MOVE; 
 
 
         //if (hopTimeRemaining <= 0f && hopTimeRemaining > -dt)
