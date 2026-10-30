@@ -124,7 +124,6 @@ public class CarManager : NetworkBehaviour
     {
         if (signalContainer.type == GAMESIGNALTYPE.START_SECTION)
         {
-            Debug.Log("WHAT ARE U");
             SwitchCarMode(CARMODE.AUTO_DRIVE);
         }
         else if (signalContainer.type == GAMESIGNALTYPE.END_SECTION)

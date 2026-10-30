@@ -3,8 +3,6 @@ using Unity.Netcode;
 using UnityEngine;
 
 
-
-
 /// <summary>
 /// 17/10
 /// I will do this for now before to get player ref,
@@ -18,7 +16,7 @@ public class TEMPORARY_GetPlayerRef : NetworkBehaviour
 
     public static TEMPORARY_GetPlayerRef Instance {  get; private set; }
 
-    public const int TotalClientsRequired = 2; 
+    public const int TotalClientsRequired = 1; 
 
     private IEnumerator searchForPlayerCoroutine;
     public GameObject playerReference; 
@@ -32,7 +30,6 @@ public class TEMPORARY_GetPlayerRef : NetworkBehaviour
 
         searchForPlayerCoroutine = SearchForPlayerCoroutine();
         StartCoroutine(searchForPlayerCoroutine);
-
 
     }
 

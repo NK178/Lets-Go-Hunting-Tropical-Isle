@@ -204,9 +204,16 @@ public class CarPlayerDriveManager : NetworkBehaviour
             //NEED TO PARENT HERE AS WELL
             if (IsServer)
             {
-                TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
+
+                Debug.Log("DRIVEBOI");
+
                 if (playerReference.TryGetComponent<NetworkObject>(out var netObject))
-                    netObject.TrySetParent(transform);
+                {
+                    if (netObject.transform.parent != transform)
+                        netObject.TrySetParent(transform);  
+                }
+
+                TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
 
                 startingVelocityOnSwitch = carPartReference.cachedVelocity;
 
@@ -217,6 +224,23 @@ public class CarPlayerDriveManager : NetworkBehaviour
                 carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
                 preserveMomentumCoroutine = PreserveVehicleMomentumAfterSwitch();
                 StartCoroutine(preserveMomentumCoroutine);
+
+
+
+                //Debug.Log("DRIVEBOI");  
+                //TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
+                //if (playerReference.TryGetComponent<NetworkObject>(out var netObject))
+                //    netObject.TrySetParent(transform);
+
+                //startingVelocityOnSwitch = carPartReference.cachedVelocity;
+
+                //isManualDriveEnabled = true;
+                //carPartReference.ToggleKinematicMode(false);
+                //carPartReference.ResetCarWheels();
+
+                //carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
+                //preserveMomentumCoroutine = PreserveVehicleMomentumAfterSwitch();
+                //StartCoroutine(preserveMomentumCoroutine);
 
             }
             else
@@ -335,14 +359,20 @@ public class CarPlayerDriveManager : NetworkBehaviour
         }
     }
 
+    //private void TeleportPlayerToSeat(GameObject player, Transform seat)
+    //{
+    //    if (player.TryGetComponent<NetworkTransform>(out var netTransform))
+    //    {
+    //        netTransform.Teleport(seat.position, seat.rotation, player.transform.localScale);
+    //    }
+    //}
+
     private void TeleportPlayerToSeat(GameObject player, Transform seat)
     {
         if (player.TryGetComponent<NetworkTransform>(out var netTransform))
         {
-            netTransform.Teleport(seat.position, seat.rotation, player.transform.localScale);
+            netTransform.Teleport(seat.localPosition, seat.localRotation, player.transform.localScale);
         }
-
-
     }
 
     [Rpc(SendTo.Server)]

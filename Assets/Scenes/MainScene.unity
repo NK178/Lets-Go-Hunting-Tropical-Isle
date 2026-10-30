@@ -193,6 +193,37 @@ MonoBehaviour:
   containerList:
   - gunData: {fileID: 11400000, guid: 3faee9c69cb192643bc94f7bed65b162, type: 2}
     gunObject: {fileID: 0}
+--- !u!1 &219510680
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 219510681}
+  m_Layer: 0
+  m_Name: SAVE END TRIGGER
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &219510681
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219510680}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -20.2, y: 6.42, z: 242.9}
+  m_LocalScale: {x: 34.72, y: 14.45, z: 0.5}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1177050888}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -3608,6 +3639,7 @@ Transform:
   m_Children:
   - {fileID: 1544744459}
   - {fileID: 1113944357}
+  - {fileID: 219510681}
   - {fileID: 1930956626}
   - {fileID: 1727494937}
   - {fileID: 2138014107}
