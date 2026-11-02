@@ -10,5 +10,9 @@ public abstract class ServerEnemy
     public EnemyPacketData enemyPacketData;
 
     public abstract void Init(Transform target); 
-    public abstract void Tick(float dt); 
+    public abstract void Tick(float dt);
+
+
+    //For server side debug 
+    public abstract void DrawDebug(); 
 }

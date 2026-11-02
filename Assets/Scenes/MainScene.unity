@@ -5004,6 +5004,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyManager
   tickRate: 0.05
+  enableDebugDraw: 1
 --- !u!1 &1905331288
 GameObject:
   m_ObjectHideFlags: 0

@@ -15,11 +15,11 @@ MonoBehaviour:
   waveType: 0
   enemyVisualPrefab: {fileID: 2044716812420624938, guid: 1773530333f96474dae2d4c791aa9291, type: 3}
   enemyArchetype: 0
-  waveIntervalMax: 2
-  waveIntervalMin: 1
+  waveIntervalMax: 0
+  waveIntervalMin: 0
   startingDelay: 1
-  spawnDensityMax: 3
-  spawnDensityMin: 2
+  spawnDensityMax: 1
+  spawnDensityMin: 1
   spawnDeviationAxisMax: {x: 0, y: 0, z: 0}
   axisSpawnOffset: {x: 0, y: 0, z: 0}
   followShipMovement: 1

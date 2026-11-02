@@ -29,6 +29,11 @@ public class EnemyManager : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private float tickRate = 0.05f; //20 times per second 
 
+    [Header("Debug")]
+    [SerializeField] private bool enableDebugDraw;
+
+
+
     //private List<EnemyPacketData> activeEnemies;
 
     private List<ServerEnemy> activeEnemies;
@@ -119,7 +124,7 @@ public class EnemyManager : MonoBehaviour
         {
             UpdateAllEnemies(tickRate);
             SendEnemyDataToClients();
-            timer = 0f;
+            timer -= tickRate;
             tickCount++;
         }
 
@@ -329,14 +334,20 @@ public class EnemyManager : MonoBehaviour
 
 
 
+    private void OnDrawGizmos()
+    {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer || !isActive)
+            return;
 
+        if (!enableDebugDraw)
+            return;
 
+        foreach(ServerEnemy enemy in activeEnemies)
+        {
+            enemy.DrawDebug(); 
+        }
+    }
 
-    //public void AddEnemyToList(EnemyPacketData enemyData)
-    //{
-    //    Debug.Log("ADDING AS A ENEMY");
-    //    activeEnemies.Add(enemyData);
-    //}
 
 
 

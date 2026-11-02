@@ -14,6 +14,10 @@ public class NetworkEnemyHandler : NetworkBehaviour
     [Header("References")]
     [SerializeField] private EnemyVisualRegistry visualRegistry;
 
+    //[Header("Debug")]
+    //[SerializeField] private bool enableDebugDraw;
+
+
     private Dictionary<ushort, EnemyVisual> internalTrackingList; 
 
     public static NetworkEnemyHandler Instance;
@@ -182,6 +186,17 @@ public class NetworkEnemyHandler : NetworkBehaviour
         if (isEnemyIdFound) 
             EnemyManager.Instance.DealDamageToEnemy(targetId, damage); 
     }
+
+    //private void OnDrawGizmos()
+    //{
+    //    if (!enableDebugDraw)
+    //        return; 
+
+    //    //foreach(EnemyVisual visual in internalTrackingList.Values)
+    //    //{
+    //    //    visual.D
+    //    //}
+    //}
 
 
 
