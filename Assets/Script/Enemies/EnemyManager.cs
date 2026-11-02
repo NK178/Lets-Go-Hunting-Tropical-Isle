@@ -113,12 +113,12 @@ public class EnemyManager : MonoBehaviour
 
 
     // Update is called once per frame
-    void Update()
+    void FixedUpdate()
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer || !isActive)
             return;
 
-        timer += Time.deltaTime;
+        timer += Time.fixedDeltaTime;
 
         while (timer >= tickRate)
         {
@@ -129,6 +129,25 @@ public class EnemyManager : MonoBehaviour
         }
 
     }
+
+
+    //// Update is called once per frame
+    //void Update()
+    //{
+    //    if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer || !isActive)
+    //        return;
+
+    //    timer += Time.deltaTime;
+
+    //    while (timer >= tickRate)
+    //    {
+    //        UpdateAllEnemies(tickRate);
+    //        SendEnemyDataToClients();
+    //        timer -= tickRate;
+    //        tickCount++;
+    //    }
+
+    //}
 
     private void SendEnemyDataToClients()
     {

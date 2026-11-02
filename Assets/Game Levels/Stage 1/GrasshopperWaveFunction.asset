@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GrasshopperWaveFunction
   m_EditorClassIdentifier: Assembly-CSharp::SwarmWaveFunction
   waveType: 0
-  enemyVisualPrefab: {fileID: 2044716812420624938, guid: 1773530333f96474dae2d4c791aa9291, type: 3}
+  enemyVisualPrefab: {fileID: 0}
   enemyArchetype: 0
   waveIntervalMax: 0
   waveIntervalMin: 0

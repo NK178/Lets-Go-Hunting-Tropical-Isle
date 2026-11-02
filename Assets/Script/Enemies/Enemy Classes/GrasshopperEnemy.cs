@@ -7,10 +7,15 @@ public class GrasshopperEnemy : ServerEnemy
     //stats 
 
     //Hopping Settings
-    private static int numOfHopsMin = 3;
-    private static int numOfHopsMax = 5;
+
+    private static int numOfHopsMin = 15;
+    private static int numOfHopsMax = 20;
+
+
+    //private static int numOfHopsMin = 3;
+    //private static int numOfHopsMax = 5;
     private static float desiredFlightTime = 2f;
-    private static float percentageJumpDistTarget = 0.5f;
+    private static float percentageJumpDistTarget = 0.7f;
     private static float gravityY = -9.8f;
 
     //Follow Settings 
@@ -128,18 +133,20 @@ public class GrasshopperEnemy : ServerEnemy
         //Debug.Log("HOP TIME: " + hopTimeRemaining);
 
 
-        if (hopTimeRemaining <= 0f)
+        if (hopTimeRemaining <= 0f && hopTimeRemaining > -dt)
         {
             Debug.Log($"SOLVER ERR (me vs predicted): {Vector3.Distance(enemyPacketData.position, predictedLandingPos):F2}");
             Debug.Log($"CAR PREDICTION ERR (car vs futureCarPos): {Vector3.Distance(mainTargetBody.position + Vector3.up * followPointYOffset, debugFutureCarPos):F2}");
+
+            Vector3 local = mainTargetBody.InverseTransformPoint(enemyPacketData.position);
+            Debug.Log($"LOCAL MISS x(side)={local.x:F2} z(fwd)={local.z:F2}");
         }
 
         CheckCollisionWithGround();
 
     }
 
-    private Vector3 debugFutureCarPos = Vector3.zero; 
-
+    private Vector3 debugFutureCarPos = Vector3.zero;
 
     public void LaunchNextHop()
     {
@@ -170,15 +177,18 @@ public class GrasshopperEnemy : ServerEnemy
             //currentTargetPos += mainTargetBody.right * targetDeviation;
         }
 
-        debugTargetPos = targetPos;
+        //debugTargetPos = targetPos;
 
         // where the car will be when we land
         Vector3 futureCarPos = followPoint + carAutoDriveRef.GetCurrentVelocity() * desiredFlightTime;
+        //debugFutureCarPos = futureCarPos;
+        //Vector3 futureCarPos = carAutoDriveRef.PredictPosition(desiredFlightTime);
+        futureCarPos.y += followPointYOffset;
         debugFutureCarPos = futureCarPos;
 
         // 50% of the way from us to that future point
         targetPos = Vector3.Lerp(currentPosition, futureCarPos, percentageJumpDistTarget);
-        targetPos.y = followPoint.y;
+        targetPos.y = followPoint.y;    
 
         debugTargetPos = targetPos;
 
@@ -201,6 +211,74 @@ public class GrasshopperEnemy : ServerEnemy
         if (currentNumHops == numOfHops)
             isAlive = false;
     }
+
+
+
+
+
+    //public void LaunchNextHop()
+    //{
+
+    //    Vector3 currentPosition = enemyPacketData.position;
+
+    //    currentNumHops++;
+
+    //    Vector3 targetPos = endTarget.position;
+
+    //    //jump to player
+    //    if (currentNumHops + 1 == numOfHops)
+    //    {
+    //        //Debug.Log("JUMPING TO PLAYER");
+    //        targetPos = endTarget.position;
+    //        //StartCoroutine(TargettingSparkEffectCoroutine(0.3f));
+    //    }
+    //    else
+    //    {
+    //        //Set a target position that follows the main body based on a percentage jump and a set height 
+    //        float distance = (currentPosition - followPoint).magnitude;
+    //        targetPos = Vector3.MoveTowards(currentPosition, followPoint, distance * percentageJumpDistTarget);
+
+
+    //        //////For deviation in movement   
+    //        //currentTargetPos = followPoint;
+    //        //targetDeviation = Random.Range(-targetXDevitation, targetXDevitation);
+    //        //currentTargetPos += mainTargetBody.right * targetDeviation;
+    //    }
+
+    //    //debugTargetPos = targetPos;
+
+    //    // where the car will be when we land
+    //    //Vector3 futureCarPos = followPoint + carAutoDriveRef.GetCurrentVelocity() * desiredFlightTime;
+    //    //debugFutureCarPos = futureCarPos;
+    //    Vector3 futureCarPos = carAutoDriveRef.PredictPosition(desiredFlightTime);
+    //    futureCarPos.y += followPointYOffset;
+    //    debugFutureCarPos = futureCarPos;
+
+    //    // 50% of the way from us to that future point
+    //    targetPos = Vector3.Lerp(currentPosition, futureCarPos, percentageJumpDistTarget);
+    //    targetPos.y = followPoint.y;
+
+    //    debugTargetPos = targetPos;
+
+    //    // velocity already accounted for, so pass zero
+    //    currentVelocity = CalculateJumpVelocity(currentPosition, targetPos, Vector3.zero, desiredFlightTime);
+    //    hopTimeRemaining = desiredFlightTime;
+
+
+    //    //currentVelocity = CalculateJumpVelocity(currentPosition, targetPos, carAutoDriveRef.GetCurrentVelocity(), desiredFlightTime);
+    //    //hopTimeRemaining = desiredFlightTime;
+
+    //    //Debug.Log("CURR VEL: " + carAutoDriveRef.GetCurrentVelocity());
+    //    //Debug.Log("MAIN BODY POS: " + mainTargetBody.position); 
+
+    //    //Debug.Log($"CAR VEL: {carAutoDriveRef.GetCurrentVelocity()}  mag: {carAutoDriveRef.GetCurrentVelocity().magnitude}");
+
+
+
+
+    //    if (currentNumHops == numOfHops)
+    //        isAlive = false;
+    //}
 
 
     private Vector3 CalculateJumpVelocity(Vector3 from, Vector3 to, Vector3 targetVelocity, float flightTime)
