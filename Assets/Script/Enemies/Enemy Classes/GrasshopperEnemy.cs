@@ -25,6 +25,9 @@ public class GrasshopperEnemy : ServerEnemy
     private static float targetXDevitation = 0f;
     private static float finalHopTargetYOffset = 0f; 
 
+
+    private static float sphereCastRadius = 1.5f; 
+
     private static float airControl = 5f;
 
     private int numOfHops;
@@ -91,9 +94,7 @@ public class GrasshopperEnemy : ServerEnemy
             //DO STEERING HERE 
             mockRotation = Quaternion.LookRotation(currentVelocity.normalized);
 
-
             CheckCollisionWithPlayer();
-
         }
         else
         {
@@ -137,14 +138,14 @@ public class GrasshopperEnemy : ServerEnemy
         //Debug.Log("HOP TIME: " + hopTimeRemaining);
 
 
-        if (hopTimeRemaining <= 0f && hopTimeRemaining > -dt)
-        {
-            Debug.Log($"SOLVER ERR (me vs predicted): {Vector3.Distance(enemyPacketData.position, predictedLandingPos):F2}");
-            Debug.Log($"CAR PREDICTION ERR (car vs futureCarPos): {Vector3.Distance(mainTargetBody.position + Vector3.up * followPointYOffset, debugFutureCarPos):F2}");
+        //if (hopTimeRemaining <= 0f && hopTimeRemaining > -dt)
+        //{
+        //    Debug.Log($"SOLVER ERR (me vs predicted): {Vector3.Distance(enemyPacketData.position, predictedLandingPos):F2}");
+        //    Debug.Log($"CAR PREDICTION ERR (car vs futureCarPos): {Vector3.Distance(mainTargetBody.position + Vector3.up * followPointYOffset, debugFutureCarPos):F2}");
 
-            Vector3 local = mainTargetBody.InverseTransformPoint(enemyPacketData.position);
-            Debug.Log($"LOCAL MISS x(side)={local.x:F2} z(fwd)={local.z:F2}");
-        }
+        //    Vector3 local = mainTargetBody.InverseTransformPoint(enemyPacketData.position);
+        //    Debug.Log($"LOCAL MISS x(side)={local.x:F2} z(fwd)={local.z:F2}");
+        //}
 
         CheckCollisionWithGround();
 
@@ -223,7 +224,14 @@ public class GrasshopperEnemy : ServerEnemy
 
     private void CheckCollisionWithPlayer()
     {
+        Vector3 currentPosition = enemyPacketData.position;
+        int playerMask = 1 << LayerMask.NameToLayer("Player");
 
+        if (Physics.CheckSphere(currentPosition, sphereCastRadius, playerMask))
+        {
+            Debug.Log("COLLIDED WITH PLAYER");
+            enemyPacketData.health = 0;
+        }
     }
 
 
@@ -242,11 +250,10 @@ public class GrasshopperEnemy : ServerEnemy
         //jump to player
         if (currentNumHops + 1 == numOfHops)
         {
-            //Debug.Log("JUMPING TO PLAYER");
-            //targetPos = endTarget.position;
+            Debug.Log("JUMPING TO PLAYER");
             targetPos = futureCarPos + carAutoDriveRef.transform.TransformDirection(endTarget.localPosition);
             isFinalHop = true; 
-            //StartCoroutine(TargettingSparkEffectCoroutine(0.3f));
+
         }
         else
         {
@@ -344,6 +351,10 @@ public class GrasshopperEnemy : ServerEnemy
 
         Gizmos.color = Color.green;
         Gizmos.DrawLine(currentPosition, mainTargetBody.position);
+
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(currentPosition, sphereCastRadius);
 
 
         //Debug.Log($"PREDICT: {predictedLandingPos} CAR CURR: {mainTargetBody.position}");

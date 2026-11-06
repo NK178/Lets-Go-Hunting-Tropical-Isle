@@ -328,6 +328,7 @@ GameObject:
   - component: {fileID: 2779103358638249904}
   - component: {fileID: 7625276150128981412}
   - component: {fileID: 5716147507375836286}
+  - component: {fileID: 267553955313475341}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -537,6 +538,29 @@ MonoBehaviour:
     m_Bits: 128
   firepointTag: FirePoint
   pivotPointTag: GunPivotPoint
+--- !u!136 &267553955313475341
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4615527654263715517}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5502012852827410695
 GameObject:
   m_ObjectHideFlags: 0
@@ -638,7 +662,6 @@ GameObject:
   - component: {fileID: 785955311184113897}
   - component: {fileID: 920741588980392099}
   - component: {fileID: 399666939781889046}
-  - component: {fileID: 7157500371606267803}
   m_Layer: 6
   m_Name: Sprite
   m_TagString: Untagged
@@ -718,29 +741,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!136 &7157500371606267803
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6657891398089127151}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.5
-  m_Height: 2
-  m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &6883403385516874763
 GameObject:
   m_ObjectHideFlags: 0

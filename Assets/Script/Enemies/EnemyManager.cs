@@ -187,7 +187,14 @@ public class EnemyManager : MonoBehaviour
 
         for (int i = 0; i < activeEnemies.Count; i++)
         {
+            if (activeEnemies[i].enemyPacketData.health <= 0)
+            {
+                enemiesToDelete.Add(activeEnemies[i]);
+                continue; 
+            }
             activeEnemies[i].Tick(dt);
+
+
 
         }
 
@@ -203,26 +210,29 @@ public class EnemyManager : MonoBehaviour
             if (activeEnemies[i].enemyPacketData.id == id)
             {
                 activeEnemies[i].enemyPacketData.health -= damage; 
-                //TODO: DEATH CLEAN UP SOMEWHERE; 
 
 
-                Debug.Log($"ENEMY HP: { activeEnemies[i].enemyPacketData.health }" );
 
-                if (activeEnemies[i].enemyPacketData.health < 0)
-                {
-                    enemiesToDelete.Add(activeEnemies[i]);
-                }
+                ////TODO: DEATH CLEAN UP SOMEWHERE; 
+
+
+                //Debug.Log($"ENEMY HP: { activeEnemies[i].enemyPacketData.health }" );
+
+                //if (activeEnemies[i].enemyPacketData.health < 0)
+                //{
+                //    enemiesToDelete.Add(activeEnemies[i]);
+                //}
             }
         }
     }
 
     private void HandleEnemyDeath()
     {
-        if (enemiesToDelete == null || enemiesToDelete.Count == 0)
-            return; 
 
-        
-        for(int i = 0; i < enemiesToDelete.Count; i++)
+        if (enemiesToDelete == null || enemiesToDelete.Count == 0)
+            return;
+
+        for (int i = 0; i < enemiesToDelete.Count; i++)
         {
             ServerEnemy enemy = enemiesToDelete[i];
             NetworkEnemyHandler.Instance.EnemyDiedRpc(enemy.enemyPacketData.id);
