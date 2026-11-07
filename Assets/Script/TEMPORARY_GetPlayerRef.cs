@@ -1,5 +1,8 @@
 using System.Collections;
+using System.Security.Cryptography;
+using Unity.Multiplayer.Center.NetcodeForGameObjectsExample;
 using Unity.Netcode;
+using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -11,14 +14,14 @@ using UnityEngine;
 /// </summary>
 /// 
 
-public class TEMPORARY_GetPlayerRef : NetworkBehaviour
+public class TEMPORARY_GetPlayerRef : MonoBehaviour
 {
 
     public static TEMPORARY_GetPlayerRef Instance {  get; private set; }
 
-    public const int TotalClientsRequired = 1; 
+    public const int TotalClientsRequired = 2; 
 
-    private IEnumerator searchForPlayerCoroutine;
+    private IEnumerator searchForPlayerCoroutine;   
     public GameObject playerReference; 
 
     private void Awake()
@@ -28,32 +31,100 @@ public class TEMPORARY_GetPlayerRef : NetworkBehaviour
         else
             Destroy(Instance);
 
-        searchForPlayerCoroutine = SearchForPlayerCoroutine();
+        searchForPlayerCoroutine = SearchForPlayersCoroutine(10f);
         StartCoroutine(searchForPlayerCoroutine);
 
     }
 
-
-    private IEnumerator SearchForPlayerCoroutine()
+    /////DUE TO NO MAIN MENU INFRASTRUCTURE, I GOTTA DO THIS FOR NOW 
+    //// THIS WILL BE ONLY ON DA SERVER, WILL PASS DATA TO THE CLIENT SIDE SOMEHOW 
+    private IEnumerator SearchForPlayersCoroutine(float waitTime)
     {
-
-        bool isPlayerFound = false;
-
-        while (!isPlayerFound)
+        
+        float timer = 0f;
+        while (timer < waitTime)
         {
-            if (playerReference == null && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+            timer += Time.deltaTime;
+            if (NetworkManager.Singleton == null)
+                yield return null;
+
+            int currentTotalClientCount = NetworkManager.Singleton.ConnectedClients.Count; 
+            if (PersistentClientDataHandler.Instance != null)
             {
-                if (NetworkManager.Singleton.LocalClient != null && NetworkManager.Singleton.LocalClient.PlayerObject != null)
+
+                foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
                 {
-                    playerReference = NetworkManager.Singleton.LocalClient.PlayerObject.gameObject;
-                    Debug.Log("Found local player: " + playerReference.name);
-                    isPlayerFound = true;
+                    //Check server
+                    if (!NetworkManager.Singleton.IsServer)
+                        yield break; 
+
+                    if (!PersistentClientDataHandler.Instance.playerSessionData.ContainsKey(client.ClientId))
+                    {
+                        Debug.Log("ADDING");
+                        PersistentClientDataHandler.Instance.playerSessionData.Add(client.ClientId, new PlayerLobbyData());
+                    }
                 }
             }
-            yield return null;
-        }
 
-        searchForPlayerCoroutine = null; 
+            if (TotalClientsRequired == currentTotalClientCount)
+                yield break;
+
+            yield return null; 
+        }
     }
+
+
+
+    //#if UNITY_EDITOR
+    //    // Stops Play Mode in the Unity Editor
+    //    UnityEditor.EditorApplication.isPlaying = false;
+
+
+    //private IEnumerator SearchForPlayerCoroutine()
+    //{
+
+    //    bool isPlayerFound = false;
+
+    //    while (!isPlayerFound)
+    //    {
+    //        if (playerReference == null && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+    //        {
+    //            if (NetworkManager.Singleton.LocalClient != null && NetworkManager.Singleton.LocalClient.PlayerObject != null)
+    //            {
+    //                playerReference = NetworkManager.Singleton.LocalClient.PlayerObject.gameObject;
+    //                Debug.Log("Found local player: " + playerReference.name);
+    //                isPlayerFound = true;
+    //            }
+    //        }
+    //        yield return null;
+    //    }
+
+    //    searchForPlayerCoroutine = null;
+    //}
+
+
+
+
+    //private IEnumerator SearchForPlayerCoroutine()
+    //{
+
+    //    bool isPlayerFound = false;
+
+    //    while (!isPlayerFound)
+    //    {
+    //        if (playerReference == null && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+    //        {
+    //            if (NetworkManager.Singleton.LocalClient != null && NetworkManager.Singleton.LocalClient.PlayerObject != null)
+    //            {
+    //                playerReference = NetworkManager.Singleton.LocalClient.PlayerObject.gameObject;
+    //                Debug.Log("Found local player: " + playerReference.name);
+    //                isPlayerFound = true;
+    //            }
+    //        }
+    //        yield return null;
+    //    }
+
+    //    searchForPlayerCoroutine = null; 
+    //}
 
 }

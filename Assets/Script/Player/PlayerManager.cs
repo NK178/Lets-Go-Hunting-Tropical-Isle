@@ -10,6 +10,7 @@ public class PlayerManager : NetworkBehaviour
     [SerializeField] private GameObject playerHead;
     [SerializeField] private CharacterController charController;
     [SerializeField] private Rigidbody rb;
+    [SerializeField] private PlayerHealth playerHp;
 
 
     [Header("Player Movement Settings")]

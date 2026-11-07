@@ -329,6 +329,7 @@ GameObject:
   - component: {fileID: 7625276150128981412}
   - component: {fileID: 5716147507375836286}
   - component: {fileID: 267553955313475341}
+  - component: {fileID: 4227004494907082849}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -417,7 +418,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3100757062
+  GlobalObjectIdHash: 661812508
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 1
   DeferredDespawnTick: 0
@@ -448,6 +449,7 @@ MonoBehaviour:
   playerHead: {fileID: 4304640306262155244}
   charController: {fileID: 140656055803178989}
   rb: {fileID: 6578035637998439737}
+  playerHp: {fileID: 0}
   movementSpeed: 10
   jumpForce: 20
   gravityForce: 45
@@ -561,6 +563,20 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &4227004494907082849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4615527654263715517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71eb7ae657c54b24e9b35a33cc584121, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  ShowTopMostFoldoutHeaderGroup: 1
+  maxHealth: 100
 --- !u!1 &5502012852827410695
 GameObject:
   m_ObjectHideFlags: 0

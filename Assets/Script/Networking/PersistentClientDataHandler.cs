@@ -1,0 +1,58 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+
+/// <summary>
+/// 
+/// The guy that will get ref to the clients that spawn in 
+/// 
+/// </summary>
+
+
+//For now, this will be blank basically 
+[System.Serializable]
+public class PlayerLobbyData
+{
+    public string playerName;
+}
+
+public class PersistentClientDataHandler : MonoBehaviour
+{
+    public static PersistentClientDataHandler Instance { get; private set; }
+
+    public Dictionary<ulong, PlayerLobbyData> playerSessionData = new Dictionary<ulong, PlayerLobbyData>();
+
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        Instance = null;
+    }
+
+
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+
+    }
+
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+}

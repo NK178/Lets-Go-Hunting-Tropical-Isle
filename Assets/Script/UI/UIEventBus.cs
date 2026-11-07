@@ -10,5 +10,7 @@ public static class UIEventBus
 
     public static Action<bool> onMouseLockStatus;
 
+    public static Action<bool, int> onHealthChanged;
+
 
 }
