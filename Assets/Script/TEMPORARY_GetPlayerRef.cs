@@ -19,7 +19,7 @@ public class TEMPORARY_GetPlayerRef : MonoBehaviour
 
     public static TEMPORARY_GetPlayerRef Instance {  get; private set; }
 
-    public const int TotalClientsRequired = 2; 
+    public const int TotalClientsRequired = 1; 
 
     private IEnumerator searchForPlayerCoroutine;   
     public GameObject playerReference; 
@@ -35,6 +35,7 @@ public class TEMPORARY_GetPlayerRef : MonoBehaviour
         StartCoroutine(searchForPlayerCoroutine);
 
     }
+
 
     /////DUE TO NO MAIN MENU INFRASTRUCTURE, I GOTTA DO THIS FOR NOW 
     //// THIS WILL BE ONLY ON DA SERVER, WILL PASS DATA TO THE CLIENT SIDE SOMEHOW 

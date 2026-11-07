@@ -73,7 +73,7 @@ public class GameManager : MonoBehaviour
                 {
                     if (NetworkManager.Singleton.IsServer)
                     {  
-                        GetPlayerReferences();
+                        StorePlayerReferences();
                     }
 
                     yield break;
@@ -83,10 +83,8 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public void GetPlayerReferences()
+    private void StorePlayerReferences()
     {
-        Debug.Log("CALL");
-
         foreach (ulong clientId in PersistentClientDataHandler.Instance.playerSessionData.Keys)
         {
             if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient value))
@@ -102,12 +100,23 @@ public class GameManager : MonoBehaviour
                 
             }
         }
+    }
 
-        //Debug
-        foreach(var key in playersReference.Keys)
+    //Security method if its a single player instead of multiplayer 
+    public GameObject GetPlayer(CLIENT_TYPE clientType)
+    {
+        if (!playersReference.TryGetValue(clientType, out GameObject value))
         {
-            Debug.Log($"PLAYER TYPE: {key.ToString()}");
+            if (playersReference.TryGetValue(CLIENT_TYPE.HOST, out GameObject value1))
+                return value1;
+            else
+                return null; 
         }
+        else
+        {
+            return value; 
+        }
+
 
     }
 

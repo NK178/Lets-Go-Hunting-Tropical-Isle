@@ -37,27 +37,13 @@ public class CarCombatManager : NetworkBehaviour
 
     private GameObject currentCombatPosition = null;
 
-    //// Start is called once before the first execution of Update after the MonoBehaviour is created
-    //void Start()
-    //{
-    //    playerReference = GameObject.FindGameObjectWithTag("Player");
-
-    //    positionReference.Initialize();
-
-    //    if (playerReference == null)
-    //        Debug.LogError("PLAYER NOT FOUND");
-
-
-    //}
 
     private void Start()
     {
-
         positionReference.Initialize();
 
         searchForPlayerCoroutine = SearchForPlayerCoroutine();
         StartCoroutine(searchForPlayerCoroutine);
-
     }
 
 
@@ -130,10 +116,16 @@ public class CarCombatManager : NetworkBehaviour
         if (targetPosition != null && playerReference.TryGetComponent<NetworkTransform>(out NetworkTransform netTransform))
         {
 
-            Vector3 finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * playerSideBySideOffset;
+            Vector3 finalPosition = targetPosition.transform.localPosition;
 
-            if (IsServer)
-                finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * -playerSideBySideOffset;
+            if (TEMPORARY_GetPlayerRef.TotalClientsRequired == 2)
+            {
+                finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * playerSideBySideOffset;
+
+                if (IsServer)
+                    finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * -playerSideBySideOffset;
+            }
+
 
             netTransform.Teleport(finalPosition, targetPosition.transform.localRotation, playerReference.transform.localScale);
 

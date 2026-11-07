@@ -76,7 +76,7 @@ public class GrasshopperEnemy : ServerEnemy
             //DO STEERING HERE 
             mockRotation = Quaternion.LookRotation(currentVelocity.normalized);
 
-            CheckCollisionWithPlayer();
+            HandleAttackPlayer();
         }
         else
         {
@@ -105,29 +105,46 @@ public class GrasshopperEnemy : ServerEnemy
     }
 
 
+    private CLIENT_TYPE attackingClientType = CLIENT_TYPE.HOST;
+    private GameObject targetPlayerRef = null;
 
-    private void CheckCollisionWithPlayer()
+    private void HandleAttackPlayer()
     {
-        Vector3 currentPosition = enemyPacketData.position;
-        int playerMask = 1 << LayerMask.NameToLayer("Player");
-
-
-        Collider[] hitColliders = Physics.OverlapSphere(currentPosition, sphereCastRadius, playerMask);
-
-        if (hitColliders.Length > 0)
+        //wont do the collision method check time instead 
+        if (hopTimeRemaining / desiredFlightTime < 0.03f)
         {
-            Collider hitTarget = hitColliders[0];
-            enemyPacketData.health = 0;
-
-            PlayerHealth playerHp = hitTarget.gameObject.GetComponent<PlayerHealth>();
-
+            PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
             int playerNewHealth = playerHp.GetHealth() - damage;
             playerHp.SetHealth(playerNewHealth);
 
-            Debug.Log("COLLIDED WITH: " + hitTarget.gameObject.name);
+            enemyPacketData.health = 0;
         }
-
     }
+
+
+
+    //private void CheckCollisionWithPlayer()
+    //{
+    //    Vector3 currentPosition = enemyPacketData.position;
+    //    int playerMask = 1 << LayerMask.NameToLayer("Player");
+
+
+    //    Collider[] hitColliders = Physics.OverlapSphere(currentPosition, sphereCastRadius, playerMask);
+
+    //    if (hitColliders.Length > 0)
+    //    {
+    //        Collider hitTarget = hitColliders[0];
+    //        enemyPacketData.health = 0;
+
+    //        PlayerHealth playerHp = hitTarget.gameObject.GetComponent<PlayerHealth>();
+
+    //        int playerNewHealth = playerHp.GetHealth() - damage;
+    //        playerHp.SetHealth(playerNewHealth);
+
+    //        Debug.Log("COLLIDED WITH: " + hitTarget.gameObject.name);
+    //    }
+
+    //}
 
 
 
@@ -146,7 +163,8 @@ public class GrasshopperEnemy : ServerEnemy
         if (currentNumHops + 1 == numOfHops)
         {
             Debug.Log("JUMPING TO PLAYER");
-            targetPos = futureCarPos + carAutoDriveRef.transform.TransformDirection(endTarget.localPosition);
+            Vector3 playerEndTargetPos = PickPlayerLocationToAttack();
+            targetPos = futureCarPos + carAutoDriveRef.transform.TransformDirection(playerEndTargetPos);
             isFinalHop = true;
 
         }
@@ -166,6 +184,41 @@ public class GrasshopperEnemy : ServerEnemy
 
         if (currentNumHops == numOfHops)
             isAlive = false;
+    }
+
+
+    private Vector3 PickPlayerLocationToAttack()
+    {
+        //hmm for now i will do a randomiser on picking which player to jump to 
+        //however, i def coudl do some weight in on distance as well 
+
+        int randomIndex = Random.Range(0, 2);
+
+        attackingClientType = CLIENT_TYPE.HOST;
+        if (randomIndex == 0)
+            attackingClientType = CLIENT_TYPE.HOST;
+        else if (randomIndex == 1)
+            attackingClientType = CLIENT_TYPE.CLIENT;
+
+        Vector3 refPosition = endTarget.localPosition;
+
+        Debug.Log($"ATTACKING {attackingClientType.ToString()}");
+
+
+        GameObject playerRef = GameManager.Instance.GetPlayer(attackingClientType);
+
+        if (playerRef != null)
+        {
+            targetPlayerRef = playerRef;
+            Vector3 playerPosLocalToParent = endTarget.InverseTransformPoint(playerRef.transform.position);
+            refPosition = new Vector3(
+                playerPosLocalToParent.x,
+                endTarget.localPosition.y,
+                endTarget.localPosition.z
+            );
+        }
+
+        return refPosition; 
     }
 
 
