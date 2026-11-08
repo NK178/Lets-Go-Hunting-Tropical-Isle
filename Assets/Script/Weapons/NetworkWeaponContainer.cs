@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using Unity.Netcode;
 using UnityEngine;
 
 public class NetworkWeaponContainer : MonoBehaviour
@@ -8,7 +6,6 @@ public class NetworkWeaponContainer : MonoBehaviour
 
     [Header("Guns")]
     [SerializeField] private List<GunReferenceContainer> containerList;
-
 
     ////LOCAL ACTION FOR NOW (SINCE I NOT DOING WEAPON SWITCHNIG EITHER WAY) 
     //public static Action<GunData> onGunChanged;

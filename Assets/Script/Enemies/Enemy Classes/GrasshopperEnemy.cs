@@ -115,6 +115,10 @@ public class GrasshopperEnemy : ServerEnemy
         {
             PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
             int playerNewHealth = playerHp.GetHealth() - damage;
+
+            Debug.Log($"ATTACKING {attackingClientType.ToString()}");
+
+            //Since it calls the specific player, it deals damage accurately 
             playerHp.SetHealth(playerNewHealth);
 
             enemyPacketData.health = 0;
@@ -202,7 +206,6 @@ public class GrasshopperEnemy : ServerEnemy
 
         Vector3 refPosition = endTarget.localPosition;
 
-        Debug.Log($"ATTACKING {attackingClientType.ToString()}");
 
 
         GameObject playerRef = GameManager.Instance.GetPlayer(attackingClientType);

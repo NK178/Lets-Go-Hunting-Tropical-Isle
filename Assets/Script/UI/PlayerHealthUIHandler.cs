@@ -1,5 +1,6 @@
 using System.Collections;
 using Unity.Netcode;
+using Unity.VisualScripting;
 using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.UI;
@@ -95,12 +96,31 @@ public class PlayerHealthUIHandler : MonoBehaviour
         
     }
 
-    private void OnHealthChanged(bool isOwner, int health)
+    private void OnHealthChanged(CLIENT_TYPE clientType, int health)
     {
-        if (isOwner)
+        Debug.Log("CLIENT TYPE: " + clientType);
+        if (clientType == CLIENT_TYPE.HOST)
             ownerHealth.fillAmount = (float)health / (float)maxHealth;
-        else
+        else if (clientType == CLIENT_TYPE.CLIENT)
             otherHealth.fillAmount = (float)health / (float)maxHealth;
 
     }
+
+    //private void OnHealthChanged(bool isOwner, int health)
+    //{
+    //    if (isOwner)
+    //        ownerHealth.fillAmount = (float)health / (float)maxHealth;
+    //    else
+    //        otherHealth.fillAmount = (float)health / (float)maxHealth;
+
+    //}
+
+    //private void OnHealthChanged(bool isOwner, int health)
+    //{
+    //    if (isOwner)
+    //        ownerHealth.fillAmount = (float)health / (float)maxHealth;
+    //    else
+    //        otherHealth.fillAmount = (float)health / (float)maxHealth;
+
+    //}
 }

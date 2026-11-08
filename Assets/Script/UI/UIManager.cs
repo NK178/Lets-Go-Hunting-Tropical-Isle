@@ -31,10 +31,22 @@ public class UIManager : MonoBehaviour
         
     }
 
-    private void OnPlayerHealthChanged(bool isOwner, int playerHp)
+    private void OnPlayerHealthChanged(CLIENT_TYPE clientType, int playerHp)
     {
-        UIEventBus.onHealthChanged(isOwner, playerHp); 
+        UIEventBus.onHealthChanged(clientType, playerHp);
     }
+
+
+    //private void OnPlayerHealthChanged(ulong playerId, int playerHp)
+    //{
+    //    UIEventBus.onHealthChanged(playerId, playerHp);
+    //}
+
+
+    //private void OnPlayerHealthChanged(bool isOwner, int playerHp)
+    //{
+    //    UIEventBus.onHealthChanged(isOwner, playerHp); 
+    //}
 
 
 }
