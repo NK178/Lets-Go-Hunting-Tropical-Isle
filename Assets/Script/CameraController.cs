@@ -12,7 +12,6 @@ using UnityEngine;
 /// 
 /// </summary>
 
-
 public enum CAMERATYPE { 
     FIRST_PERSON, 
     CAR,

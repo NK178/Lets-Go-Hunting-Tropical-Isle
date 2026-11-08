@@ -66,6 +66,16 @@ public class CarDataReference : MonoBehaviour
 
     }
 
+    public void SetWheelStiffness(float stiffness)
+    {
+        for (int i = 0; i < wheelColliders.Length; i++)
+        {
+            WheelCollider wheelCollider = wheelColliders[i].GetComponent<WheelCollider>();
+            WheelFrictionCurve forwardFriction = wheelCollider.forwardFriction;
+            forwardFriction.stiffness = stiffness;
+            wheelCollider.forwardFriction = forwardFriction;
+        }
+    }
 
     //public void ResetCarWheels()
     //{

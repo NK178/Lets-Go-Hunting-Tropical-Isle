@@ -82,7 +82,6 @@ public class CarAutoDriveManager : NetworkBehaviour
         lastYaw = yaw;
 
         //For now to test i will do transform forward, but if need abit more realistic i can add in a tiny movement vector like the ship stuff 
-
         if (currentCheckpoint == null || !isAutoDrivingEnabled)
         {
             return;
