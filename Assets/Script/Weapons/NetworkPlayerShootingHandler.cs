@@ -27,8 +27,6 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     //For now temp till i do object pooling 
     [SerializeField] private GameObject objectDump;
 
-
-
     [Header("Gun Settings")]
     [SerializeField] private float shootRaycastDistance = 80f;
     [SerializeField] private float autoReloadTime = 0.3f;

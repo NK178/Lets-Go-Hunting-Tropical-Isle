@@ -63,11 +63,15 @@ public class CarPlayerDriveManager : NetworkBehaviour
         base.OnNetworkSpawn();
 
         //To allow network transform to handle the positioning, gonna disable all clients rbs 
+
+        if (IsServer)
+            carPartReference.rb.interpolation = RigidbodyInterpolation.Interpolate;
         if (!IsServer)
         {
             carPartReference.ToggleKinematicMode(true); 
             return;
         }
+        
         //StartCoroutine(WaitForPlayersCoroutine());
     }
 
