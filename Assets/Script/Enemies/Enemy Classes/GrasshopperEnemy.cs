@@ -1,7 +1,8 @@
-
 using UnityEngine;
 
-
+/// <summary>
+/// prev sprite size : s1.85
+/// </summary>
 public class GrasshopperEnemy : ServerEnemy
 {
     //stats 
@@ -71,10 +72,36 @@ public class GrasshopperEnemy : ServerEnemy
         Quaternion mockRotation = Quaternion.Euler(0, currentYawRotation, 0);
 
 
+        //if (isFinalHop)
+        //{
+        //    //DO STEERING HERE 
+        //    //mockRotation = Quaternion.LookRotation(currentVelocity.normalized);
+        //    Vector3 futureCarPos = carAutoDriveRef.PredictPosition(hopTimeRemaining);
+        //    Vector3 futureTarget = endTarget.position + (futureCarPos - mainTargetBody.position);
+        //    float finalTargetYOffset = 1.2f;
+        //    futureTarget.y -= finalTargetYOffset;
+        //    Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
+
+
+
+        //    currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
+
+        //    HandleAttackPlayer();
+        //}
+
         if (isFinalHop)
         {
-            //DO STEERING HERE 
-            mockRotation = Quaternion.LookRotation(currentVelocity.normalized);
+            // live position of the combat point, it already rotates with the car
+            Vector3 liveTarget = endTarget.position;
+
+            // lead it by the car's velocity over the time left
+            Vector3 carVel = carAutoDriveRef.GetMeasuredVelocity();
+            Vector3 futureTarget = liveTarget + carVel * hopTimeRemaining;
+            float finalTargetYOffset = 1.2f;
+            futureTarget.y -= finalTargetYOffset;
+
+            Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
+            currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
 
             HandleAttackPlayer();
         }
@@ -116,40 +143,12 @@ public class GrasshopperEnemy : ServerEnemy
             PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
             int playerNewHealth = playerHp.GetHealth() - damage;
 
-            Debug.Log($"ATTACKING {attackingClientType.ToString()}");
-
             //Since it calls the specific player, it deals damage accurately 
             playerHp.SetHealth(playerNewHealth);
 
             enemyPacketData.health = 0;
         }
     }
-
-
-
-    //private void CheckCollisionWithPlayer()
-    //{
-    //    Vector3 currentPosition = enemyPacketData.position;
-    //    int playerMask = 1 << LayerMask.NameToLayer("Player");
-
-
-    //    Collider[] hitColliders = Physics.OverlapSphere(currentPosition, sphereCastRadius, playerMask);
-
-    //    if (hitColliders.Length > 0)
-    //    {
-    //        Collider hitTarget = hitColliders[0];
-    //        enemyPacketData.health = 0;
-
-    //        PlayerHealth playerHp = hitTarget.gameObject.GetComponent<PlayerHealth>();
-
-    //        int playerNewHealth = playerHp.GetHealth() - damage;
-    //        playerHp.SetHealth(playerNewHealth);
-
-    //        Debug.Log("COLLIDED WITH: " + hitTarget.gameObject.name);
-    //    }
-
-    //}
-
 
 
     public void LaunchNextHop()
@@ -169,6 +168,8 @@ public class GrasshopperEnemy : ServerEnemy
             Debug.Log("JUMPING TO PLAYER");
             Vector3 playerEndTargetPos = PickPlayerLocationToAttack();
             targetPos = futureCarPos + carAutoDriveRef.transform.TransformDirection(playerEndTargetPos);
+            //float finalTargetYOffset = 1.5f;
+            //targetPos.y -= finalTargetYOffset;
             isFinalHop = true;
 
         }
@@ -260,12 +261,6 @@ public class GrasshopperEnemy : ServerEnemy
         }
     }
 
-    //private Vector3 GetAimPoint()
-    //{
-    //    return isFinalHop ? endTarget.position
-    //                      : currentTargetPos;
-    //}
-
     public override void DrawDebug()
     {
         Vector3 currentPosition = enemyPacketData.position;
@@ -284,178 +279,9 @@ public class GrasshopperEnemy : ServerEnemy
 
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(currentPosition, sphereCastRadius);
-
-
-        //Debug.Log($"PREDICT: {predictedLandingPos} CAR CURR: {mainTargetBody.position}");
-        //Debug.Log($"PREDICT: {predictedLandingPos} DEBUG TARGET: {debugTargetPos}");
-
-        //Gizmos.color = Color.blue;
-        //Gizmos.DrawLine(currentPosition, followPoint);
     }
 
 }
-
-
-
-
-
-
-
-
-//public void LaunchNextHop()
-//{
-//    currentNumHops++;
-
-//    Vector3 currentPosition = enemyPacketData.position;
-
-
-//    Vector3 targetPos = endTarget.position;
-
-//    //final hop count as the last hop 
-//    if (currentNumHops + 1== numOfHops)
-//    {
-//        //Debug.Log("JUMPING TO PLAYER");
-//        targetPos = endTarget.position;
-//        //StartCoroutine(TargettingSparkEffectCoroutine(0.3f));
-//    }
-//    else
-//    {
-//        //Set a target position that follows the main body based on a percentage jump and a set height 
-//        float distance = (currentPosition - followPoint).magnitude;
-//        targetPos = Vector3.MoveTowards(currentPosition, followPoint, distance * percentageJumpDistTarget);
-
-
-//        //////For deviation in movement   
-//        //currentTargetPos = followPoint;
-//        //targetDeviation = Random.Range(-targetXDevitation, targetXDevitation);
-//        //currentTargetPos += mainTargetBody.right * targetDeviation;
-//    }
-
-
-
-//    //debugTargetPos = targetPos;
-
-//    // where the car will be when we land
-//    Vector3 futureCarPos = followPoint + carAutoDriveRef.GetCurrentVelocity() * desiredFlightTime;
-//    //debugFutureCarPos = futureCarPos;
-//    //Vector3 futureCarPos = carAutoDriveRef.PredictPosition(desiredFlightTime);
-//    futureCarPos.y += followPointYOffset;
-//    debugFutureCarPos = futureCarPos;
-
-//    // 50% of the way from us to that future point
-//    targetPos = Vector3.Lerp(currentPosition, futureCarPos, percentageJumpDistTarget);
-//    targetPos.y = followPoint.y;    
-
-//    debugTargetPos = targetPos;
-
-//    // velocity already accounted for, so pass zero
-//    currentVelocity = CalculateJumpVelocity(currentPosition, targetPos, Vector3.zero, desiredFlightTime);
-//    hopTimeRemaining = desiredFlightTime;
-
-
-//    //currentVelocity = CalculateJumpVelocity(currentPosition, targetPos, carAutoDriveRef.GetCurrentVelocity(), desiredFlightTime);
-//    //hopTimeRemaining = desiredFlightTime;
-
-//    //Debug.Log("CURR VEL: " + carAutoDriveRef.GetCurrentVelocity());
-//    //Debug.Log("MAIN BODY POS: " + mainTargetBody.position); 
-
-//    //Debug.Log($"CAR VEL: {carAutoDriveRef.GetCurrentVelocity()}  mag: {carAutoDriveRef.GetCurrentVelocity().magnitude}");
-
-
-
-
-//    if (currentNumHops == numOfHops)
-//        isAlive = false;
-//}
-
-
-
-
-
-
-
-
-////TODO: ATTACK PLAYER DIRECTLY WHEN OUT OF HOPS 
-//public override void Tick(float dt)
-//{
-
-//    if (!isAlive)
-//    {
-//        return;
-//    }
-
-//    Vector3 currentPosition = enemyPacketData.position;
-//    //Vector3 targetPosition = GetAimPoint();
-
-//    // 25/10 will do for full rotation next time, this mock rotation for testing 
-//    float currentYawRotation = enemyPacketData.yawRotation;
-//    Quaternion mockRotation = Quaternion.Euler(0, currentYawRotation, 0);
-
-//    //if (hopTimeRemaining > 0.05f)
-//    //{
-//    //    Vector3 desired = CalculateJumpVelocity(
-//    //        currentPosition,
-//    //        targetPosition,
-//    //        carAutoDriveRef.GetCurrentVelocity(),
-//    //        hopTimeRemaining);
-
-//    //    Vector3 h = new Vector3(currentVelocity.x, 0f, currentVelocity.z);
-//    //    Vector3 hDesired = new Vector3(desired.x, 0f, desired.z);
-//    //    h = Vector3.MoveTowards(h, hDesired, airControl * dt);
-//    //    currentVelocity.x = h.x;
-//    //    currentVelocity.z = h.z;
-//    //}
-
-//    followPoint = mainTargetBody.position;
-//    followPoint.y += followPointYOffset;
-
-//    hopTimeRemaining -= dt;
-//    //currentVelocity.y += gravityY * dt;
-//    //currentPosition += currentVelocity * dt;
-
-//    currentPosition += currentVelocity * dt + 0.5f * new Vector3(0f, gravityY, 0f) * dt * dt;
-//    currentVelocity.y += gravityY * dt;
-
-
-//    if (currentNumHops + 1 < numOfHops)
-//    {
-//        if (currentVelocity.sqrMagnitude > 0.1f)
-//        {
-//            Quaternion targetRotation = Quaternion.LookRotation(currentVelocity.normalized, Vector3.up);
-//            mockRotation = Quaternion.Slerp(mockRotation, targetRotation, 10f * dt);
-//        }
-//    }
-//    else
-//    {
-//        mockRotation = Quaternion.LookRotation(currentVelocity.normalized);
-//    }
-
-//    enemyPacketData.position = currentPosition;
-//    enemyPacketData.yawRotation = mockRotation.eulerAngles.y;
-//    enemyPacketData.animState = (byte)EnemyAnimState.MOVE;
-
-
-//    //if (hopTimeRemaining <= 0f && hopTimeRemaining > -dt)
-//    //    Debug.Log("MISS DIST: " + Vector3.Distance(currentPosition, endTarget.position));
-
-//    if (hopTimeRemaining <= 0f && hopTimeRemaining > -dt)
-//    {
-
-//        //Vector3 err = mainTargetBody.InverseTransformVector(currentPosition - GetAimPoint());
-//        //Debug.Log($"MISS local (x=side, y=up, z=forward): {err}");
-//    }
-
-//    if (hopTimeRemaining / desiredFlightTime < 0.9f)
-//        isHopping = false;
-
-//    CheckCollisionWithGround();
-
-//}
-
-
-
-
-
 
 
 
