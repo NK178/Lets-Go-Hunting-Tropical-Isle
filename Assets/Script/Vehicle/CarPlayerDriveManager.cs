@@ -86,6 +86,9 @@ public class CarPlayerDriveManager : NetworkBehaviour
         //carPartReference.SetWheelStiffness(forwardStiffness);
     }
 
+    [SerializeField] private float steerRate = 90f; 
+    [SerializeField] private float maxSpeedForSteering = 25f;
+    //[SerializeField] private AnimationCurve steerAngleBySpeed; // optional
 
 
     /// <summary>
@@ -100,13 +103,78 @@ public class CarPlayerDriveManager : NetworkBehaviour
         if (!debugIsDrivingEnabled && !isManualDriveEnabled)
             return;
 
-        float targetTurnAngle = currentMoveInput.x * turnSpeed;
-        currentTurnAngle = Mathf.Lerp(currentTurnAngle, targetTurnAngle, Time.deltaTime * turnSmoothness);
+        //float targetTurnAngle = currentMoveInput.x * turnSpeed;
+
+
+        //carPartReference.steeringWheel.transform.localEulerAngles = new Vector3(0, 0, -currentTurnAngle * 3);
+
+        ////float speed = carPartReference.rb.linearVelocity.magnitude;
+        ////float speedFactor = Mathf.Lerp(1f, 0.3f, speed / turnSpeed); // maxSteerSpeed ~ 20
+        ////targetTurnAngle = currentMoveInput.x * turnSpeed * speedFactor;
+
+        //float forwardSpeed = Vector3.Dot(carPartReference.rb.linearVelocity, transform.forward);
+
+        //Debug.Log("SPEED: " + forwardSpeed);
+
+        //float speedFactor = Mathf.Clamp01(Mathf.Abs(forwardSpeed) /  30f);
+
+        //float currentMaxSteer = Mathf.Lerp(35, 5, speedFactor);
+        //float targetSteerAngle = currentMoveInput.x * currentMaxSteer;
+        //currentTurnAngle = Mathf.Lerp(currentTurnAngle, targetSteerAngle, Time.deltaTime * turnSmoothness);
+
+
+
         carPartReference.steeringWheel.transform.localEulerAngles = new Vector3(0, 0, -currentTurnAngle * 3);
 
-        //float speed = carPartReference.rb.linearVelocity.magnitude;
-        //float speedFactor = Mathf.Lerp(1f, 0.3f, speed / turnSpeed); // maxSteerSpeed ~ 20
-        //targetTurnAngle = currentMoveInput.x * turnSpeed * speedFactor;
+        ////float speed = carPartReference.rb.linearVelocity.magnitude;
+        ////float speedFactor = Mathf.Lerp(1f, 0.3f, speed / turnSpeed); // maxSteerSpeed ~ 20
+        ////targetTurnAngle = currentMoveInput.x * turnSpeed * speedFactor;
+
+        //float forwardSpeed = Vector3.Dot(carPartReference.rb.linearVelocity, transform.forward);
+
+        //Debug.Log("SPEED: " + forwardSpeed);
+
+        //float speedFactor = Mathf.Clamp01(Mathf.Abs(forwardSpeed) / 30f);
+
+        //float currentMaxSteer = Mathf.Lerp(35, 5, speedFactor);
+        //float targetSteerAngle = currentMoveInput.x * currentMaxSteer;
+        //currentTurnAngle = Mathf.Lerp(currentTurnAngle, targetSteerAngle, Time.deltaTime * turnSmoothness);
+
+
+
+
+        //// 1. Calculate forward speed and speed factor (0 = stopped, 1 = max speed at 30 units)
+        //float forwardSpeed = Vector3.Dot(carPartReference.rb.linearVelocity, transform.forward);
+        //float speedFactor = Mathf.Clamp01(Mathf.Abs(forwardSpeed) / 30f);
+
+        //// 2. Scale BOTH the maximum angle AND the steering responsiveness dynamically
+        //// At low speed: High angle (35°) & fast response (turnSmoothness = 15)
+        //// At high speed: Low angle (5°) & slow/heavy response (turnSmoothness = 4)
+        //float currentMaxSteer = Mathf.Lerp(35f, 5f, speedFactor);
+        //float dynamicSmoothness = Mathf.Lerp(15f, 4f, speedFactor);
+
+        //float targetSteerAngle = currentMoveInput.x * currentMaxSteer;
+
+        //// Apply dynamic smoothing based on current speed
+        //currentTurnAngle = Mathf.Lerp(currentTurnAngle, targetSteerAngle, Time.deltaTime * dynamicSmoothness);
+
+        //// 3. Apply to visual steering wheel
+        //if (carPartReference.steeringWheel != null)
+        //{
+        //    carPartReference.steeringWheel.transform.localEulerAngles = new Vector3(0, 0, -currentTurnAngle * 3f);
+        //}
+
+        // 14/11 make this serialized sometime
+        float maxSteerAngle = 35f;
+        float minSteerAngle = 8f; 
+
+        float forwardSpeed = Vector3.Dot(carPartReference.rb.linearVelocity, carPartReference.rb.transform.forward);
+        float speedFactor = Mathf.Clamp01(Mathf.Abs(forwardSpeed) / maxSpeedForSteering);
+
+        float currentMaxSteer = Mathf.Lerp(maxSteerAngle, minSteerAngle, speedFactor);
+        float targetSteerAngle = currentMoveInput.x * currentMaxSteer;
+
+        currentTurnAngle = Mathf.MoveTowards(currentTurnAngle, targetSteerAngle, steerRate * Time.fixedDeltaTime);
 
         for (int i = 0; i < carPartReference.wheelColliders.Length; i++)
         {

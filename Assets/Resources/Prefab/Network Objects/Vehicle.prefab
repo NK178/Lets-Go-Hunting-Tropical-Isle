@@ -257,9 +257,9 @@ WheelCollider:
   m_SidewaysFriction:
     m_ExtremumSlip: 0.2
     m_ExtremumValue: 1
-    m_AsymptoteSlip: 0.5
+    m_AsymptoteSlip: 0.54
     m_AsymptoteValue: 0.75
-    m_Stiffness: 5
+    m_Stiffness: 2
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -587,9 +587,9 @@ WheelCollider:
   m_SidewaysFriction:
     m_ExtremumSlip: 0.2
     m_ExtremumValue: 1
-    m_AsymptoteSlip: 0.5
+    m_AsymptoteSlip: 0.54
     m_AsymptoteValue: 0.75
-    m_Stiffness: 5
+    m_Stiffness: 2
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -1619,9 +1619,9 @@ Rigidbody:
   m_GameObject: {fileID: 7460416278643570625}
   serializedVersion: 5
   m_Mass: 1000
-  m_LinearDamping: 0.2
-  m_AngularDamping: 0.1
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_LinearDamping: 0.3
+  m_AngularDamping: 1
+  m_CenterOfMass: {x: 0, y: -5, z: 1}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
   m_IncludeLayers:
@@ -1649,7 +1649,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3065298504
+  GlobalObjectIdHash: 1951293611
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -1732,6 +1732,8 @@ MonoBehaviour:
   transitionDuration: 10
   forwardStiffness: 3
   debugIsDrivingEnabled: 0
+  steerRate: 90
+  maxSpeedForSteering: 22
 --- !u!114 &359677488345569104
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2397,9 +2399,9 @@ WheelCollider:
   m_SidewaysFriction:
     m_ExtremumSlip: 0.2
     m_ExtremumValue: 1
-    m_AsymptoteSlip: 0.5
+    m_AsymptoteSlip: 0.54
     m_AsymptoteValue: 0.75
-    m_Stiffness: 5
+    m_Stiffness: 2
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -2469,9 +2471,9 @@ WheelCollider:
   m_SidewaysFriction:
     m_ExtremumSlip: 0.2
     m_ExtremumValue: 1
-    m_AsymptoteSlip: 0.5
+    m_AsymptoteSlip: 0.54
     m_AsymptoteValue: 0.75
-    m_Stiffness: 5
+    m_Stiffness: 2
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0

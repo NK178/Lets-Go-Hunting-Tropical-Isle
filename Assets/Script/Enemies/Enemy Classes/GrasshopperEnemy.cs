@@ -49,6 +49,7 @@ public class GrasshopperEnemy : ServerEnemy
     private CarAutoDriveManager carAutoDriveRef;
 
     private Vector3 movingDirection = Vector3.zero; 
+    private Vector3 finalTargetLocalOffset = Vector3.zero; 
 
     public override void Init(Transform mainBody)
     {
@@ -82,18 +83,31 @@ public class GrasshopperEnemy : ServerEnemy
 
         if (isFinalHop)
         {
-            // live position of the combat point, it already rotates with the car
-            Vector3 liveTarget = endTarget.position;
+            //// live position of the combat point, it already rotates with the car
+            //Vector3 liveTarget = endTarget.position;
 
-            // lead it by the car's velocity over the time left
-            Vector3 carVel = carAutoDriveRef.GetMeasuredVelocity();
-            Vector3 futureTarget = liveTarget + carVel * hopTimeRemaining;
+            //// lead it by the car's velocity over the time left
+            //Vector3 carVel = carAutoDriveRef.GetMeasuredVelocity();
+            //Vector3 futureTarget = liveTarget + carVel * hopTimeRemaining;
+            //futureTarget.y -= finalTargetYOffset;
+
+            //Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
+            //currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
+
+            //HandleAttackPlayer();
             float finalTargetYOffset = 1.2f;
+
+            Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+            Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
             futureTarget.y -= finalTargetYOffset;
+            futureTarget.z -= 0.5f;
 
             Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
             currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
 
+            Vector3 adjustedTargetPos = futureTarget + futureTarget.normalized * movingDirectionOffset;
+            movingDirection = adjustedTargetPos - currentPosition;
+            movingDirection.y = 0;
             HandleAttackPlayer();
         }
         else
@@ -209,7 +223,8 @@ public class GrasshopperEnemy : ServerEnemy
         else if (randomIndex == 1)
             attackingClientType = CLIENT_TYPE.CLIENT;
 
-        Vector3 refPosition = endTarget.localPosition;
+        //Vector3 refPosition = endTarget.localPosition;
+        Vector3 refPosition = mainTargetBody.InverseTransformPoint(endTarget.position);
 
 
 
@@ -218,12 +233,15 @@ public class GrasshopperEnemy : ServerEnemy
         if (playerRef != null)
         {
             targetPlayerRef = playerRef;
-            Vector3 playerPosLocalToParent = endTarget.InverseTransformPoint(playerRef.transform.position);
-            refPosition = new Vector3(
-                playerPosLocalToParent.x,
-                endTarget.localPosition.y,
-                endTarget.localPosition.z
-            );
+            refPosition.x = mainTargetBody.InverseTransformPoint(playerRef.transform.position).x;
+
+            //Vector3 playerPosLocalToParent = endTarget.InverseTransformPoint(playerRef.transform.position);
+            //refPosition = new Vector3(
+            //    playerPosLocalToParent.x,
+            //    endTarget.localPosition.y,
+            //    endTarget.localPosition.z
+            //);
+            finalTargetLocalOffset = refPosition;
         }
 
         return refPosition; 

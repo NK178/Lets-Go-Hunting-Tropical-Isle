@@ -18,7 +18,7 @@ public class TEMPORARY_GetPlayerRef : MonoBehaviour
 
     public const int TotalClientsRequired = 1; 
 
-    private IEnumerator searchForPlayerCoroutine;       
+    private IEnumerator searchForPlayerCoroutine;           
     public GameObject playerReference; 
 
     private void Awake()
