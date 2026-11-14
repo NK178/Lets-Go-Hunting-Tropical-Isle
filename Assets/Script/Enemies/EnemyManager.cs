@@ -321,7 +321,7 @@ public class EnemyManager : MonoBehaviour
             enemyIdCount,
             (byte)type,
             position,
-            rotation.eulerAngles.y,
+            rotation.eulerAngles,
             0,
             10);
 

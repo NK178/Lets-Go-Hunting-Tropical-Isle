@@ -90,7 +90,10 @@ public static class PacketManager
             writer.Write(data.position.x);
             writer.Write(data.position.y);
             writer.Write(data.position.z);
-            writer.Write(data.yawRotation);
+            writer.Write(data.eulerAngles.x);
+            writer.Write(data.eulerAngles.y);
+            writer.Write(data.eulerAngles.z);
+            //writer.Write(data.yawRotation);
             writer.Write(data.animState);
             writer.Write(data.health);
         }
@@ -103,46 +106,6 @@ public static class PacketManager
 
         return finalPackage;
     }
-
-
-
-    //public static byte[] PackEnemies(List<EnemyPacketData> packetDataList)
-    //{
-    //    byte[] finalPackage = null;
-
-    //    if (packetDataList.Count == 0)
-    //        return finalPackage;
-
-    //    //Need to clean up 
-    //    MemoryStream ms = new MemoryStream();
-    //    BinaryWriter writer = new BinaryWriter(ms);
-
-    //    //set enemy count as header
-    //    writer.Write((ushort)packetDataList.Count);
-
-    //    foreach (EnemyPacketData data in packetDataList)
-    //    {
-
-    //        writer.Write(data.id);
-    //        writer.Write(data.typeId);
-    //        writer.Write(data.position.x);
-    //        writer.Write(data.position.y);
-    //        writer.Write(data.position.z);
-    //        writer.Write(data.yawRotation);
-    //        writer.Write(data.animState);
-    //        writer.Write(data.health);
-    //    }
-
-    //    finalPackage = ms.ToArray();
-
-    //    writer.Dispose();
-    //    ms.Dispose();
-
-
-    //    return finalPackage;
-
-    //}
-
 
     //22/10 some out of mem reading issue here 
     public static List<EnemyPacketData> UnpackEnemies(byte[] package)
@@ -169,11 +132,16 @@ public static class PacketManager
             ushort id = reader.ReadUInt16();
             byte typeId = reader.ReadByte();
 
-            float x = reader.ReadSingle();
-            float y = reader.ReadSingle();
-            float z = reader.ReadSingle();
-            Vector3 position = new Vector3(x, y, z);
-            float yawRotation = reader.ReadSingle();
+            float posX = reader.ReadSingle();
+            float posY = reader.ReadSingle();
+            float posZ = reader.ReadSingle();
+            Vector3 position = new Vector3(posX, posY, posZ);
+
+            float rotX = reader.ReadSingle();
+            float rotY = reader.ReadSingle();
+            float rotZ = reader.ReadSingle();
+            Vector3 eulerAngles = new Vector3(rotX, rotY, rotZ);
+
             byte animState = reader.ReadByte();
             int health = reader.ReadInt32();
 
@@ -181,7 +149,7 @@ public static class PacketManager
                 id,
                 typeId,
                 position,
-                yawRotation,
+                eulerAngles,
                 animState,
                 health);
 

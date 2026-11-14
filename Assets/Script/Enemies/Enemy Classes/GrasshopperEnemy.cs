@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 /// <summary>
@@ -22,6 +23,9 @@ public class GrasshopperEnemy : ServerEnemy
     //Attackin
     private static float sphereCastRadius = 1.5f;
 
+    private static float movingDirectionOffset = 5f;
+
+
 
     private int numOfHops;
     private int currentNumHops;
@@ -44,19 +48,24 @@ public class GrasshopperEnemy : ServerEnemy
     private CarCombatManager carCombatRef;
     private CarAutoDriveManager carAutoDriveRef;
 
+    private Vector3 movingDirection = Vector3.zero; 
+
     public override void Init(Transform mainBody)
     {
         mainTargetBody = mainBody;
         carCombatRef = mainBody.gameObject.GetComponent<CarCombatManager>();
         carAutoDriveRef = mainBody.gameObject.GetComponent<CarAutoDriveManager>();
         endTarget = carCombatRef.GetCurrentCombatPosition().transform;
-
+        targetPosRef = endTarget.position; 
         numOfHops = Random.Range(numOfHopsMin, numOfHopsMax + 1);
         currentNumHops = 0;
 
 
         followPoint = mainTargetBody.position;
         followPoint.y += followPointYOffset;
+
+
+
     }
 
     //TODO: ATTACK PLAYER DIRECTLY WHEN OUT OF HOPS 
@@ -66,28 +75,10 @@ public class GrasshopperEnemy : ServerEnemy
             return;
 
         Vector3 currentPosition = enemyPacketData.position;
+        Vector3 eularRotation = enemyPacketData.eulerAngles;
+        Quaternion currentRotation = Quaternion.Euler(eularRotation.x, eularRotation.y, eularRotation.z);
 
-        // 25/10 will do for full rotation next time, this mock rotation for testing 
-        float currentYawRotation = enemyPacketData.yawRotation;
-        Quaternion mockRotation = Quaternion.Euler(0, currentYawRotation, 0);
-
-
-        //if (isFinalHop)
-        //{
-        //    //DO STEERING HERE 
-        //    //mockRotation = Quaternion.LookRotation(currentVelocity.normalized);
-        //    Vector3 futureCarPos = carAutoDriveRef.PredictPosition(hopTimeRemaining);
-        //    Vector3 futureTarget = endTarget.position + (futureCarPos - mainTargetBody.position);
-        //    float finalTargetYOffset = 1.2f;
-        //    futureTarget.y -= finalTargetYOffset;
-        //    Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
-
-
-
-        //    currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
-
-        //    HandleAttackPlayer();
-        //}
+        Vector3 targetDirection = Vector3.zero;
 
         if (isFinalHop)
         {
@@ -107,8 +98,10 @@ public class GrasshopperEnemy : ServerEnemy
         }
         else
         {
-            Quaternion targetRotation = Quaternion.LookRotation(currentVelocity.normalized, Vector3.up);
-            mockRotation = Quaternion.Slerp(mockRotation, targetRotation, 10f * dt);
+            Vector3 adjustedTargetPos = targetPosRef + targetPosRef.normalized * movingDirectionOffset;
+            movingDirection = adjustedTargetPos - enemyPacketData.position;
+            movingDirection.y = 0;
+
         }
 
         followPoint = mainTargetBody.position;
@@ -120,7 +113,11 @@ public class GrasshopperEnemy : ServerEnemy
         currentVelocity.y += gravityY * dt;
 
         enemyPacketData.position = currentPosition;
-        enemyPacketData.yawRotation = mockRotation.eulerAngles.y;
+        //enemyPacketData.yawRotation = mockRotation.eulerAngles.y;
+
+        Quaternion targetRotation = Quaternion.LookRotation(movingDirection, Vector3.up);
+
+        enemyPacketData.eulerAngles = targetRotation.eulerAngles;
         enemyPacketData.animState = (byte)EnemyAnimState.MOVE;
 
 
@@ -151,6 +148,8 @@ public class GrasshopperEnemy : ServerEnemy
     }
 
 
+    Vector3 targetPosRef = Vector3.zero; 
+
     public void LaunchNextHop()
     {
 
@@ -177,6 +176,11 @@ public class GrasshopperEnemy : ServerEnemy
         {
             targetPos = Vector3.Lerp(currentPosition, futureCarPos, percentageJumpDistTarget);
             targetPos.y = followPoint.y;
+            targetPosRef = targetPos;
+
+            //Vector3 adjustedTargetPos = targetPosRef + targetPosRef.normalized * movingDirectionOffset;
+            //movingDirection = adjustedTargetPos - currentPosition;
+            //movingDirection.y = 0;
         }
 
         // velocity already accounted for, so pass zero

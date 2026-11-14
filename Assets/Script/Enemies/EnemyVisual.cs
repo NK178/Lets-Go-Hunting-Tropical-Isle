@@ -38,6 +38,7 @@ public class EnemyVisual : MonoBehaviour
     [SerializeField] private float lerpSpeed = 100f; 
 
     private Vector3 targetPos = Vector3.zero;
+    private Vector3 targetEulerAngle = Vector3.zero;
 
     private bool hasTarget = false;
 
@@ -66,9 +67,12 @@ public class EnemyVisual : MonoBehaviour
         //    Debug.Log("TP COS OF LAG");
         //}
 
-
+       
         transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
-
+        Quaternion target = Quaternion.Euler(targetEulerAngle);
+        transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
+        //transform.rotation = target;
+        //Debug.Log("transform: " + transform.eulerAngles);
     }
 
 
@@ -114,6 +118,7 @@ public class EnemyVisual : MonoBehaviour
             return; 
 
         targetPos = data.position;
+        targetEulerAngle = data.eulerAngles;
 
         if (!hasTarget)
         {
