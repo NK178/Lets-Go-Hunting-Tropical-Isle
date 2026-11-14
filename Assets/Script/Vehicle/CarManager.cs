@@ -27,6 +27,9 @@ public class CarManager : NetworkBehaviour
     [SerializeField] private CarPlayerDriveManager playerDriveManager;
     [SerializeField] private CarAutoDriveManager autoDriveManager;
 
+    [Header("Driver Fatigue")]
+    [SerializeField] private float maxFatigue;
+
     public static Action<CARMODE> onCarModeChanged;
 
     private CARMODE carMode;
@@ -52,6 +55,7 @@ public class CarManager : NetworkBehaviour
         {
             return;
         }
+
 
         StartCoroutine(WaitForPlayersCoroutine());
     }
@@ -98,7 +102,10 @@ public class CarManager : NetworkBehaviour
 
         carMode = newCarMode;
         if (carMode == CARMODE.PLAYER_DRIVE)
+        {
             UIEventBus.onMouseLockStatus?.Invoke(true);
+            
+        }
         else if (carMode == CARMODE.AUTO_DRIVE)
             UIEventBus.onMouseLockStatus?.Invoke(false);
 

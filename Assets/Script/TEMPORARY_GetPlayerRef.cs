@@ -16,7 +16,7 @@ public class TEMPORARY_GetPlayerRef : MonoBehaviour
 
     public static TEMPORARY_GetPlayerRef Instance {  get; private set; }
 
-    public const int TotalClientsRequired = 1; 
+    public const int TotalClientsRequired = 2; 
 
     private IEnumerator searchForPlayerCoroutine;           
     public GameObject playerReference; 

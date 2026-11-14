@@ -1,7 +1,10 @@
 
+using JetBrains.Annotations;
 using System.Collections;
+using Unity.Cinemachine;
 using Unity.Netcode;
 using Unity.Netcode.Components;
+using UnityEditor.SettingsManagement;
 using UnityEngine;
 
 
@@ -34,6 +37,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
     [SerializeField] private bool debugIsDrivingEnabled;
 
     private bool isManualDriveEnabled = false;
+    private bool isHostDriving = true;
 
 
     private Vector3 preservedVelocity;
@@ -71,8 +75,11 @@ public class CarPlayerDriveManager : NetworkBehaviour
             carPartReference.ToggleKinematicMode(true); 
             return;
         }
-        
-        //StartCoroutine(WaitForPlayersCoroutine());
+
+
+        //Host will always start the drive 
+        isHostDriving = false;
+
     }
 
     void Start()
@@ -295,51 +302,29 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     private void OnCarModeChanged(CARMODE carMode)
     {
-
         if (carMode == CARMODE.PLAYER_DRIVE)
         {
-            //NEED TO PARENT HERE AS WELL
             if (IsServer)
             {
+                //Figure out who to set driving
 
-                Debug.Log("DRIVEBOI");
-
-                if (playerReference.TryGetComponent<NetworkObject>(out var netObject))
-                {
-                    if (netObject.transform.parent != transform)
-                        netObject.TrySetParent(transform);  
-                }
-
-                TeleportPlayerToSeat(playerReference, playerDrivePosition.transform);
+                HandleHostSeat(isHostDriving);
+                HandleClientSeatRpc(!isHostDriving);
 
                 startingVelocityOnSwitch = carPartReference.cachedVelocity;
-
                 isManualDriveEnabled = true;
                 carPartReference.ToggleKinematicMode(false);
                 carPartReference.ResetCarWheels();
-
-                Debug.Log("STARTING VEL: " + startingVelocityOnSwitch);
-
-
                 carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
-                //preserveMomentumCoroutine = PreserveVehicleMomentumAfterSwitch();
-                //StartCoroutine(preserveMomentumCoroutine);
-
-
-
-                //float boostStrength = startingVelocityOnSwitch.magnitude;
-                //Debug.Log("BOOST: " + boostStrength);
-                //carPartReference.rb.AddForce(carPartReference.transform.forward * boostStrength, ForceMode.Force);
-
-            }
-            else
-            {
-                ParentClientToVehicleRpc(playerReference);
             }
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
             isManualDriveEnabled = false;
+            if (IsServer)
+            {
+                isHostDriving = !isHostDriving; 
+            }
 
         }
 
@@ -368,33 +353,70 @@ public class CarPlayerDriveManager : NetworkBehaviour
         }
     }
 
+
+
+    private void HandleHostSeat(bool isDriver)
+    {
+        if (playerReference.TryGetComponent<NetworkObject>(out var netObject))
+        {
+            if (netObject.transform.parent != transform)
+                netObject.TrySetParent(transform);
+        }
+
+        Transform position = playerDrivePosition.transform;
+
+        if (isDriver)
+            position = playerDrivePosition.transform;
+        else
+            position = playerPassengerPosition.transform;
+
+
+        TeleportPlayerToSeat(playerReference, position);
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void HandleClientSeatRpc(bool isDriver)
+    {
+        if (IsServer)
+            return;
+
+        ParentClientToVehicleRpc(playerReference, isDriver);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void ParentClientToVehicleRpc(NetworkObjectReference playerRef, bool isDriver)
+    {
+        if (playerRef.TryGet(out NetworkObject networkObject))
+        {
+            networkObject.TrySetParent(transform);
+            AssignClientSeatRpc(playerRef, isDriver);
+        }
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void AssignClientSeatRpc(NetworkObjectReference playerRef, bool isDriver)
+    {
+        if (IsServer)
+            return;
+
+        if (playerRef.TryGet(out NetworkObject networkObject))
+        {
+            Transform position = playerDrivePosition.transform;
+
+            if (isDriver)
+                position = playerDrivePosition.transform;
+            else
+                position = playerPassengerPosition.transform;
+            TeleportPlayerToSeat(networkObject.gameObject, position);
+        }
+    }
+
+
     private void TeleportPlayerToSeat(GameObject player, Transform seat)
     {
         if (player.TryGetComponent<NetworkTransform>(out var netTransform))
         {
             netTransform.Teleport(seat.localPosition, seat.localRotation, player.transform.localScale);
-        }
-    }
-
-    [Rpc(SendTo.Server)]
-    private void ParentClientToVehicleRpc(NetworkObjectReference playerRef)
-    {
-        if (playerRef.TryGet(out NetworkObject networkObject))
-        {
-            networkObject.TrySetParent(transform);
-            AssignClientSeatRpc(playerRef); 
-        }
-    }
-
-    [Rpc(SendTo.ClientsAndHost)]
-    private void AssignClientSeatRpc(NetworkObjectReference playerRef)
-    {
-        if (IsServer)
-            return; 
-
-        if (playerRef.TryGet(out NetworkObject networkObject))
-        {
-            TeleportPlayerToSeat(networkObject.gameObject, playerPassengerPosition.transform);
         }
     }
 }
