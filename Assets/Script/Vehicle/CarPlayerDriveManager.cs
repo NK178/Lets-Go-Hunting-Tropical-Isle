@@ -2,6 +2,7 @@
 using JetBrains.Annotations;
 using System.Collections;
 using Unity.Cinemachine;
+using Unity.Collections.LowLevel.Unsafe;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEditor.SettingsManagement;
@@ -42,7 +43,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     private Vector3 preservedVelocity;
     private IEnumerator preserveMomentumCoroutine = null;
-
+    private CARMODE currentCarMode; 
     private GameObject playerReference;
 
 
@@ -297,38 +298,146 @@ public class CarPlayerDriveManager : NetworkBehaviour
     private void OnMove(Vector2 moveInput)
     {
         currentMoveInput = moveInput;
-    }
-
+    }   
 
     private void OnCarModeChanged(CARMODE carMode)
     {
         if (carMode == CARMODE.PLAYER_DRIVE)
         {
-            if (IsServer)
+            if (!IsServer)
+                return;
+
+            //Figure out who to set driving and swap ownership 
+            Vector3 vel = carPartReference.cachedVelocity;
+
+            if (isHostDriving)
             {
-                //Figure out who to set driving
-
-                HandleHostSeat(isHostDriving);
-                HandleClientSeatRpc(!isHostDriving);
-
-                startingVelocityOnSwitch = carPartReference.cachedVelocity;
-                isManualDriveEnabled = true;
-                carPartReference.ToggleKinematicMode(false);
-                carPartReference.ResetCarWheels();
-                carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
+                //remove client, server automatically becomes the owner
+                if (!IsOwnedByServer)
+                    NetworkObject.RemoveOwnership();
+                else
+                    OnGainedOwnership();
+                startingVelocityOnSwitch = vel;
+                //else OnGainedOwnership();
             }
+            else
+            {
+                ulong clientId = GetClientDriverId();
+                startingVelocityOnSwitch = vel;
+                NetworkObject.ChangeOwnership(clientId);
+
+            }
+
+            //HandleHostSeat(isHostDriving);
+            //HandleClientSeatRpc(!isHostDriving);
+
+            //startingVelocityOnSwitch = carPartReference.cachedVelocity;
+            //isManualDriveEnabled = true;
+            //carPartReference.ToggleKinematicMode(false);
+            //carPartReference.ResetCarWheels();
+            //carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
+
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
             isManualDriveEnabled = false;
             if (IsServer)
             {
-                isHostDriving = !isHostDriving; 
+                isHostDriving = !isHostDriving;
+
+                //return back to server 
+                if (!IsOwnedByServer)
+                    NetworkObject.RemoveOwnership();
             }
 
         }
+    }
+
+    private ulong GetClientDriverId()
+    {
+        foreach (ulong id in NetworkManager.ConnectedClientsIds)
+            if (id != NetworkManager.ServerClientId) return id;
+        return NetworkManager.ServerClientId;
+    }
+
+
+    public override void OnGainedOwnership()
+    {
+        base.OnGainedOwnership();
+        if (!IsOwner) return;
+
+
+        // 14/11 CONFUSING , NEED TO ASSIGN TS HERE
+        if (currentCarMode != CARMODE.PLAYER_DRIVE) return;
+
+        carPartReference.ToggleKinematicMode(false);
+        carPartReference.ResetCarWheels();
+        carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
+        isManualDriveEnabled = true;
+    }
+
+    public override void OnLostOwnership()
+    {
+        base.OnLostOwnership();
 
     }
+
+
+    //[Rpc(SendTo.ClientsAndHost)]
+    //private void ClientCallForOwnershipChangeRpc() 
+    //{
+    //    if (IsServer)
+    //        return;
+
+    //    ChangeOwnershipToClientRpc(); 
+
+    //}
+
+    //[Rpc(SendTo.Server)]
+    //private void ChangeOwnershipToClientRpc(RpcParams rpcParams = default)
+    //{
+    //    ulong senderId = rpcParams.Receive.SenderClientId;
+    //    NetworkObject.ChangeOwnership(senderId);
+    //}
+
+    //private void HandleOwnershipTransfer(bool isHostDriving)
+    //{
+
+    //}
+
+
+    //private void OnCarModeChanged(CARMODE carMode)
+    //{
+    //    if (carMode == CARMODE.PLAYER_DRIVE)
+    //    {
+    //        if (IsServer)
+    //        {
+    //            //Figure out who to set driving
+
+    //            HandleHostSeat(isHostDriving);
+    //            HandleClientSeatRpc(!isHostDriving);
+
+    //            startingVelocityOnSwitch = carPartReference.cachedVelocity;
+    //            isManualDriveEnabled = true;
+    //            carPartReference.ToggleKinematicMode(false);
+    //            carPartReference.ResetCarWheels();
+    //            carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
+
+    //            //Swap ownership 
+
+    //        }
+    //    }
+    //    else if (carMode == CARMODE.AUTO_DRIVE)
+    //    {
+    //        isManualDriveEnabled = false;
+    //        if (IsServer)
+    //        {
+    //            isHostDriving = !isHostDriving; 
+    //        }
+
+    //    }
+
+    //}
 
 
 
