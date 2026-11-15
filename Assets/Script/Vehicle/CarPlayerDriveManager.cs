@@ -53,7 +53,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     //Prob gonna have to make this a networked variable 
     private NetworkVariable<CARMODE> currentCarMode = new NetworkVariable<CARMODE>(CARMODE.PLAYER_DRIVE);
-    private NetworkVariable<bool> isHostDriving = new NetworkVariable<bool>(true);
+    private NetworkVariable<bool> isHostDriving = new NetworkVariable<bool>(false);
 
     //// If anyone (clients and server) can read, and the owner client can write:
     //private NetworkVariable<CARMODE> currentCarMode = new NetworkVariable<CARMODE>(
@@ -119,7 +119,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
     void FixedUpdate()
     {
 
-        Debug.Log("ISOWNER: " + IsOwner + " MODE: " + currentCarMode.Value.ToString());
+        //Debug.Log("ISOWNER: " + IsOwner + " MODE: " + currentCarMode.Value.ToString());
         if (!IsOwner || currentCarMode.Value != CARMODE.PLAYER_DRIVE)
             return; 
 
@@ -143,7 +143,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
         //currentTurnAngle = Mathf.Lerp(currentTurnAngle, targetSteerAngle, Time.deltaTime * turnSmoothness);
 
 
-        Debug.Log("AREW U CALLING");
+        //Debug.Log("AREW U CALLING");
 
         carPartReference.steeringWheel.transform.localEulerAngles = new Vector3(0, 0, -currentTurnAngle * 3);
 
@@ -325,6 +325,13 @@ public class CarPlayerDriveManager : NetworkBehaviour
             if (!IsServer)
                 return;
 
+
+            //TEMP NEEDA NOW HANDLE KINEMATIC BASED ON WHO IS DRIVER AND WHO IS NOT 
+            carPartReference.ToggleKinematicMode(false);
+            carPartReference.ResetCarWheels();
+            carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
+            isManualDriveEnabled = true;
+
             //Figure out who to set driving and swap ownership 
             Vector3 vel = carPartReference.cachedVelocity;
 
@@ -378,17 +385,11 @@ public class CarPlayerDriveManager : NetworkBehaviour
         base.OnGainedOwnership();
         if (!IsOwner) return;
 
-        Debug.Log("ISERVEROWNED: " + IsServer); 
+        if (currentCarMode.Value == CARMODE.PLAYER_DRIVE)
+        {
 
-        //// 14/11 CONFUSING , NEED TO ASSIGN TS HERE
-        //if (currentCarMode.Value != CARMODE.PLAYER_DRIVE) return;
-
-        carPartReference.ToggleKinematicMode(false);
-        carPartReference.ResetCarWheels();
-        carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
-        isManualDriveEnabled = true;
-
-        AssignPlayerSeats();
+            AssignPlayerSeats();
+        }
     }
 
     public override void OnLostOwnership()

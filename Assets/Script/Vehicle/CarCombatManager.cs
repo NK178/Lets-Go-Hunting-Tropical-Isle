@@ -115,7 +115,7 @@ public class CarCombatManager : NetworkBehaviour
         //Since i checked transform local in the network transform, needa use the local stuff 
         if (targetPosition != null && playerReference.TryGetComponent<NetworkTransform>(out NetworkTransform netTransform))
         {
-
+            Debug.Log("CLIENT U CALL?");
             Vector3 finalPosition = targetPosition.transform.localPosition;
 
             if (TEMPORARY_GetPlayerRef.TotalClientsRequired == 2)
