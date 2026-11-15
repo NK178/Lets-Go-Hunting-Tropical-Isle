@@ -1688,7 +1688,7 @@ MonoBehaviour:
   RotationMaxInterpolationTime: 0.1
   ScaleLerpSmoothing: 1
   ScaleMaxInterpolationTime: 0.1
-  AuthorityMode: 0
+  AuthorityMode: 1
   TickSyncChildren: 0
   UseUnreliableDeltas: 1
   SyncPositionX: 1
@@ -1768,6 +1768,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   playerDriveManager: {fileID: 524621174796047943}
   autoDriveManager: {fileID: 359677488345569104}
+  maxFatigue: 0
 --- !u!114 &7973672588869125675
 MonoBehaviour:
   m_ObjectHideFlags: 0

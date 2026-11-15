@@ -7,6 +7,8 @@ using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEditor.SettingsManagement;
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 
 
@@ -38,16 +40,28 @@ public class CarPlayerDriveManager : NetworkBehaviour
     [SerializeField] private bool debugIsDrivingEnabled;
 
     private bool isManualDriveEnabled = false;
-    private bool isHostDriving = true;
+    //private bool isHostDriving = true;
 
 
     private Vector3 preservedVelocity;
     private IEnumerator preserveMomentumCoroutine = null;
-    private CARMODE currentCarMode; 
     private GameObject playerReference;
 
 
-    private IEnumerator searchForPlayerCoroutine; 
+    private IEnumerator searchForPlayerCoroutine;
+
+
+    //Prob gonna have to make this a networked variable 
+    private NetworkVariable<CARMODE> currentCarMode = new NetworkVariable<CARMODE>(CARMODE.PLAYER_DRIVE);
+    private NetworkVariable<bool> isHostDriving = new NetworkVariable<bool>(true);
+
+    //// If anyone (clients and server) can read, and the owner client can write:
+    //private NetworkVariable<CARMODE> currentCarMode = new NetworkVariable<CARMODE>(
+    //    CARMODE.Default, // Your default starting mode
+    //    NetworkVariableReadPermission.Everyone,
+    //    NetworkVariableWritePermission.Owner
+
+    //);
 
     private void OnEnable()
     {
@@ -78,8 +92,8 @@ public class CarPlayerDriveManager : NetworkBehaviour
         }
 
 
-        //Host will always start the drive 
-        isHostDriving = false;
+        ////Host will always start the drive 
+        //isHostDriving = false;
 
     }
 
@@ -105,11 +119,9 @@ public class CarPlayerDriveManager : NetworkBehaviour
     void FixedUpdate()
     {
 
-        if (!IsServer)
+        Debug.Log("ISOWNER: " + IsOwner + " MODE: " + currentCarMode.Value.ToString());
+        if (!IsOwner || currentCarMode.Value != CARMODE.PLAYER_DRIVE)
             return; 
-
-        if (!debugIsDrivingEnabled && !isManualDriveEnabled)
-            return;
 
         //float targetTurnAngle = currentMoveInput.x * turnSpeed;
 
@@ -131,6 +143,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
         //currentTurnAngle = Mathf.Lerp(currentTurnAngle, targetSteerAngle, Time.deltaTime * turnSmoothness);
 
 
+        Debug.Log("AREW U CALLING");
 
         carPartReference.steeringWheel.transform.localEulerAngles = new Vector3(0, 0, -currentTurnAngle * 3);
 
@@ -183,6 +196,8 @@ public class CarPlayerDriveManager : NetworkBehaviour
         float targetSteerAngle = currentMoveInput.x * currentMaxSteer;
 
         currentTurnAngle = Mathf.MoveTowards(currentTurnAngle, targetSteerAngle, steerRate * Time.fixedDeltaTime);
+
+        Debug.Log("CURRENT MOVE INPUT X " + currentMoveInput.x +  " Y: " + currentMoveInput.y);
 
         for (int i = 0; i < carPartReference.wheelColliders.Length; i++)
         {
@@ -302,6 +317,9 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     private void OnCarModeChanged(CARMODE carMode)
     {
+        if (IsServer)
+            currentCarMode.Value = carMode;
+        
         if (carMode == CARMODE.PLAYER_DRIVE)
         {
             if (!IsServer)
@@ -310,12 +328,12 @@ public class CarPlayerDriveManager : NetworkBehaviour
             //Figure out who to set driving and swap ownership 
             Vector3 vel = carPartReference.cachedVelocity;
 
-            if (isHostDriving)
+            if (isHostDriving.Value)
             {
                 //remove client, server automatically becomes the owner
                 if (!IsOwnedByServer)
                     NetworkObject.RemoveOwnership();
-                else
+                else 
                     OnGainedOwnership();
                 startingVelocityOnSwitch = vel;
                 //else OnGainedOwnership();
@@ -327,23 +345,16 @@ public class CarPlayerDriveManager : NetworkBehaviour
                 NetworkObject.ChangeOwnership(clientId);
 
             }
-
-            //HandleHostSeat(isHostDriving);
-            //HandleClientSeatRpc(!isHostDriving);
-
-            //startingVelocityOnSwitch = carPartReference.cachedVelocity;
-            //isManualDriveEnabled = true;
-            //carPartReference.ToggleKinematicMode(false);
-            //carPartReference.ResetCarWheels();
-            //carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
-
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
             isManualDriveEnabled = false;
             if (IsServer)
             {
-                isHostDriving = !isHostDriving;
+                //isHostDriving = !isHostDriving;
+
+                bool value = isHostDriving.Value;
+                isHostDriving.Value = !value; 
 
                 //return back to server 
                 if (!IsOwnedByServer)
@@ -361,25 +372,161 @@ public class CarPlayerDriveManager : NetworkBehaviour
     }
 
 
+    //if client gains ownership will auto call 
     public override void OnGainedOwnership()
     {
         base.OnGainedOwnership();
         if (!IsOwner) return;
 
+        Debug.Log("ISERVEROWNED: " + IsServer); 
 
-        // 14/11 CONFUSING , NEED TO ASSIGN TS HERE
-        if (currentCarMode != CARMODE.PLAYER_DRIVE) return;
+        //// 14/11 CONFUSING , NEED TO ASSIGN TS HERE
+        //if (currentCarMode.Value != CARMODE.PLAYER_DRIVE) return;
 
         carPartReference.ToggleKinematicMode(false);
         carPartReference.ResetCarWheels();
         carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
         isManualDriveEnabled = true;
+
+        AssignPlayerSeats();
     }
 
     public override void OnLostOwnership()
     {
         base.OnLostOwnership();
 
+    }
+
+    private void AssignPlayerSeats()
+    {
+        bool isHostTheDriver = isHostDriving.Value;
+
+        //Needa fiugre out ???
+        bool isDriver = false; 
+        if (IsServer)
+            isDriver = isHostDriving.Value;
+        else
+            isDriver = !isHostDriving.Value;
+
+
+        ParentPlayersToCarRpc(isDriver);
+        //Transform position = playerDrivePosition.transform;
+        //if (isDriver)
+        //    position = playerDrivePosition.transform;
+        //else
+        //    position = playerPassengerPosition.transform;
+
+        //TeleportPlayerToSeat(playerReference, position);
+
+        ////Handle self 
+        ////ParentPlayerToCar(playerReference);
+        //Transform position = playerDrivePosition.transform;
+        //if (isDriver)
+        //    position = playerDrivePosition.transform;
+        //else
+        //    position = playerPassengerPosition.transform;
+
+        //TeleportPlayerToSeat(playerReference, position);
+
+        ////AssignPlayerSeatRpc(!isDriver, IsServer); 
+
+    }
+
+    //Apparenlty only server can do this 
+    [Rpc(SendTo.Server)]
+    private void ParentPlayersToCarRpc(bool isDriver)
+    {
+        foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClientsList)
+        {
+            NetworkObject networkObject = client.PlayerObject;
+            networkObject.TrySetParent(transform);
+        }
+        AssignOwnerPlayerToSeatRpc(isDriver);
+        AssignNonOwnerPlayerToSeatRpc(!isDriver);
+        //After set parent, need to tell the non owner to teleport himself
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void AssignNonOwnerPlayerToSeatRpc(bool isDriver)
+    {
+        if (IsOwner)
+            return;
+        Debug.Log("AREU SERVER: " + IsServer);
+        Transform position = playerDrivePosition.transform;
+        if (isDriver)
+            position = playerDrivePosition.transform;
+        else
+            position = playerPassengerPosition.transform;
+
+        TeleportPlayerToSeat(playerReference, position);
+    }
+
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void AssignOwnerPlayerToSeatRpc(bool isDriver)
+    {
+        if (!IsOwner)
+            return;
+        Transform position = playerDrivePosition.transform;
+        if (isDriver)
+            position = playerDrivePosition.transform;
+        else
+            position = playerPassengerPosition.transform;
+
+        TeleportPlayerToSeat(playerReference, position);
+    }
+
+
+    //[Rpc(SendTo.ClientsAndHost)]
+    //private void AssignPlayerSeatRpc(bool isDriver, bool sentFromServer)
+    //{
+    //    if (IsOwner)
+    //        return;
+    //    Debug.Log("NON OWNER TRYNA PARENT");
+    //    NonOwnerRequestParentCarRpc(playerReference, isDriver);
+    //    Transform position = playerDrivePosition.transform;
+
+    //    //if (isDriver)
+    //    //    position = playerDrivePosition.transform;
+    //    //else
+    //    //    position = playerPassengerPosition.transform;
+    //    //TeleportPlayerToSeat(playerReference, position);
+
+    //}
+
+    ////Owner action
+    //[Rpc(SendTo.ClientsAndHost)]
+    //private void NonOwnerRequestParentCarRpc(NetworkObjectReference playerRef, bool isDriver)
+    //{
+    //    if (!IsOwner)
+    //        return;
+    //    Debug.Log("ISERVEROWNED: " + IsServer);
+    //    //ParentPlayerToCar(playerRef);
+    //    AssignNonOwnerPlayerToSeatRpc(playerRef, isDriver);
+    //}
+
+    //[Rpc(SendTo.ClientsAndHost)]
+    //private void AssignNonOwnerPlayerToSeatRpc(NetworkObjectReference playerRef, bool isDriver)
+    //{
+    //    if (IsOwner)
+    //        return;
+    //    Debug.Log("AREU SERVER: " + IsServer);
+    //    Transform position = playerDrivePosition.transform;
+    //    if (isDriver)
+    //        position = playerDrivePosition.transform;
+    //    else
+    //        position = playerPassengerPosition.transform;
+
+    //    TeleportPlayerToSeat(playerRef, position);
+    //}
+
+    private void ParentPlayerToCar(NetworkObjectReference playerRef)
+    {
+        if (playerRef.TryGet(out NetworkObject networkObject))
+        {
+            Debug.Log("SON");
+            networkObject.TrySetParent(transform);
+        }
     }
 
 
@@ -489,18 +636,20 @@ public class CarPlayerDriveManager : NetworkBehaviour
         if (IsServer)
             return;
 
-        ParentClientToVehicleRpc(playerReference, isDriver);
+        //ParentClientToVehicleRpc(playerReference, isDriver);
     }
+      
+    
 
-    [Rpc(SendTo.Server)]
-    private void ParentClientToVehicleRpc(NetworkObjectReference playerRef, bool isDriver)
-    {
-        if (playerRef.TryGet(out NetworkObject networkObject))
-        {
-            networkObject.TrySetParent(transform);
-            AssignClientSeatRpc(playerRef, isDriver);
-        }
-    }
+    //[Rpc(SendTo.Server)]
+    //private void ParentClientToVehicleRpc(NetworkObjectReference playerRef, bool isDriver)
+    //{
+    //    if (playerRef.TryGet(out NetworkObject networkObject))
+    //    {
+    //        networkObject.TrySetParent(transform);
+    //        AssignClientSeatRpc(playerRef, isDriver);
+    //    }
+    //}
 
     [Rpc(SendTo.ClientsAndHost)]
     private void AssignClientSeatRpc(NetworkObjectReference playerRef, bool isDriver)
