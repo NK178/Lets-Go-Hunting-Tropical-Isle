@@ -1010,6 +1010,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c9edd00bafe2ab40895d9b5172bb9b7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarPartReference
+  ShowTopMostFoldoutHeaderGroup: 1
   rb: {fileID: 2628248386322973376}
   steeringWheel: {fileID: 7882067023220429866}
   centerOfMass: {fileID: 4158630972538449291}
@@ -1731,7 +1732,7 @@ MonoBehaviour:
   playerPassengerPosition: {fileID: 8009283692003560847}
   transitionDuration: 10
   forwardStiffness: 3
-  shouldHostBeDriverFirst: 1
+  shouldHostBeDriverFirst: 0
   debugIsDrivingEnabled: 0
   steerRate: 90
   maxSpeedForSteering: 22

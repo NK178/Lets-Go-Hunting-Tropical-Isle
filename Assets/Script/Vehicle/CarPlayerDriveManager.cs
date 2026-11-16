@@ -149,7 +149,56 @@ public class CarPlayerDriveManager : NetworkBehaviour
     private void OnMove(Vector2 moveInput)
     {
         currentMoveInput = moveInput;
-    }   
+    }
+
+    //private void OnCarModeChanged(CARMODE carMode)
+    //{
+    //    carModeRef = carMode;
+
+    //    if (carMode == CARMODE.PLAYER_DRIVE)
+    //    {
+    //        if (!IsServer)
+    //            return;
+    //        switchVelocity.Value = startingVelocityOnSwitch; 
+
+    //        ////Figure out who to set driving and swap ownership 
+    //        //Vector3 vel = carPartReference.cachedVelocity;
+
+    //        if (isHostDriving.Value)
+    //        {
+    //            //remove client, server automatically becomes the owner
+    //            if (!IsOwnedByServer)
+    //                NetworkObject.RemoveOwnership();
+    //            else 
+    //                OnGainedOwnership();
+    //            //startingVelocityOnSwitch = vel;
+    //            //else OnGainedOwnership();
+    //        }
+    //        else
+    //        {
+    //            ulong clientId = GetClientDriverId();
+    //            //startingVelocityOnSwitch = vel;
+    //            NetworkObject.ChangeOwnership(clientId);
+
+    //        }
+    //    }
+    //    else if (carMode == CARMODE.AUTO_DRIVE)
+    //    {
+    //        isManualDriveEnabled = false;
+    //        if (IsServer)
+    //        {
+    //            //isHostDriving = !isHostDriving;
+
+    //            bool value = isHostDriving.Value;
+    //            isHostDriving.Value = !value; 
+
+    //            //return back to server 
+    //            if (!IsOwnedByServer)
+    //                NetworkObject.RemoveOwnership();
+    //        }
+
+    //    }
+    //}
 
     private void OnCarModeChanged(CARMODE carMode)
     {
@@ -159,28 +208,33 @@ public class CarPlayerDriveManager : NetworkBehaviour
         {
             if (!IsServer)
                 return;
-            switchVelocity.Value = startingVelocityOnSwitch; 
+            switchVelocity.Value = startingVelocityOnSwitch;
 
-            ////Figure out who to set driving and swap ownership 
-            //Vector3 vel = carPartReference.cachedVelocity;
 
             if (isHostDriving.Value)
             {
                 //remove client, server automatically becomes the owner
                 if (!IsOwnedByServer)
-                    NetworkObject.RemoveOwnership();
-                else 
+                    carPartReference.ChangeOwner(NetworkManager.ServerClientId);
+                else
                     OnGainedOwnership();
-                //startingVelocityOnSwitch = vel;
-                //else OnGainedOwnership();
             }
             else
             {
                 ulong clientId = GetClientDriverId();
-                //startingVelocityOnSwitch = vel;
-                NetworkObject.ChangeOwnership(clientId);
+                ////startingVelocityOnSwitch = vel;
+                //NetworkObject.ChangeOwnership(clientId);
+                carPartReference.ChangeOwner(clientId);
 
             }
+
+            //ulong targetId = OwnerClientId;
+            //if (IsOwnedByServer)
+            //    targetId = GetClientDriverId();
+            //else
+            //    targetId = NetworkManager.ServerClientId;
+            //carPartReference.ChangeOwner(targetId);
+
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
@@ -190,15 +244,21 @@ public class CarPlayerDriveManager : NetworkBehaviour
                 //isHostDriving = !isHostDriving;
 
                 bool value = isHostDriving.Value;
-                isHostDriving.Value = !value; 
+                isHostDriving.Value = !value;
 
-                //return back to server 
+                ////return back to server 
+                //if (!IsOwnedByServer)
+                //    NetworkObject.RemoveOwnership();
+
                 if (!IsOwnedByServer)
-                    NetworkObject.RemoveOwnership();
+                    carPartReference.ChangeOwner(NetworkManager.ServerClientId);
+
             }
 
         }
     }
+
+
 
     private ulong GetClientDriverId()
     {
@@ -221,7 +281,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
             carPartReference.ToggleKinematicMode(false);
             carPartReference.ResetCarWheels();
             //carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
-            Debug.Log("VALUE: " + switchVelocity.Value);
+            //Debug.Log("VALUE: " + switchVelocity.Value);
             carPartReference.rb.linearVelocity = switchVelocity.Value;
             isManualDriveEnabled = true;
 
@@ -234,8 +294,8 @@ public class CarPlayerDriveManager : NetworkBehaviour
         base.OnLostOwnership();
         isManualDriveEnabled = false;
         currentMoveInput = Vector2.zero;
-        if (carModeRef == CARMODE.PLAYER_DRIVE)
-            carPartReference.ToggleKinematicMode(true);
+        //if (carModeRef == CARMODE.PLAYER_DRIVE)
+        //    carPartReference.ToggleKinematicMode(true);
     }
 
     private void AssignPlayerSeats()

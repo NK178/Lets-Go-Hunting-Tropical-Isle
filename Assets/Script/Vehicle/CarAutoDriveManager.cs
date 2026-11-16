@@ -210,11 +210,9 @@ public class CarAutoDriveManager : NetworkBehaviour
         currentCheckpoint = checkpoint;
     }
 
-
-
     private void OnCarModeChanged(CARMODE carMode)
     {
-        carModeRef = carMode; 
+        carModeRef = carMode;
 
         if (carMode == CARMODE.PLAYER_DRIVE)
         {
@@ -247,7 +245,44 @@ public class CarAutoDriveManager : NetworkBehaviour
     }
 
 
-    
+
+    //private void OnCarModeChanged(CARMODE carMode)
+    //{
+    //    carModeRef = carMode; 
+
+    //    if (carMode == CARMODE.PLAYER_DRIVE)
+    //    {
+    //        isAutoDrivingEnabled = false;
+
+    //        ////Set non owner to be kinematic so that the actual owner can take over 
+    //        //if (!IsOwner)
+    //        //{
+    //        //    carDataReference.ToggleKinematicMode(true);
+    //        //    carDataReference.ResetCarWheels();
+    //        //}
+    //    }
+    //    else if (carMode == CARMODE.AUTO_DRIVE)
+    //    {
+    //        //startingVelocityOnSwitch = carDataReference.rb.linearVelocity;
+    //        startingRotationOnSwitch = transform.rotation;
+
+    //        //Reset for both cars, but since now server owns ts, just make server handle the next actions
+    //        carDataReference.ToggleKinematicMode(true);
+    //        carDataReference.ResetCarWheels();
+
+    //        //only server (and it becomes owner) handle auto drive 
+    //        if (!IsServer)
+    //            return;
+
+    //        isAutoDrivingEnabled = true;
+    //        StartCoroutine(PollingForCheckpointCoroutine());
+    //    }
+
+    //}
+    //carPartReference.ChangeOwner(clientId);
+
+
+
 
 
     //private void OnCarModeChanged(CARMODE carMode)
