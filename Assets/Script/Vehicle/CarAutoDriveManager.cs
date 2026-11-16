@@ -41,13 +41,14 @@ public class CarAutoDriveManager : NetworkBehaviour
     {
         DriveTrack.onCheckpointSet += OnCheckpointSet;
         CarManager.onCarModeChanged += OnCarModeChanged;
-
+        carDataReference.onCarSnapshotApplied += OnCarSnapshotApplied; 
     }
 
     private void OnDisable()
     {
         DriveTrack.onCheckpointSet -= OnCheckpointSet;
         CarManager.onCarModeChanged -= OnCarModeChanged;
+        carDataReference.onCarSnapshotApplied -= OnCarSnapshotApplied;
 
     }
 
@@ -83,10 +84,10 @@ public class CarAutoDriveManager : NetworkBehaviour
         yawRate = Mathf.DeltaAngle(lastYaw, yaw) / dt;
 
         //Simple method to have some preserverd momentum 
-        if (IsServer && transitionModeCoroutine == null)
-        {
-            startingVelocityOnSwitch = (pos - lastPos) / dt;
-        }
+        //if (IsServer && transitionModeCoroutine == null)
+        //{
+        //    startingVelocityOnSwitch = (pos - lastPos) / dt;
+        //}
         lastPos = pos;
         lastYaw = yaw;
 
@@ -227,24 +228,66 @@ public class CarAutoDriveManager : NetworkBehaviour
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
+            TryBeginAutoDrive();   // snapshot might already be waiting
+            //carDataReference.ToggleKinematicMode(true);
+            //carDataReference.ResetCarWheels();
+
             //startingVelocityOnSwitch = carDataReference.rb.linearVelocity;
-            startingRotationOnSwitch = transform.rotation;
+            //startingRotationOnSwitch = transform.rotation;
 
-            //Reset for both cars, but since now server owns ts, just make server handle the next actions
-            carDataReference.ToggleKinematicMode(true);
-            carDataReference.ResetCarWheels();
+            ////Reset for both cars, but since now server owns ts, just make server handle the next actions
+            //carDataReference.ToggleKinematicMode(true);
+            //carDataReference.ResetCarWheels();
 
-            //only server (and it becomes owner) handle auto drive 
-            if (!IsServer)
-                return;
+            ////only server (and it becomes owner) handle auto drive 
+            //if (!IsServer)
+            //    return;
 
-            isAutoDrivingEnabled = true;
-            StartCoroutine(PollingForCheckpointCoroutine());
+            //isAutoDrivingEnabled = true;
+            //StartCoroutine(PollingForCheckpointCoroutine());
         }
 
     }
+    private CarSnapshot pendingSnap;
+    private bool hasPendingSnap;
 
+    private void OnCarSnapshotApplied(CarSnapshot snap)
+    {
+        if (!IsServer) return;
+        pendingSnap = snap;
+        hasPendingSnap = true;
+        TryBeginAutoDrive();   // mode might already be AUTO_DRIVE
+    }
 
+    private void TryBeginAutoDrive()
+    {
+        if (!IsServer || carModeRef != CARMODE.AUTO_DRIVE || !hasPendingSnap) return;
+        hasPendingSnap = false;
+
+        carDataReference.ToggleKinematicMode(true);   // now it's safe, snapshot already read
+        carDataReference.ResetCarWheels();
+        carDataReference.rb.position = pendingSnap.pos;
+        carDataReference.rb.rotation = pendingSnap.rot;
+
+        startingVelocityOnSwitch = pendingSnap.vel;
+        startingRotationOnSwitch = pendingSnap.rot;
+
+        isAutoDrivingEnabled = true;
+        StartCoroutine(PollingForCheckpointCoroutine());
+    }
+
+    //private void OnCarSnapshotApplied(CarSnapshot snap)
+    //{
+    //    if (carModeRef != CARMODE.AUTO_DRIVE || !IsServer) return;
+
+    //    carDataReference.rb.position = snap.pos;
+    //    carDataReference.rb.rotation = snap.rot;
+    //    startingVelocityOnSwitch = snap.vel;
+    //    startingRotationOnSwitch = snap.rot;
+
+    //    isAutoDrivingEnabled = true;
+    //    StartCoroutine(PollingForCheckpointCoroutine());
+    //}
 
     //private void OnCarModeChanged(CARMODE carMode)
     //{

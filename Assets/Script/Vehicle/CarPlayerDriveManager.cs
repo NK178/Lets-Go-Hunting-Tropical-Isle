@@ -252,7 +252,12 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
                 if (!IsOwnedByServer)
                     carPartReference.ChangeOwner(NetworkManager.ServerClientId);
+                else
+                {
+                    Debug.Log("SNAPSHOT");
+                    carPartReference.ApplySnapshotFromSelf();
 
+                }
             }
 
         }

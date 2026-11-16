@@ -121,6 +121,22 @@ public class CarDataReference : NetworkBehaviour
             NetworkObject.ChangeOwnership(newOwnerId);
         }   
     }
+
+    //since owner already, so just apply to self 
+    public void ApplySnapshotFromSelf()
+    {
+        CarSnapshot snapShot = new CarSnapshot
+        {
+            pos = rb.position,
+            rot = rb.rotation,
+            vel = rb.linearVelocity,
+            angVel = rb.angularVelocity
+        };
+
+        Debug.Log("VEL: " + rb.linearVelocity + " SON: " + snapShot.vel + " ISSERVER: " + IsServer);
+        handoffSnapshot.Value = snapShot;
+        onCarSnapshotApplied?.Invoke(snapShot);
+    }
     public event Action<CarSnapshot> onCarSnapshotApplied; 
 
     //private void ApplySnapshot(CarSnapshot s)
