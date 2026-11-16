@@ -32,7 +32,11 @@ public class CarManager : NetworkBehaviour
 
     public static Action<CARMODE> onCarModeChanged;
 
-    private CARMODE carMode;
+    //Important variables to keep track of during ownership handover
+    private NetworkVariable<CARMODE> currentCarMode = new NetworkVariable<CARMODE>(CARMODE.PLAYER_DRIVE);
+    //private NetworkVariable<bool> isHostDriving = new NetworkVariable<bool>(false);
+
+    //private CARMODE carMode;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -100,13 +104,15 @@ public class CarManager : NetworkBehaviour
         Debug.Log($"RPC received, IsServer: {IsServer}");
         onCarModeChanged?.Invoke(newCarMode);
 
-        carMode = newCarMode;
-        if (carMode == CARMODE.PLAYER_DRIVE)
+        if (IsServer)
+            currentCarMode.Value = newCarMode; 
+
+        //carMode = newCarMode;
+        if (currentCarMode.Value == CARMODE.PLAYER_DRIVE)
         {
             UIEventBus.onMouseLockStatus?.Invoke(true);
-            
         }
-        else if (carMode == CARMODE.AUTO_DRIVE)
+        else if (currentCarMode.Value == CARMODE.AUTO_DRIVE)
             UIEventBus.onMouseLockStatus?.Invoke(false);
 
     }

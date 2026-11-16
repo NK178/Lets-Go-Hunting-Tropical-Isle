@@ -1731,6 +1731,7 @@ MonoBehaviour:
   playerPassengerPosition: {fileID: 8009283692003560847}
   transitionDuration: 10
   forwardStiffness: 3
+  shouldHostBeDriverFirst: 1
   debugIsDrivingEnabled: 0
   steerRate: 90
   maxSpeedForSteering: 22

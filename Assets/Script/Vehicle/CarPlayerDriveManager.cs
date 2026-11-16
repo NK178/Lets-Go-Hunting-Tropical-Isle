@@ -34,7 +34,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     [Header("Car Settings")]
     [SerializeField] private float forwardStiffness;
-
+    [SerializeField] private bool shouldHostBeDriverFirst;
 
     [Header("Debug")]
     [SerializeField] private bool debugIsDrivingEnabled;
@@ -52,8 +52,9 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
 
     //Prob gonna have to make this a networked variable 
-    private NetworkVariable<CARMODE> currentCarMode = new NetworkVariable<CARMODE>(CARMODE.PLAYER_DRIVE);
+    //private NetworkVariable<CARMODE> currentCarMode = new NetworkVariable<CARMODE>(CARMODE.PLAYER_DRIVE);
     private NetworkVariable<bool> isHostDriving = new NetworkVariable<bool>(false);
+    private CARMODE carModeRef = CARMODE.PLAYER_DRIVE; 
 
     //// If anyone (clients and server) can read, and the owner client can write:
     //private NetworkVariable<CARMODE> currentCarMode = new NetworkVariable<CARMODE>(
@@ -84,12 +85,16 @@ public class CarPlayerDriveManager : NetworkBehaviour
         //To allow network transform to handle the positioning, gonna disable all clients rbs 
 
         if (IsServer)
-            carPartReference.rb.interpolation = RigidbodyInterpolation.Interpolate;
-        if (!IsServer)
         {
-            carPartReference.ToggleKinematicMode(true); 
-            return;
+            carPartReference.rb.interpolation = RigidbodyInterpolation.Interpolate;
+            isHostDriving.Value = shouldHostBeDriverFirst;
         }
+        //let the auto handle it directly??
+        //if (!IsServer)
+        //{
+        //    carPartReference.ToggleKinematicMode(true); 
+        //    return;
+        //}
 
 
         ////Host will always start the drive 
@@ -120,7 +125,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
     {
 
         //Debug.Log("ISOWNER: " + IsOwner + " MODE: " + currentCarMode.Value.ToString());
-        if (!IsOwner || currentCarMode.Value != CARMODE.PLAYER_DRIVE)
+        if (!IsOwner || carModeRef != CARMODE.PLAYER_DRIVE)
             return; 
 
         //float targetTurnAngle = currentMoveInput.x * turnSpeed;
@@ -274,41 +279,41 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
         //}
 
-        ///TO CHANGE THIS METHOD TO MOTOR TORQUE 
-        if (preserveMomentumCoroutine != null)
-        {
-            carPartReference.rb.linearVelocity = preservedVelocity;
-        }
+        /////TO CHANGE THIS METHOD TO MOTOR TORQUE 
+        //if (preserveMomentumCoroutine != null)
+        //{
+        //    carPartReference.rb.linearVelocity = preservedVelocity;
+        //}
 
 
     }
 
 
-    private IEnumerator PreserveVehicleMomentumAfterSwitch()
-    {
+    //private IEnumerator PreserveVehicleMomentumAfterSwitch()
+    //{
 
-        Vector3 initialVelocity = carPartReference.rb.linearVelocity;
-        float transitionTimer = 0f;
-        float time = 0f;
+    //    Vector3 initialVelocity = carPartReference.rb.linearVelocity;
+    //    float transitionTimer = 0f;
+    //    float time = 0f;
 
-        if (Mathf.Abs(preservedVelocity.sqrMagnitude - initialVelocity.sqrMagnitude) < 0.2f)
-            time = 1f;
-        while (time < 1f)
-        {
+    //    if (Mathf.Abs(preservedVelocity.sqrMagnitude - initialVelocity.sqrMagnitude) < 0.2f)
+    //        time = 1f;
+    //    while (time < 1f)
+    //    {
 
-            preservedVelocity = Vector3.Lerp(initialVelocity, Vector3.zero, time);
-            transitionTimer += Time.deltaTime;
-            time = transitionTimer / transitionDuration;
-
-
-            //carPartReference.rb.linearVelocity = currentVelocity; 
-            yield return null; 
-        }
+    //        preservedVelocity = Vector3.Lerp(initialVelocity, Vector3.zero, time);
+    //        transitionTimer += Time.deltaTime;
+    //        time = transitionTimer / transitionDuration;
 
 
-        preserveMomentumCoroutine = null;
+    //        //carPartReference.rb.linearVelocity = currentVelocity; 
+    //        yield return null; 
+    //    }
+
+
+    //    preserveMomentumCoroutine = null;
         
-    }
+    //}
 
     private void OnMove(Vector2 moveInput)
     {
@@ -317,20 +322,22 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     private void OnCarModeChanged(CARMODE carMode)
     {
-        if (IsServer)
-            currentCarMode.Value = carMode;
-        
+        //if (IsServer)
+
+        //    //currentCarMode.Value = carMode;
+        carModeRef = carMode;
+
         if (carMode == CARMODE.PLAYER_DRIVE)
         {
             if (!IsServer)
                 return;
 
 
-            //TEMP NEEDA NOW HANDLE KINEMATIC BASED ON WHO IS DRIVER AND WHO IS NOT 
-            carPartReference.ToggleKinematicMode(false);
-            carPartReference.ResetCarWheels();
-            carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
-            isManualDriveEnabled = true;
+            ////TEMP NEEDA NOW HANDLE KINEMATIC BASED ON WHO IS DRIVER AND WHO IS NOT 
+            //carPartReference.ToggleKinematicMode(false);
+            //carPartReference.ResetCarWheels();
+            //carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
+            //isManualDriveEnabled = true;
 
             //Figure out who to set driving and swap ownership 
             Vector3 vel = carPartReference.cachedVelocity;
@@ -385,8 +392,14 @@ public class CarPlayerDriveManager : NetworkBehaviour
         base.OnGainedOwnership();
         if (!IsOwner) return;
 
-        if (currentCarMode.Value == CARMODE.PLAYER_DRIVE)
+        if (carModeRef == CARMODE.PLAYER_DRIVE)
         {
+
+            //TEMP NEEDA NOW HANDLE KINEMATIC BASED ON WHO IS DRIVER AND WHO IS NOT 
+            carPartReference.ToggleKinematicMode(false);
+            carPartReference.ResetCarWheels();
+            carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
+            isManualDriveEnabled = true;
 
             AssignPlayerSeats();
         }
