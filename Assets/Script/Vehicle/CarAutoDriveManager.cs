@@ -71,6 +71,7 @@ public class CarAutoDriveManager : NetworkBehaviour
     private float yawRate;   // degrees per second
 
 
+    private NetworkVariable<Vector3> switchVelocity = new(); // server writes
 
     private void FixedUpdate()
     {
@@ -80,6 +81,12 @@ public class CarAutoDriveManager : NetworkBehaviour
 
         measuredVelocity = (pos - lastPos) / dt;
         yawRate = Mathf.DeltaAngle(lastYaw, yaw) / dt;
+
+        //Simple method to have some preserverd momentum 
+        if (IsServer && transitionModeCoroutine == null)
+        {
+            startingVelocityOnSwitch = (pos - lastPos) / dt;
+        }
         lastPos = pos;
         lastYaw = yaw;
 
@@ -104,26 +111,7 @@ public class CarAutoDriveManager : NetworkBehaviour
         carDataReference.cachedVelocity = currentVelocity;
     }
 
-
     public Vector3 GetMeasuredVelocity() => measuredVelocity;
-
-    //// where will the car be in t seconds, assuming it keeps its current speed and turn rate
-    //public Vector3 PredictPosition(float t)
-    //{
-    //    const int steps = 10;
-    //    float h = t / steps;
-    //    Quaternion turn = Quaternion.Euler(0f, yawRate * h, 0f);
-
-    //    Vector3 pos = carDataReference.rb.position;
-    //    Vector3 vel = measuredVelocity;
-    //    for (int i = 0; i < steps; i++)
-    //    {
-    //        pos += vel * h;
-    //        vel = turn * vel;   // rotate the velocity each step to follow the curve
-    //    }
-    //    return pos;
-    //}
-
 
     public Vector3 PredictPosition(float t)
     {
@@ -156,6 +144,7 @@ public class CarAutoDriveManager : NetworkBehaviour
         float time = 0f;
         float transitionTimer = 0f;
 
+        Debug.Log("START VEL: " + startingVelocityOnSwitch);
         while (time < 1f)
         {
             Vector3 targetAutoVelocity = transform.forward * forwardCruiseSpeed;
@@ -231,16 +220,16 @@ public class CarAutoDriveManager : NetworkBehaviour
         {
             isAutoDrivingEnabled = false;
 
-            //Set non owner to be kinematic so that the actual owner can take over 
-            if (!IsOwner)
-            {
-                carDataReference.ToggleKinematicMode(true);
-                carDataReference.ResetCarWheels();
-            }
+            ////Set non owner to be kinematic so that the actual owner can take over 
+            //if (!IsOwner)
+            //{
+            //    carDataReference.ToggleKinematicMode(true);
+            //    carDataReference.ResetCarWheels();
+            //}
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
-            startingVelocityOnSwitch = carDataReference.rb.linearVelocity;
+            //startingVelocityOnSwitch = carDataReference.rb.linearVelocity;
             startingRotationOnSwitch = transform.rotation;
 
             //Reset for both cars, but since now server owns ts, just make server handle the next actions
@@ -257,6 +246,8 @@ public class CarAutoDriveManager : NetworkBehaviour
 
     }
 
+
+    
 
 
     //private void OnCarModeChanged(CARMODE carMode)

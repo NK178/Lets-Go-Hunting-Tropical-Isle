@@ -108,11 +108,11 @@ public class CarManager : NetworkBehaviour
             currentCarMode.Value = newCarMode; 
 
         //carMode = newCarMode;
-        if (currentCarMode.Value == CARMODE.PLAYER_DRIVE)
+        if (newCarMode == CARMODE.PLAYER_DRIVE)
         {
             UIEventBus.onMouseLockStatus?.Invoke(true);
         }
-        else if (currentCarMode.Value == CARMODE.AUTO_DRIVE)
+        else if (newCarMode == CARMODE.AUTO_DRIVE)
             UIEventBus.onMouseLockStatus?.Invoke(false);
 
     }
