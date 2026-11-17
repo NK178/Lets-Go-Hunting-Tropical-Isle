@@ -16,5 +16,8 @@ public static class UIEventBus
 
     public static Action<CLIENT_TYPE, int> onHealthChanged;
 
+    //public static Action<bool> onFatigueBarEnabled; 
+    public static Action<float, bool> onFatigueBarChanged; 
+
 
 }

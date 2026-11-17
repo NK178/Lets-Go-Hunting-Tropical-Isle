@@ -104,23 +104,31 @@ public class CarManager : NetworkBehaviour
     [Rpc(SendTo.Everyone)]
     private void OnCarModeChangedRpc(CARMODE newCarMode)
     {
-        Debug.Log($"RPC received, IsServer: {IsServer}");
+        //Debug.Log($"RPC received, IsServer: {IsServer}");
 
         Debug.Log("ARE U SENDING TWICE");
         onCarModeChanged?.Invoke(newCarMode);
 
+        //////carMode = newCarMode;
+        //if (newCarMode == CARMODE.PLAYER_DRIVE)
+        //{
+        //    UIEventBus.onMouseLockStatus?.Invoke(true);
+        //}
+        //else if (newCarMode == CARMODE.AUTO_DRIVE)
+        //    UIEventBus.onMouseLockStatus?.Invoke(false);
+
         //if (IsServer)
         //    currentCarMode.Value = newCarMode; 
 
-        //carMode = newCarMode;
-        if (newCarMode == CARMODE.PLAYER_DRIVE)
-        {
-            UIEventBus.onMouseLockStatus?.Invoke(true);
-        }
-        else if (newCarMode == CARMODE.AUTO_DRIVE)
-            UIEventBus.onMouseLockStatus?.Invoke(false);
+        //////carMode = newCarMode;
+        //if (newCarMode == CARMODE.PLAYER_DRIVE)
+        //{
+        //    UIEventBus.onMouseLockStatus?.Invoke(true);
+        //}
+        //else if (newCarMode == CARMODE.AUTO_DRIVE)
+        //    UIEventBus.onMouseLockStatus?.Invoke(false);
 
-    }   
+    }
 
 
 

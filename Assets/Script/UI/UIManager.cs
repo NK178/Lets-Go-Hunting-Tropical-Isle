@@ -1,4 +1,4 @@
-using Unity.VisualScripting;
+using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
@@ -7,15 +7,21 @@ using UnityEngine;
 public class UIManager : MonoBehaviour
 {
 
+    //this is local 
+    private bool shouldEnableFatigueUI = false; 
 
     private void OnEnable()
     {
-        PlayerHealth.OnHealthChanged += OnPlayerHealthChanged; 
+        PlayerHealth.OnHealthChanged += OnPlayerHealthChanged;
+        CarPlayerDriveManager.onDriverFatigueChanged += OnDriverFatigueChanged;
+        CarManager.onCarModeChanged += onCarModeChanged; 
     }
 
     private void OnDisable()
     {
         PlayerHealth.OnHealthChanged -= OnPlayerHealthChanged;
+        CarPlayerDriveManager.onDriverFatigueChanged -= OnDriverFatigueChanged;
+        CarManager.onCarModeChanged -= onCarModeChanged;
 
     }
 
@@ -35,7 +41,29 @@ public class UIManager : MonoBehaviour
     {
         UIEventBus.onHealthChanged(clientType, playerHp);
     }
+    
+    private void OnDriverFatigueChanged(float fatigue)
+    {
+        if (fatigue > 0f)
+            shouldEnableFatigueUI = true;
+        else if (fatigue == 0f)
+            shouldEnableFatigueUI = false;
 
+        UIEventBus.onFatigueBarChanged(fatigue, shouldEnableFatigueUI);
+    }
+
+
+    private void onCarModeChanged(CARMODE carmode)
+    {
+        if (carmode == CARMODE.PLAYER_DRIVE)
+        {
+            UIEventBus.onMouseLockStatus?.Invoke(true);
+        }
+        else if (carmode == CARMODE.AUTO_DRIVE)
+        {
+            UIEventBus.onMouseLockStatus?.Invoke(false);
+        }
+    }
 
     //private void OnPlayerHealthChanged(ulong playerId, int playerHp)
     //{

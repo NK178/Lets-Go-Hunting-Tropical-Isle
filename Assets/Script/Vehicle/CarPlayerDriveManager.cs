@@ -1,7 +1,9 @@
 
+using System;
 using System.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
+using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 
 
@@ -30,17 +32,14 @@ public class CarPlayerDriveManager : NetworkBehaviour
     [SerializeField] private float forwardStiffness;
     [SerializeField] private bool shouldHostBeDriverFirst;
 
+    [Header("Fatigue Settings")]
+    [SerializeField] private float maxFatigue = 100f; 
+    [SerializeField] private float fatigueDrainRateInSeconds = 15f; 
+
     [Header("Debug")]
     [SerializeField] private bool debugIsDrivingEnabled;
 
-    private bool isManualDriveEnabled = false;
-    //private bool isHostDriving = true;
-
-
-    private Vector3 preservedVelocity;
-    private IEnumerator preserveMomentumCoroutine = null;
     private GameObject playerReference;
-
 
     private IEnumerator searchForPlayerCoroutine;
 
@@ -48,6 +47,11 @@ public class CarPlayerDriveManager : NetworkBehaviour
     private CARMODE carModeRef = CARMODE.PLAYER_DRIVE;
     private Vector3 lastPos;
 
+
+    //The driver fatigue thingy 
+    private float currentFatigue = 0f;
+
+    public static Action<float> onDriverFatigueChanged;
 
     private void OnEnable()
     {
@@ -240,7 +244,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
-            isManualDriveEnabled = false;
+            //isManualDriveEnabled = false;
             if (IsServer)
             {
                 //isHostDriving = !isHostDriving;
@@ -290,16 +294,37 @@ public class CarPlayerDriveManager : NetworkBehaviour
             //carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
             //Debug.Log("VALUE: " + switchVelocity.Value);
             carPartReference.rb.linearVelocity = switchVelocity.Value;
-            isManualDriveEnabled = true;
+            //isManualDriveEnabled = true;
 
             AssignPlayerSeats();
+
+            //handle stamina by himself 
+            StartCoroutine(StartFatigueCoroutine(fatigueDrainRateInSeconds));
         }
+    }
+
+    private IEnumerator StartFatigueCoroutine(float fatigueTime)
+    {
+        float time = 0f;
+        float startFatigue = 0f; 
+
+        while (time < fatigueTime)
+        {
+            time += Time.deltaTime;
+            currentFatigue = Mathf.Lerp(startFatigue, 100f, time / fatigueTime);
+            onDriverFatigueChanged?.Invoke(currentFatigue);
+            yield return null;
+        }
+
+        currentFatigue = 100f;
+        onDriverFatigueChanged?.Invoke(currentFatigue); 
+        //fatigueBar.value = currentFatigue;
     }
 
     public override void OnLostOwnership()
     {
         base.OnLostOwnership();
-        isManualDriveEnabled = false;
+        //isManualDriveEnabled = false;
         currentMoveInput = Vector2.zero;
         //if (carModeRef == CARMODE.PLAYER_DRIVE)
         //    carPartReference.ToggleKinematicMode(true);
