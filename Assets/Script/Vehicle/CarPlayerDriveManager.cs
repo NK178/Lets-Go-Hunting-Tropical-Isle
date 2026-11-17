@@ -200,6 +200,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
     //    }
     //}
 
+
     private void OnCarModeChanged(CARMODE carMode)
     {
         carModeRef = carMode;
@@ -221,6 +222,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
             }
             else
             {
+                Debug.Log("U CALL");
                 ulong clientId = GetClientDriverId();
                 ////startingVelocityOnSwitch = vel;
                 //NetworkObject.ChangeOwnership(clientId);

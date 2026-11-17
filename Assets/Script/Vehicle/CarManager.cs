@@ -95,6 +95,9 @@ public class CarManager : NetworkBehaviour
 
     private void SwitchCarMode(CARMODE newCarMode)
     {
+        if (!IsServer) return;
+
+        currentCarMode.Value = newCarMode;
         OnCarModeChangedRpc(newCarMode); 
     }
 
@@ -102,10 +105,12 @@ public class CarManager : NetworkBehaviour
     private void OnCarModeChangedRpc(CARMODE newCarMode)
     {
         Debug.Log($"RPC received, IsServer: {IsServer}");
+
+        Debug.Log("ARE U SENDING TWICE");
         onCarModeChanged?.Invoke(newCarMode);
 
-        if (IsServer)
-            currentCarMode.Value = newCarMode; 
+        //if (IsServer)
+        //    currentCarMode.Value = newCarMode; 
 
         //carMode = newCarMode;
         if (newCarMode == CARMODE.PLAYER_DRIVE)

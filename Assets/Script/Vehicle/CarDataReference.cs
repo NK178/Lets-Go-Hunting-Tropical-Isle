@@ -133,7 +133,7 @@ public class CarDataReference : NetworkBehaviour
             angVel = rb.angularVelocity
         };
 
-        Debug.Log("VEL: " + rb.linearVelocity + " SON: " + snapShot.vel + " ISSERVER: " + IsServer);
+        //Debug.Log("VEL: " + rb.linearVelocity + " SON: " + snapShot.vel + " ISSERVER: " + IsServer);
         handoffSnapshot.Value = snapShot;
         onCarSnapshotApplied?.Invoke(snapShot);
     }
