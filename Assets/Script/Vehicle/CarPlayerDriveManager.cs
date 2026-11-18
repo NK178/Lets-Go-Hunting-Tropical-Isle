@@ -149,37 +149,45 @@ public class CarPlayerDriveManager : NetworkBehaviour
         }
 
 
-        if (currentFatigue == 100f && IsOwner)
+        //if (currentFatigue == 100f && IsOwner)
+        //{
+        //    currentFatigue = 0f;
+        //    onDriverFatigueChanged?.Invoke(currentFatigue);
+        //    //swap drivers here 
+        //    bool isHostTheDrive = isHostDriving.Value;
+
+        //    //ulong clientId = GetClientDriverId();
+        //    //carPartReference.ChangeOwner(clientId);
+
+        //    ToggleDriverBoolRpc(isHostTheDrive);
+
+
+        //    //ToggleDriverBoolRpc(!isHostTheDrive);
+
+        //    //if (isHostTheDrive)
+        //    //    carPartReference.ChangeOwner(GetClientDriverId());
+        //    //else
+        //    //    carPartReference.ChangeOwner(NetworkManager.ServerClientId);
+
+        //    //isHostDriving.Value = !isHostTheDrive;
+
+        //}
+
+        if (currentFatigue >= 100f && IsOwner)
         {
-            currentFatigue = 0f;
-            onDriverFatigueChanged?.Invoke(currentFatigue);
-            //swap drivers here 
-            bool isHostTheDrive = isHostDriving.Value;
-
-            //ulong clientId = GetClientDriverId();
-            //carPartReference.ChangeOwner(clientId);
-
-            ToggleDriverBoolRpc(isHostTheDrive);
-
-
-            //ToggleDriverBoolRpc(!isHostTheDrive);
-
-            //if (isHostTheDrive)
-            //    carPartReference.ChangeOwner(GetClientDriverId());
-            //else
-            //    carPartReference.ChangeOwner(NetworkManager.ServerClientId);
-
-            //isHostDriving.Value = !isHostTheDrive;
-
+            StopFatigue();             // resets to 0 and kills the coroutine
+            ToggleDriverBoolRpc(isHostDriving.Value);
         }
+
+
     }
 
     [Rpc(SendTo.Server)]
-    private void ToggleDriverBoolRpc(bool isHostGonnaDrive)
+    private void ToggleDriverBoolRpc(bool isHostTheDriver)
     {
-        isHostDriving.Value = !isHostGonnaDrive;
+        isHostDriving.Value = !isHostTheDriver;
 
-        if (isHostGonnaDrive)
+        if (isHostTheDriver)
             carPartReference.ChangeOwner(GetClientDriverId());
         else
             carPartReference.ChangeOwner(NetworkManager.ServerClientId);
@@ -275,13 +283,17 @@ public class CarPlayerDriveManager : NetworkBehaviour
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
+            StopFatigue();
             //isManualDriveEnabled = false;
             if (IsServer)
             {
                 //isHostDriving = !isHostDriving;
-                switchVelocity.Value = Vector3.zero;
+                //switchVelocity.Value = Vector3.zero;
                 bool value = isHostDriving.Value;
                 isHostDriving.Value = !value;
+
+                currentFatigue = 0f;
+
 
                 ////return back to server 
                 //if (!IsOwnedByServer)
@@ -331,9 +343,34 @@ public class CarPlayerDriveManager : NetworkBehaviour
             AssignPlayerSeatsRpc();
 
             //handle stamina by himself 
-            StartCoroutine(StartFatigueCoroutine(fatigueDrainRateInSeconds));
+            //StartCoroutine(StartFatigueCoroutine(fatigueDrainRateInSeconds));
+
+            StartFatigue();
         }
     }
+
+    private Coroutine fatigueRoutine;
+
+    private void StartFatigue()
+    {
+        StopFatigue();                              // never allow two
+        currentFatigue = 0f;
+        onDriverFatigueChanged?.Invoke(currentFatigue);
+        fatigueRoutine = StartCoroutine(StartFatigueCoroutine(fatigueDrainRateInSeconds));
+    }
+
+    private void StopFatigue()
+    {
+        if (fatigueRoutine != null)
+        {
+            StopCoroutine(fatigueRoutine);
+            fatigueRoutine = null;
+        }
+        currentFatigue = 0f;
+        onDriverFatigueChanged?.Invoke(currentFatigue);
+    }
+
+
 
     private IEnumerator StartFatigueCoroutine(float fatigueTime)
     {
@@ -365,6 +402,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
         base.OnLostOwnership();
         //isManualDriveEnabled = false;
         currentMoveInput = Vector2.zero;
+        StopFatigue();
         //if (carModeRef == CARMODE.PLAYER_DRIVE)
         //    carPartReference.ToggleKinematicMode(true);
     }
