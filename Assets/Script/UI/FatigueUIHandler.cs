@@ -28,16 +28,18 @@ public class FatigueUIHandler : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
     }
 
+        
 
     private void onFatigueChanged(float fatigue, bool isPanelEnabled)
     {
         mainPanel.gameObject.SetActive(isPanelEnabled);
+
         if (isPanelEnabled)
         {
-            fatigueBar.fillAmount = fatigue; 
+            float value = fatigue / 100f;
+            fatigueBar.fillAmount = value; 
         }
     }
 }

@@ -3,7 +3,6 @@ using System;
 using System.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
-using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 
 
@@ -34,7 +33,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     [Header("Fatigue Settings")]
     [SerializeField] private float maxFatigue = 100f; 
-    [SerializeField] private float fatigueDrainRateInSeconds = 15f; 
+    [SerializeField] private float fatigueDrainRateInSeconds = 5f; 
 
     [Header("Debug")]
     [SerializeField] private bool debugIsDrivingEnabled;
@@ -148,6 +147,26 @@ public class CarPlayerDriveManager : NetworkBehaviour
             carPartReference.wheelMeshes[i].position = wheelPosition;
             carPartReference.wheelMeshes[i].rotation = wheelRotation;
         }
+
+
+        if (currentFatigue == 100f)
+        {
+            currentFatigue = 0f;
+            onDriverFatigueChanged?.Invoke(currentFatigue);
+            //swap drivers here 
+            bool isHostTheDrive = isHostDriving.Value;
+
+            //ulong clientId = GetClientDriverId();
+            //carPartReference.ChangeOwner(clientId);
+
+            if (isHostTheDrive)
+                carPartReference.ChangeOwner(GetClientDriverId());
+            else
+                carPartReference.ChangeOwner(NetworkManager.ServerClientId);
+
+            isHostDriving.Value = !isHostTheDrive;
+
+        }
     }
 
     private void OnMove(Vector2 moveInput)
@@ -226,12 +245,8 @@ public class CarPlayerDriveManager : NetworkBehaviour
             }
             else
             {
-                Debug.Log("U CALL");
                 ulong clientId = GetClientDriverId();
-                ////startingVelocityOnSwitch = vel;
-                //NetworkObject.ChangeOwnership(clientId);
                 carPartReference.ChangeOwner(clientId);
-
             }
 
             //ulong targetId = OwnerClientId;
@@ -318,7 +333,6 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
         currentFatigue = 100f;
         onDriverFatigueChanged?.Invoke(currentFatigue); 
-        //fatigueBar.value = currentFatigue;
     }
 
     public override void OnLostOwnership()
