@@ -57,19 +57,25 @@ public class CarDataReference : NetworkBehaviour
 
     }
 
-
-
     public void ChangeOwner(ulong clientId)
     {
         if (OwnerClientId == clientId)
-            return; 
+            return;
 
         if (!IsOwner)
         {
             if (IsServer)
                 RequestHandOffRpc(clientId, RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
-            return; 
+            return;
         }
+
+
+        //if (IsServer)
+        //{
+        //    RequestHandOffRpc(clientId, RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
+        //    return;
+
+        //}
 
         CarSnapshot snapShot = new CarSnapshot
         {
@@ -102,6 +108,7 @@ public class CarDataReference : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void HandOffServerRpc(CarSnapshot snap, ulong newOwnerId)
     {
+        Debug.Log("WOI CAN U CALL");
         ApplyHandOff(snap, newOwnerId);
     }
 
