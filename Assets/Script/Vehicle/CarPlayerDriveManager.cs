@@ -265,13 +265,13 @@ public class CarPlayerDriveManager : NetworkBehaviour
                 carPartReference.ChangeOwner(clientId);
             }
 
+
             //ulong targetId = OwnerClientId;
             //if (IsOwnedByServer)
             //    targetId = GetClientDriverId();
             //else
             //    targetId = NetworkManager.ServerClientId;
             //carPartReference.ChangeOwner(targetId);
-
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
@@ -279,7 +279,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
             if (IsServer)
             {
                 //isHostDriving = !isHostDriving;
-
+                switchVelocity.Value = Vector3.zero;
                 bool value = isHostDriving.Value;
                 isHostDriving.Value = !value;
 
@@ -295,12 +295,11 @@ public class CarPlayerDriveManager : NetworkBehaviour
                     carPartReference.ApplySnapshotFromSelf();
 
                 }
+
             }
 
         }
     }
-
-
 
     private ulong GetClientDriverId()
     {
@@ -318,17 +317,18 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
         if (carModeRef == CARMODE.PLAYER_DRIVE)
         {
-            Debug.Log("HELLO? ");
             //Debug.Log("WHO GAINED OWNERSHIP R U SERVER: " + IsServer);
             //TEMP NEEDA NOW HANDLE KINEMATIC BASED ON WHO IS DRIVER AND WHO IS NOT 
             carPartReference.ToggleKinematicMode(false);
             carPartReference.ResetCarWheels();
             //carPartReference.rb.linearVelocity = startingVelocityOnSwitch;
             //Debug.Log("VALUE: " + switchVelocity.Value);
-            carPartReference.rb.linearVelocity = switchVelocity.Value;
+            //carPartReference.rb.linearVelocity = switchVelocity.Value;
             //isManualDriveEnabled = true;
 
-            AssignPlayerSeats();
+            //AssignPlayerSeats();
+
+            AssignPlayerSeatsRpc();
 
             //handle stamina by himself 
             StartCoroutine(StartFatigueCoroutine(fatigueDrainRateInSeconds));
@@ -345,6 +345,14 @@ public class CarPlayerDriveManager : NetworkBehaviour
             time += Time.deltaTime;
             currentFatigue = Mathf.Lerp(startFatigue, 100f, time / fatigueTime);
             onDriverFatigueChanged?.Invoke(currentFatigue);
+
+            //insta break if going to auto mode 
+            if (carModeRef == CARMODE.AUTO_DRIVE)
+            {
+                currentFatigue = 100f;
+                onDriverFatigueChanged?.Invoke(currentFatigue);
+                yield break; 
+            }
             yield return null;
         }
 
@@ -381,44 +389,47 @@ public class CarPlayerDriveManager : NetworkBehaviour
     //    ParentPlayersToCarRpc(isDriver);
     //}
 
-    private void AssignPlayerSeats()
-    {
-        //bool isHostTheDriver = isHostDriving.Value;
+    //private void AssignPlayerSeats()
+    //{
+    //    //bool isHostTheDriver = isHostDriving.Value;
 
-        //Debug.Log("ISSERVER: " + IsServer + " ISHOSTDRIVING: " + isHostDriving.Value);
-        ////Needa fiugre out ???
-        //bool isDriver = false;
-        //if (IsServer)
-        //    isDriver = isHostDriving.Value;
-        //else
-        //    isDriver = !isHostDriving.Value;
+    //    //Debug.Log("ISSERVER: " + IsServer + " ISHOSTDRIVING: " + isHostDriving.Value);
+    //    ////Needa fiugre out ???
+    //    //bool isDriver = false;
+    //    //if (IsServer)
+    //    //    isDriver = isHostDriving.Value;
+    //    //else
+    //    //    isDriver = !isHostDriving.Value;
 
 
-        //if (!IsServer)
-        //{
-        //    Debug.Log("is Clinet Driver: " + isDriver);
-        //}
-        //ParentPlayersToCarRpc(isDriver);
+    //    //if (!IsServer)
+    //    //{
+    //    //    Debug.Log("is Clinet Driver: " + isDriver);
+    //    //}
+    //    //ParentPlayersToCarRpc(isDriver);
 
-        ParentPlayersToCarRpc();
-    }
+    //    ParentPlayersToCarRpc();
+    //}
 
     [Rpc(SendTo.Server)]
-    private void ParentPlayersToCarRpc()
+    private void AssignPlayerSeatsRpc()
     {
+        //need to be server for parenting
         foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
             client.PlayerObject.TrySetParent(transform);
 
-        // Server's view of ownership is always current
         SeatPlayersRpc(OwnerClientId);
     }
 
     [Rpc(SendTo.ClientsAndHost)]
     private void SeatPlayersRpc(ulong driverClientId)
     {
-        bool amDriver = NetworkManager.LocalClientId == driverClientId;
-        Transform seat = amDriver ? playerDrivePosition.transform
-                                  : playerPassengerPosition.transform;
+        bool amIDriver = false;
+        if (NetworkManager.LocalClientId == driverClientId)
+            amIDriver = true;
+        Transform seat = playerDrivePosition.transform;
+        if (!amIDriver)
+            seat = playerPassengerPosition.transform; 
         TeleportPlayerToSeat(playerReference, seat);
     }
 

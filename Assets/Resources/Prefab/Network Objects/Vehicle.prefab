@@ -1732,7 +1732,7 @@ MonoBehaviour:
   playerPassengerPosition: {fileID: 8009283692003560847}
   transitionDuration: 10
   forwardStiffness: 3
-  shouldHostBeDriverFirst: 0
+  shouldHostBeDriverFirst: 1
   maxFatigue: 100
   fatigueDrainRateInSeconds: 5
   debugIsDrivingEnabled: 0

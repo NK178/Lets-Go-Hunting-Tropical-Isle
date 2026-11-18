@@ -72,7 +72,7 @@ public class CarAutoDriveManager : NetworkBehaviour
     private float yawRate;   // degrees per second
 
 
-    private NetworkVariable<Vector3> switchVelocity = new(); // server writes
+    //private NetworkVariable<Vector3> switchVelocity = new(); // server writes
 
     private void FixedUpdate()
     {
