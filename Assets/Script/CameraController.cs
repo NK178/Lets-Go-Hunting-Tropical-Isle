@@ -5,6 +5,7 @@ using Unity.Cinemachine;
 using UnityEngine;
 
 
+
 /// <summary>
 /// 
 /// Due to how i made this setup , compared to the other project this camera manager will be more specific to only camera stuff 
