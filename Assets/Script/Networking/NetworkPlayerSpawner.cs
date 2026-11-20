@@ -5,7 +5,12 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class NetworkPlayerSpawnHandler : MonoBehaviour
+
+/// <summary>
+/// Ngl can consider merging this class to somewhere but idk 
+/// Cld consider merging this to game manager 
+/// </summary>
+public class NetworkPlayerSpawner : MonoBehaviour
 {
     [Header("Spawned Items")]
     [SerializeField] private GameObject vehicle;
@@ -17,12 +22,13 @@ public class NetworkPlayerSpawnHandler : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool debugShouldDisable; 
 
+
+
     private void OnEnable()
     {
-        if (NetworkManager.Singleton == null || NetworkManager.Singleton.SceneManager == null)
-            return; 
-
-        NetworkManager.Singleton.SceneManager.OnLoadEventCompleted += OnLoadCompleted; 
+        //if (NetworkManager.Singleton == null || NetworkManager.Singleton.SceneManager == null)
+        //    return; 
+        //NetworkManager.Singleton.SceneManager.OnLoadEventCompleted += OnLoadCompleted; 
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -36,23 +42,19 @@ public class NetworkPlayerSpawnHandler : MonoBehaviour
         
     }
 
-    private void OnLoadCompleted(string sceneName, LoadSceneMode mode,
-                     List<ulong> clientsCompleted, List<ulong> clientsTimedOut)
+    public void SpawnNetworkObjects()
     {
-        if (debugShouldDisable)
-            return; 
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsHost)
+            return;
 
-        foreach (ulong id in clientsCompleted)
+        foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
         {
             var player = Instantiate(playerPrefab);
-            player.GetComponent<NetworkObject>().SpawnAsPlayerObject(id);
+            player.GetComponent<NetworkObject>().SpawnAsPlayerObject(client.ClientId);
         }
 
         GameObject vehicleInstance = Instantiate(vehicle, vehicleLocation, Quaternion.identity);
         NetworkObject netObj = vehicleInstance.GetComponent<NetworkObject>();
         netObj.Spawn();
     }
-
-
-
 }

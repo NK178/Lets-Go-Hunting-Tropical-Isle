@@ -24,7 +24,7 @@ public class EditorHandleNetworkPlayerSpawning : MonoBehaviour
         {
             return;
         }
-
+        Debug.Log("DESTROY");
 
         networkSpawner.DisableTempSpawner();
         Destroy(networkSpawner);

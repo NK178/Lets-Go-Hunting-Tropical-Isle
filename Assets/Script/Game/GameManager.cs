@@ -28,6 +28,9 @@ public enum CLIENT_TYPE
 public class GameManager : MonoBehaviour 
 {
 
+    [Header("References")]
+    [SerializeField] private NetworkPlayerSpawner networkPlayerSpawner;
+
     public static GameManager Instance { get; private set; }
 
     public Dictionary<CLIENT_TYPE, GameObject> playersReference = new Dictionary<CLIENT_TYPE, GameObject>();
@@ -63,25 +66,59 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator PollingForPlayerReferences(float pollTime)
     {
-        float timer = 0f; 
+        float timer = 0f;
         while (timer < pollTime)
         {
             timer += Time.deltaTime;
+
+            if (PersistentClientDataHandler.Instance == null)
+                Debug.Log("THE THING IS NULL");
+            else
+                Debug.Log("THE THING IS NOT NULL");
+
             if (PersistentClientDataHandler.Instance != null || NetworkManager.Singleton != null)
             {
-                if (PersistentClientDataHandler.Instance.playerSessionData.Count == TEMPORARY_GetPlayerRef.TotalClientsRequired)
+                Debug.Log("CALLING");
+                if (PersistentClientDataHandler.Instance.IsRequiredPlayerCountReached())
                 {
+                    Debug.Log("FINALL GO");
+
                     if (NetworkManager.Singleton.IsServer)
-                    {  
+                    {
                         StorePlayerReferences();
+                        networkPlayerSpawner.SpawnNetworkObjects();
                     }
 
                     yield break;
                 }
             }
-            yield return null; 
+            yield return null;
         }
     }
+
+
+
+    //private IEnumerator PollingForPlayerReferences(float pollTime)
+    //{
+    //    float timer = 0f; 
+    //    while (timer < pollTime)
+    //    {
+    //        timer += Time.deltaTime;
+    //        if (PersistentClientDataHandler.Instance != null || NetworkManager.Singleton != null)
+    //        {
+    //            if (PersistentClientDataHandler.Instance.playerSessionData.Count == TEMPORARY_GetPlayerRef.TotalClientsRequired)
+    //            {
+    //                if (NetworkManager.Singleton.IsServer)
+    //                {  
+    //                    StorePlayerReferences();
+    //                }
+
+    //                yield break;
+    //            }
+    //        }
+    //        yield return null; 
+    //    }
+    //}
 
     private void StorePlayerReferences()
     {
@@ -119,19 +156,4 @@ public class GameManager : MonoBehaviour
 
 
     }
-
-    //public List<GameObject> GetPlayerObjects()
-    //{
-    //    if (PersistentClientDataHandler.Instance == null || NetworkManager.Singleton.IsServer)
-    //        return null; 
-
-    //    List<GameObject> playerList = new List<GameObject> ();
-    //    foreach (ulong clientId in PersistentClientDataHandler.Instance.playerSessionData.Keys)
-    //    {
-    //        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient value))
-    //        {
-
-    //        }
-    //    }
-    //}
 }

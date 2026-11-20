@@ -4475,7 +4475,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1117843701}
   - component: {fileID: 1117843702}
-  - component: {fileID: 1117843703}
   - component: {fileID: 1117843704}
   m_Layer: 0
   m_Name: Game & Overal Manager
@@ -4511,18 +4510,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02f7832265e0c8d448f98104e611fec2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
---- !u!114 &1117843703
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1117843700}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0c0df484f236a9e48b7bf27ac224655f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PersistentClientDataHandler
+  networkPlayerSpawner: {fileID: 1117843704}
 --- !u!114 &1117843704
 MonoBehaviour:
   m_ObjectHideFlags: 0

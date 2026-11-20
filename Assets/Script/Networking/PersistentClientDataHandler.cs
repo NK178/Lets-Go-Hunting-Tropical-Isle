@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -24,8 +25,11 @@ public class PersistentClientDataHandler : MonoBehaviour
     public Dictionary<ulong, PlayerLobbyData> playerSessionData = new Dictionary<ulong, PlayerLobbyData>();
 
     ////NOW, THE MAIN INDICATOR OF 
-    //public NetworkVariable<int> RequiredPlayerCount = new NetworkVariable<int> { Value = 0 };   
+    /// its local but it shld be fine 
+    public int RequiredPlayerCount = 1; 
 
+    //public NetworkVariable<int> RequiredPlayerCount = new NetworkVariable<int> { Value = 0 };   
+    
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticState()
     {
@@ -57,5 +61,19 @@ public class PersistentClientDataHandler : MonoBehaviour
     void Update()
     {
         
+    }
+
+    public bool IsRequiredPlayerCountReached()
+    {
+        Debug.Log("COUNT: " + RequiredPlayerCount);
+
+        if (RequiredPlayerCount == playerSessionData.Count)
+        {
+            return true; 
+        }
+        else
+        {
+            return false; 
+        }
     }
 }
