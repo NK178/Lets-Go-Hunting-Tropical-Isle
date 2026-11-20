@@ -1,12 +1,17 @@
+using System.Runtime.CompilerServices;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class MenuManager : MonoBehaviour
 {
 
+    [Header("References")]
+    [SerializeField] private NetworkPlayerMenuHandler playerMenuHandler; 
+
     [Header("Main Menu")]
     [SerializeField] private GameObject mainMenuPanel;
-    [SerializeField] private Button startButton;
+    [SerializeField] private Button startMenuButton;
 
     [Header("Gameplay Menu")]
     [SerializeField] private GameObject gameplayPanel;
@@ -20,16 +25,15 @@ public class MenuManager : MonoBehaviour
 
     [Header("Lobby Code")]
     [SerializeField] private GameObject lobbyCodePanel;
-    [SerializeField] private Button randomizeCodeButton;
+    [SerializeField] private TMP_InputField lobbyCodeInputField;
     [SerializeField] private Button enterLobbyCodeButton;
 
     [Header("Lobby Loading")]
     [SerializeField] private GameObject lobbyLoadingPanel;
+    [SerializeField] private TMP_Text lobbyCodeText; 
     [SerializeField] private Button startGameButton;
 
-
-    [Header("Lobby Page")]
-    [SerializeField] private GameObject lobbyPanel;
+    private bool isGoingToBeHost = false;
 
     public enum MENUSTATE { 
         MAIN_MENU,
@@ -43,14 +47,33 @@ public class MenuManager : MonoBehaviour
 
     private void OnEnable()
     {
-        startButton.onClick.AddListener(OnStartButtonEnter);
+        startMenuButton.onClick.AddListener(OnStartButtonEnter);
         singlePlayerButton.onClick.AddListener(OnSinglePlayerEntered);
         multiPlayerButton.onClick.AddListener(OnMultiPlayerEntered);
+        joinLobbyButton.onClick.AddListener(OnJoinLobbyCode);
+        createLobbyButton.onClick.AddListener(OnCreateLobby);
+        //randomizeCodeButton.onClick.AddListener(OnRandomizeLobbyCode);
+        enterLobbyCodeButton.onClick.AddListener(OnEnterLobbyCode);
+        startGameButton.onClick.AddListener(OnStartGame);
+
+        playerMenuHandler.onJoinCodeCreated += OnLobbyCreated; 
+        playerMenuHandler.onClientJoinedLobby += OnClientJoinedLobby; 
     }
 
     private void OnDisable()
     {
-        startButton.onClick.RemoveListener(OnStartButtonEnter);
+        startMenuButton.onClick.RemoveListener(OnStartButtonEnter);
+        singlePlayerButton.onClick.RemoveListener(OnSinglePlayerEntered);
+        multiPlayerButton.onClick.RemoveListener(OnMultiPlayerEntered);
+        joinLobbyButton.onClick.RemoveListener(OnJoinLobbyCode);
+        createLobbyButton.onClick.RemoveListener(OnCreateLobby);
+        //randomizeCodeButton.onClick.RemoveListener(OnRandomizeLobbyCode);
+        enterLobbyCodeButton.onClick.RemoveListener(OnEnterLobbyCode);
+        startGameButton.onClick.RemoveListener(OnStartGame);
+
+        playerMenuHandler.onJoinCodeCreated -= OnLobbyCreated;
+        playerMenuHandler.onClientJoinedLobby -= OnClientJoinedLobby;
+
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -66,19 +89,32 @@ public class MenuManager : MonoBehaviour
         
     }
 
-    private void OnStartButtonEnter()
+    private void StartGame()
     {
-        ChangeMenuState(MENUSTATE.GAMEPLAY_MODE);
+        playerMenuHandler.StartGame();
     }
 
-    private void OnSinglePlayerEntered()
+    private void OnLobbyCreated(string joinCode)
     {
-        ChangeMenuState(MENUSTATE.GAMEPLAY_MODE);
+
+        if (currentState != MENUSTATE.LOBBY_SELECTION)
+            return;
+
+
+        lobbyCodeText.text = $"Lobby Code: {joinCode}";
+        ChangeMenuState(MENUSTATE.LOBBY_LOADING);
+
     }
 
-    private void OnMultiPlayerEntered()
+    private void OnClientJoinedLobby()
     {
-        ChangeMenuState(MENUSTATE.LOBBY_SELECTION);
+        if (currentState != MENUSTATE.LOBBY_CODE)
+            return;
+
+        string inputCode = lobbyCodeInputField.text;
+        inputCode = inputCode.Trim();
+        lobbyCodeText.text = $"Lobby Code: {inputCode}";
+        ChangeMenuState(MENUSTATE.LOBBY_LOADING);
     }
 
     private void ChangeMenuState(MENUSTATE state)
@@ -87,7 +123,7 @@ public class MenuManager : MonoBehaviour
 
         mainMenuPanel.gameObject.SetActive(false);
         gameplayPanel.gameObject.SetActive(false);
-        lobbyPanel.gameObject.SetActive(false);
+        //lobbyPanel.gameObject.SetActive(false);
         lobbySelectionPanel.gameObject.SetActive(false);
         lobbyCodePanel.gameObject.SetActive(false);
         lobbyLoadingPanel.gameObject.SetActive(false); 
@@ -102,8 +138,72 @@ public class MenuManager : MonoBehaviour
                 gameplayPanel.gameObject.SetActive(true);
                 break;
             case MENUSTATE.LOBBY_SELECTION:
-                lobbyPanel.gameObject.SetActive(true);
+                //lobbyPanel.gameObject.SetActive(true);
+                lobbySelectionPanel.gameObject.SetActive(true);
+                break;
+            case MENUSTATE.LOBBY_CODE:
+                lobbyCodePanel.gameObject.SetActive(true);
+                break;
+            case MENUSTATE.LOBBY_LOADING:
+                lobbyLoadingPanel.gameObject.SetActive(true);
                 break;
         }
     }
+
+
+    private void OnStartButtonEnter()
+    {
+        ChangeMenuState(MENUSTATE.GAMEPLAY_MODE);
+    }
+
+    private void OnSinglePlayerEntered()
+    {
+
+        //START GAME 
+        //ChangeMenuState(MENUSTATE.GAMEPLAY_MODE);
+    }
+
+    private void OnMultiPlayerEntered()
+    {
+        ChangeMenuState(MENUSTATE.LOBBY_SELECTION);
+
+        PersistentClientDataHandler.Instance.UpdateRequiredPlayerCount();
+    }
+
+    private void OnJoinLobbyCode()
+    {
+        ChangeMenuState(MENUSTATE.LOBBY_CODE);
+        isGoingToBeHost = false;
+    }
+
+    private void OnCreateLobby()
+    {
+        //ChangeMenuState(MENUSTATE.LOBBY_CODE);
+
+        //ChangeMenuState(MENUSTATE.LOBBY_SELECTION);
+        isGoingToBeHost = true;
+        //start host setup 
+        playerMenuHandler.StartRelayHost();
+    }
+
+    private void OnEnterLobbyCode()
+    {
+        //ChangeMenuState(MENUSTATE.LOBBY_LOADING);
+        string inputCode = lobbyCodeInputField.text;
+        inputCode = inputCode.Trim();
+        playerMenuHandler.StartRelayClient(inputCode);
+    }
+
+    private void OnRandomizeLobbyCode()
+    {
+
+    }
+
+    private void OnStartGame()
+    {
+        Debug.Log("START GAME");
+        StartGame();
+    }
+
+
 }

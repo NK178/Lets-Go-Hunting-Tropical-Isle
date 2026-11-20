@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 
 
@@ -22,13 +23,14 @@ public class PersistentClientDataHandler : MonoBehaviour
 
     public Dictionary<ulong, PlayerLobbyData> playerSessionData = new Dictionary<ulong, PlayerLobbyData>();
 
+    ////NOW, THE MAIN INDICATOR OF 
+    //public NetworkVariable<int> RequiredPlayerCount = new NetworkVariable<int> { Value = 0 };   
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticState()
     {
         Instance = null;
     }
-
 
     private void Awake()
     {
@@ -43,12 +45,13 @@ public class PersistentClientDataHandler : MonoBehaviour
         }
     }
 
+    //public void PersistentClientDataHandler.Instance.UpdateRequiredPlayerCount();
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
 
     }
-
 
     // Update is called once per frame
     void Update()

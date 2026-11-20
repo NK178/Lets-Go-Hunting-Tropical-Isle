@@ -1,3 +1,8 @@
+
+#if UNITY_EDITOR
+
+
+
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -20,6 +25,13 @@ public class TempNetworkSpawner : MonoBehaviour
     Button m_StartHostButton;
     [SerializeField]
     Button m_StartClientButton;
+
+
+    public void DisableTempSpawner()
+    {
+        UIContainer.gameObject.SetActive(false);
+    }
+
 
     void Awake()
     {
@@ -70,3 +82,6 @@ public class TempNetworkSpawner : MonoBehaviour
         netObj.Spawn();
     }
 }
+
+
+#endif 

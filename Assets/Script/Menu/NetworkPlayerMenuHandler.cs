@@ -1,0 +1,91 @@
+using System;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using Unity.Services.Core;
+using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+
+public class NetworkPlayerMenuHandler : MonoBehaviour
+{
+
+    [SerializeField] private string mainSceneName; 
+
+    public event Action<string> onJoinCodeCreated;
+    public event Action onClientJoinedLobby;
+
+    //Since the game is only 2, there will be only 2
+    private static int maxPlayersInALobby = 2; 
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    async void Start()
+    {
+        //using unity relay 
+        await UnityServices.InitializeAsync();
+
+        if (!Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)
+        {
+            await Unity.Services.Authentication.AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+
+    public async void StartRelayHost()
+    {
+        try
+        {
+            Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxPlayersInALobby);
+            string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+
+            Debug.Log("CODE: " + joinCode);
+            onJoinCodeCreated?.Invoke(joinCode);
+
+            var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+            var relayServerData = allocation.ToRelayServerData("dtls");
+            transport.SetRelayServerData(relayServerData);
+            NetworkManager.Singleton.StartHost();
+        }
+        catch (RelayServiceException e)
+        {
+            Debug.LogError($"Relay Host Error: {e.Message}");
+        }
+    }
+
+    public async void StartRelayClient(string inputCode)
+    {
+        if (string.IsNullOrEmpty(inputCode)) return;
+
+        try
+        {
+            //Debug.Log($"Attempting to join match with code: {inputCode}");
+
+            JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(inputCode);
+
+            onClientJoinedLobby?.Invoke();
+
+            var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+            var relayServerData = joinAllocation.ToRelayServerData("dtls");
+            transport.SetRelayServerData(relayServerData);
+            NetworkManager.Singleton.StartClient();
+        }
+        catch (RelayServiceException e)
+        {
+            Debug.LogError($"Relay Client Error: {e.Message}");
+        }
+    }
+
+    public void StartGame()
+    {
+        if (!NetworkManager.Singleton.IsHost) return;
+
+        Debug.Log("STARTING GAME");
+        NetworkManager.Singleton.SceneManager.LoadScene(mainSceneName, LoadSceneMode.Single);
+    }
+}
