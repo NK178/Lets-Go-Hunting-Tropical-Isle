@@ -17,21 +17,39 @@ public class EditorHandleNetworkPlayerSpawning : MonoBehaviour
 
     private void Awake()
     {
-        var managers = FindObjectsByType<NetworkManager>(FindObjectsSortMode.None);
-
-        //To prevnet multi managers 
-        if (managers.Length == 1)
+        bool sessionRunning = false;
+        foreach (var nm in FindObjectsByType<NetworkManager>(FindObjectsSortMode.None))
         {
-            return;
+            if (nm.IsListening) { sessionRunning = true; break; }
         }
-        Debug.Log("DESTROY");
 
-        networkSpawner.DisableTempSpawner();
-        Destroy(networkSpawner);
+        if (!sessionRunning) return;   // started directly in this scene, so keep the test tools
+
+        // Came from the menu: shut the test tools off
+        networkSpawner.DisableTempSpawner();   // hides the UI
+        networkSpawner.enabled = false;        // stops Start() from wiring up the buttons
         Destroy(gameObject);
-
-
     }
+
+
+
+    //private void Awake()
+    //{
+    //    var managers = FindObjectsByType<NetworkManager>(FindObjectsSortMode.None);
+
+    //    //To prevnet multi managers 
+    //    if (managers.Length == 1)
+    //    {
+    //        return;
+    //    }
+    //    Debug.Log("DESTROY");
+
+    //    networkSpawner.DisableTempSpawner();
+    //    Destroy(networkSpawner);
+    //    Destroy(gameObject);
+
+
+    //}
 
 
 }

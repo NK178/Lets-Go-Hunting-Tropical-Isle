@@ -11,9 +11,9 @@ public class NetworkWeaponContainer : MonoBehaviour
     //public static Action<GunData> onGunChanged;
 
     private Dictionary<GUNTYPE, GunReferenceContainer> gunMap;
-    private GUNTYPE currentType = GUNTYPE.NUM_TYPE; 
+    private GUNTYPE currentType = GUNTYPE.NUM_TYPE;
 
-    void Start()
+    private void Awake()
     {
         gunMap = new Dictionary<GUNTYPE, GunReferenceContainer>();
         foreach (GunReferenceContainer container in containerList)
@@ -21,6 +21,11 @@ public class NetworkWeaponContainer : MonoBehaviour
             container.gunObject.SetActive(false);
             gunMap.Add(container.gunData.type, container);
         }
+    }
+
+    void Start()
+    {
+
     }
 
     // Update is called once per frame

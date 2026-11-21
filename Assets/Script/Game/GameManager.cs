@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using Unity.Cinemachine;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 
@@ -61,18 +62,36 @@ public class GameManager : MonoBehaviour
         if (PersistentClientDataHandler.Instance != null)
             TotalPlayerCount = PersistentClientDataHandler.Instance.RequiredPlayerCount;
 
-        Debug.Log($"GMCOUNT: {TotalPlayerCount} REQ: {PersistentClientDataHandler.Instance.RequiredPlayerCount}");
+        if (NetworkManager.Singleton.IsServer && NetworkManager.Singleton.SceneManager != null)
+            NetworkManager.Singleton.SceneManager.OnLoadEventCompleted += OnLoadCompleted;
+    }
 
-        if (NetworkManager.Singleton.IsServer)
-        {
-            StartCoroutine(SetUpNetworkObjectsCoroutine(10f));
-        }
+    private void OnDisable()
+    {
+        var nm = NetworkManager.Singleton;
+        if (nm != null && nm.SceneManager != null)
+            nm.SceneManager.OnLoadEventCompleted -= OnLoadCompleted;
+    }
+
+    private void OnLoadCompleted(string sceneName, LoadSceneMode mode,
+                             List<ulong> clientsCompleted, List<ulong> clientsTimedOut)
+    {
+
+        networkPlayerSpawner.SpawnNetworkObjects();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        //if (PersistentClientDataHandler.Instance != null)
+        //    TotalPlayerCount = PersistentClientDataHandler.Instance.RequiredPlayerCount;
 
+        //Debug.Log($"GMCOUNT: {TotalPlayerCount} REQ: {PersistentClientDataHandler.Instance.RequiredPlayerCount}");
+
+        //if (NetworkManager.Singleton.IsServer)
+        //{
+        //    StartCoroutine(SetUpNetworkObjectsCoroutine(10f));
+        //}
     }
 
     // Update is called once per frame

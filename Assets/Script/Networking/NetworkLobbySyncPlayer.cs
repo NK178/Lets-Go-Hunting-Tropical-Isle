@@ -70,6 +70,8 @@ public class NetworkLobbySyncPlayer : NetworkBehaviour
     {
         if (PersistentClientDataHandler.Instance != null)
             PersistentClientDataHandler.Instance.RequiredPlayerCount = value;
+        Debug.Log("COUNT: " + value + " PERSCOUT: " + PersistentClientDataHandler.Instance.RequiredPlayerCount);
+
     }
 }
 

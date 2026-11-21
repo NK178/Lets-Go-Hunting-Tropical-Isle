@@ -65,7 +65,7 @@ public class TempNetworkSpawner : MonoBehaviour
         NetworkManager.Singleton.StartHost();
 
         DeactivateButtons();
-    }
+    }   
 
     void DeactivateButtons()
     {
