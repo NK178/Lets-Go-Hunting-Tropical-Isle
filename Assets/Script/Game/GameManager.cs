@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using Unity.Netcode;
 using UnityEngine;
@@ -54,47 +55,69 @@ public class GameManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        if (!NetworkManager.Singleton.IsServer)
+            return; 
 
-        StartCoroutine(PollingForPlayerReferences(10f)); 
+        StartCoroutine(SetUpNetworkObjectsCoroutine(10f));
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+
     }
 
-    private IEnumerator PollingForPlayerReferences(float pollTime)
+
+    private IEnumerator SetUpNetworkObjectsCoroutine(float pollTime)
     {
         float timer = 0f;
         while (timer < pollTime)
         {
             timer += Time.deltaTime;
 
-            if (PersistentClientDataHandler.Instance == null)
-                Debug.Log("THE THING IS NULL");
-            else
-                Debug.Log("THE THING IS NOT NULL");
+            if (PersistentClientDataHandler.Instance == null || NetworkManager.Singleton == null)
+                yield return null;
 
-            if (PersistentClientDataHandler.Instance != null || NetworkManager.Singleton != null)
+            int requiredPlayerCount = PersistentClientDataHandler.Instance.RequiredPlayerCount;
+            if (requiredPlayerCount == NetworkManager.Singleton.ConnectedClientsList.Count)
             {
-                Debug.Log("CALLING");
-                if (PersistentClientDataHandler.Instance.IsRequiredPlayerCountReached())
-                {
-                    Debug.Log("FINALL GO");
+                Debug.Log("Spawn ALL GGOGOGOG");
 
-                    if (NetworkManager.Singleton.IsServer)
-                    {
-                        StorePlayerReferences();
-                        networkPlayerSpawner.SpawnNetworkObjects();
-                    }
-
-                    yield break;
-                }
+                networkPlayerSpawner.SpawnNetworkObjects();
+                yield break;
             }
+
             yield return null;
         }
     }
+
+
+    //private IEnumerator PollingForPlayerReferences(float pollTime)
+    //{
+    //    float timer = 0f;
+    //    while (timer < pollTime)
+    //    {
+    //        timer += Time.deltaTime;
+
+    //        //if (PersistentClientDataHandler.Instance == null)
+    //        //    Debug.Log("THE THING IS NULL");
+    //        //else
+    //        //    Debug.Log("THE THING IS NOT NULL");
+
+    //        if (PersistentClientDataHandler.Instance != null || NetworkManager.Singleton != null)
+    //        {
+    //            Debug.Log("CALLING");
+    //            if (PersistentClientDataHandler.Instance.IsRequiredPlayerCountReached())
+    //            {
+    //                Debug.Log("FINALL GO");
+
+    //                networkPlayerSpawner.SpawnNetworkObjects();
+    //                yield break;
+    //            }
+    //        }
+    //        yield return null;
+    //    }
+    //}
 
 
 

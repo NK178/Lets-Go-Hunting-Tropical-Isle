@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Core;
@@ -10,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 public class NetworkPlayerMenuHandler : MonoBehaviour
 {
-
+    //[SerializeField] private NetworkLobbySyncPlayer networkLobbySync; 
     [SerializeField] private string mainSceneName; 
 
     public event Action<string> onJoinCodeCreated;
@@ -37,6 +38,7 @@ public class NetworkPlayerMenuHandler : MonoBehaviour
         
     }
 
+
     public async void StartRelayHost()
     {
         try
@@ -50,7 +52,7 @@ public class NetworkPlayerMenuHandler : MonoBehaviour
             var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
             var relayServerData = allocation.ToRelayServerData("dtls");
             transport.SetRelayServerData(relayServerData);
-            NetworkManager.Singleton.StartHost();
+            NetworkManager.Singleton.StartHost();   
         }
         catch (RelayServiceException e)
         {

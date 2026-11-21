@@ -38,7 +38,7 @@ public class TEMPORARY_GetPlayerRef : MonoBehaviour
     //// THIS WILL BE ONLY ON DA SERVER, WILL PASS DATA TO THE CLIENT SIDE SOMEHOW 
     private IEnumerator SearchForPlayersCoroutine(float waitTime)
     {
-        return;
+        yield break;
 
         float timer = 0f;
         while (timer < waitTime)

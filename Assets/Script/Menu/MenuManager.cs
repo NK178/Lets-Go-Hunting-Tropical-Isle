@@ -156,19 +156,24 @@ public class MenuManager : MonoBehaviour
         ChangeMenuState(MENUSTATE.GAMEPLAY_MODE);
     }
 
+
+    int cachedRequiredPlayerCount = 1; 
+
     private void OnSinglePlayerEntered()
     {
 
         //START GAME 
         //ChangeMenuState(MENUSTATE.GAMEPLAY_MODE);
 
-        PersistentClientDataHandler.Instance.RequiredPlayerCount = 1;
+        //PersistentClientDataHandler.Instance.RequiredPlayerCount = 1;
+        cachedRequiredPlayerCount = 1; 
     }
 
     private void OnMultiPlayerEntered()
     {
         ChangeMenuState(MENUSTATE.LOBBY_SELECTION);
-        PersistentClientDataHandler.Instance.RequiredPlayerCount = 2; 
+        cachedRequiredPlayerCount = 2;
+        //PersistentClientDataHandler.Instance.RequiredPlayerCount = 2;
     }
 
     private void OnJoinLobbyCode()
