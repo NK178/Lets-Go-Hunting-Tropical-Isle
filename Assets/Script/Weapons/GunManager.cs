@@ -107,12 +107,10 @@ public class GunManager : MonoBehaviour
             return;
 
         GunReferenceContainer refContainer = null;
-        foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClients.Values)
-        {
-            if (client.PlayerObject == null)
-                Debug.Log("PLAYER NULL");
 
-            if (client.PlayerObject.TryGetComponent<NetworkWeaponContainer>(out NetworkWeaponContainer container))
+        foreach(GameObject player in GameManager.Instance.playersReference.Values)
+        {
+            if (player.TryGetComponent<NetworkWeaponContainer>(out NetworkWeaponContainer container))
             {
 
                 if (container == null)
@@ -123,6 +121,25 @@ public class GunManager : MonoBehaviour
             if (refContainer == null)
                 refContainer = container.GetGunContainer(gunType);
         }
+
+
+        /// 21/11 LEGIT, I HAVE NO IDEA WHY TF THIS CONNECTEDCLIENTS DONT WORK IM GETTING ROBBED    
+        //foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClients.Values)
+        //{
+        //    if (client.PlayerObject == null)
+        //        Debug.Log("PLAYER NULL");
+
+        //    if (client.PlayerObject.TryGetComponent<NetworkWeaponContainer>(out NetworkWeaponContainer container))
+        //    {
+
+        //        if (container == null)
+        //            Debug.Log("IDK WHY NULL");
+        //        container.ToggleGunVisibility(gunType);
+        //    }
+
+        //    if (refContainer == null)
+        //        refContainer = container.GetGunContainer(gunType);
+        //}
 
         onChangedGun?.Invoke(refContainer.gunData.type);
 

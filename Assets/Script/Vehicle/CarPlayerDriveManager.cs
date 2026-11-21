@@ -55,7 +55,9 @@ public class CarPlayerDriveManager : NetworkBehaviour
     private void OnEnable()
     {
         InputManager.onMove += OnMove;
-        CarManager.onCarModeChanged += OnCarModeChanged; 
+        CarManager.onCarModeChanged += OnCarModeChanged;
+
+        GameManager.onAllPlayersSpawned += GetPlayerReference; 
     }
 
     private void OnDisable()
@@ -63,6 +65,24 @@ public class CarPlayerDriveManager : NetworkBehaviour
         InputManager.onMove -= OnMove;
         CarManager.onCarModeChanged -= OnCarModeChanged;
 
+    }
+
+    private void GetPlayerReference()
+    {
+        if (GameManager.Instance != null)
+        {
+            CLIENT_TYPE clientType = CLIENT_TYPE.HOST;
+            if (IsServer)
+                clientType = CLIENT_TYPE.HOST;
+            else
+                clientType = CLIENT_TYPE.CLIENT;
+            playerReference = GameManager.Instance.GetPlayer(clientType);
+
+            bool ifNull = false;
+            if (playerReference == null)
+                ifNull = true;
+            Debug.Log("GET REFERENCE: " + clientType + " ISNULL: " + ifNull);
+        }
     }
 
     public override void OnNetworkSpawn()
@@ -82,8 +102,18 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     void Start()
     {
-        searchForPlayerCoroutine = SearchForPlayerCoroutine();
-        StartCoroutine(searchForPlayerCoroutine);
+        //searchForPlayerCoroutine = SearchForPlayerCoroutine();
+        //StartCoroutine(searchForPlayerCoroutine);
+
+        //if (GameManager.Instance != null)
+        //{
+        //    CLIENT_TYPE clientType = CLIENT_TYPE.HOST;
+        //    if (IsServer)
+        //        clientType = CLIENT_TYPE.HOST;
+        //    else
+        //        clientType = CLIENT_TYPE.CLIENT;
+        //    playerReference = GameManager.Instance.GetPlayer(clientType);
+        //}
     }
 
     [SerializeField] private float steerRate = 90f; 
