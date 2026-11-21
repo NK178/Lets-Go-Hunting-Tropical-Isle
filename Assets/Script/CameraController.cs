@@ -61,6 +61,9 @@ public class CameraController : MonoBehaviour
         else 
             Destroy(gameObject);
 
+        cameraList = new List<CameraCatagory>();
+
+        cameraList.Add(new CameraCatagory(CAMERATYPE.CAR, carCam));
 
         //ChangeCamera(CAMERATYPE.FIRST_PERSON);
 
@@ -72,9 +75,7 @@ public class CameraController : MonoBehaviour
     private void Start()
     {
 
-        cameraList = new List<CameraCatagory>();
 
-        cameraList.Add(new CameraCatagory(CAMERATYPE.CAR, carCam));
 
         //Add the car camera to this later
         //cameraList.Add(new CameraCatagory())
@@ -234,6 +235,10 @@ public class CameraController : MonoBehaviour
 
     public void RegisterPlayerFPCamera(CinemachineCamera FPCam)
     {
+        if (FPCam == null)
+            Debug.Log("WTF??");
+        if (cameraList == null)
+            Debug.Log(">>>");
         cameraList.Add(new CameraCatagory(CAMERATYPE.FIRST_PERSON, FPCam));
        
     }

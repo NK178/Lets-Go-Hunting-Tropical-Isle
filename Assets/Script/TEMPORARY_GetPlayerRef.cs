@@ -11,119 +11,119 @@ using UnityEngine;
 /// </summary>
 /// 
 
-public class TEMPORARY_GetPlayerRef : MonoBehaviour
-{
+//public class TEMPORARY_GetPlayerRef : MonoBehaviour
+//{
 
-    public static TEMPORARY_GetPlayerRef Instance {  get; private set; }
+//    public static TEMPORARY_GetPlayerRef Instance {  get; private set; }
 
-    public const int TotalClientsRequired = 2; 
+//    public const int TotalClientsRequired = 2; 
 
-    private IEnumerator searchForPlayerCoroutine;           
-    public GameObject playerReference; 
+//    private IEnumerator searchForPlayerCoroutine;           
+//    public GameObject playerReference; 
 
-    private void Awake()
-    {
-        if (Instance == null)
-            Instance = this;
-        else
-            Destroy(Instance);
+//    private void Awake()
+//    {
+//        if (Instance == null)
+//            Instance = this;
+//        else
+//            Destroy(Instance);
 
-        searchForPlayerCoroutine = SearchForPlayersCoroutine(10f);
-        StartCoroutine(searchForPlayerCoroutine);
+//        searchForPlayerCoroutine = SearchForPlayersCoroutine(10f);
+//        StartCoroutine(searchForPlayerCoroutine);
 
-    }
-
-
-    /////DUE TO NO MAIN MENU INFRASTRUCTURE, I GOTTA DO THIS FOR NOW 
-    //// THIS WILL BE ONLY ON DA SERVER, WILL PASS DATA TO THE CLIENT SIDE SOMEHOW 
-    private IEnumerator SearchForPlayersCoroutine(float waitTime)
-    {
-        yield break;
-
-        float timer = 0f;
-        while (timer < waitTime)
-        {
-            timer += Time.deltaTime;
-            if (NetworkManager.Singleton == null)
-                yield return null;
-
-            int currentTotalClientCount = NetworkManager.Singleton.ConnectedClients.Count; 
-            if (PersistentClientDataHandler.Instance != null)
-            {
-
-                foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
-                {
-                    //Check server
-                    if (!NetworkManager.Singleton.IsServer)
-                        yield break; 
-
-                    if (!PersistentClientDataHandler.Instance.playerSessionData.ContainsKey(client.ClientId))
-                    {
-                        Debug.Log("ADDING");
-                        PersistentClientDataHandler.Instance.playerSessionData.Add(client.ClientId, new PlayerLobbyData());
-                    }
-                }
-            }
-
-            if (TotalClientsRequired == currentTotalClientCount)
-                yield break;
-
-            yield return null; 
-        }
-    }
+//    }
 
 
+//    /////DUE TO NO MAIN MENU INFRASTRUCTURE, I GOTTA DO THIS FOR NOW 
+//    //// THIS WILL BE ONLY ON DA SERVER, WILL PASS DATA TO THE CLIENT SIDE SOMEHOW 
+//    private IEnumerator SearchForPlayersCoroutine(float waitTime)
+//    {
+//        yield break;
 
-    //#if UNITY_EDITOR
-    //    // Stops Play Mode in the Unity Editor
-    //    UnityEditor.EditorApplication.isPlaying = false;
+//        float timer = 0f;
+//        while (timer < waitTime)
+//        {
+//            timer += Time.deltaTime;
+//            if (NetworkManager.Singleton == null)
+//                yield return null;
 
+//            int currentTotalClientCount = NetworkManager.Singleton.ConnectedClients.Count; 
+//            if (PersistentClientDataHandler.Instance != null)
+//            {
 
-    //private IEnumerator SearchForPlayerCoroutine()
-    //{
+//                foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+//                {
+//                    //Check server
+//                    if (!NetworkManager.Singleton.IsServer)
+//                        yield break; 
 
-    //    bool isPlayerFound = false;
+//                    if (!PersistentClientDataHandler.Instance.playerSessionData.ContainsKey(client.ClientId))
+//                    {
+//                        Debug.Log("ADDING");
+//                        PersistentClientDataHandler.Instance.playerSessionData.Add(client.ClientId, new PlayerLobbyData());
+//                    }
+//                }
+//            }
 
-    //    while (!isPlayerFound)
-    //    {
-    //        if (playerReference == null && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
-    //        {
-    //            if (NetworkManager.Singleton.LocalClient != null && NetworkManager.Singleton.LocalClient.PlayerObject != null)
-    //            {
-    //                playerReference = NetworkManager.Singleton.LocalClient.PlayerObject.gameObject;
-    //                Debug.Log("Found local player: " + playerReference.name);
-    //                isPlayerFound = true;
-    //            }
-    //        }
-    //        yield return null;
-    //    }
+//            if (TotalClientsRequired == currentTotalClientCount)
+//                yield break;
 
-    //    searchForPlayerCoroutine = null;
-    //}
+//            yield return null; 
+//        }
+//    }
 
 
 
+//    //#if UNITY_EDITOR
+//    //    // Stops Play Mode in the Unity Editor
+//    //    UnityEditor.EditorApplication.isPlaying = false;
 
-    //private IEnumerator SearchForPlayerCoroutine()
-    //{
 
-    //    bool isPlayerFound = false;
+//    //private IEnumerator SearchForPlayerCoroutine()
+//    //{
 
-    //    while (!isPlayerFound)
-    //    {
-    //        if (playerReference == null && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
-    //        {
-    //            if (NetworkManager.Singleton.LocalClient != null && NetworkManager.Singleton.LocalClient.PlayerObject != null)
-    //            {
-    //                playerReference = NetworkManager.Singleton.LocalClient.PlayerObject.gameObject;
-    //                Debug.Log("Found local player: " + playerReference.name);
-    //                isPlayerFound = true;
-    //            }
-    //        }
-    //        yield return null;
-    //    }
+//    //    bool isPlayerFound = false;
 
-    //    searchForPlayerCoroutine = null; 
-    //}
+//    //    while (!isPlayerFound)
+//    //    {
+//    //        if (playerReference == null && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+//    //        {
+//    //            if (NetworkManager.Singleton.LocalClient != null && NetworkManager.Singleton.LocalClient.PlayerObject != null)
+//    //            {
+//    //                playerReference = NetworkManager.Singleton.LocalClient.PlayerObject.gameObject;
+//    //                Debug.Log("Found local player: " + playerReference.name);
+//    //                isPlayerFound = true;
+//    //            }
+//    //        }
+//    //        yield return null;
+//    //    }
 
-}
+//    //    searchForPlayerCoroutine = null;
+//    //}
+
+
+
+
+//    //private IEnumerator SearchForPlayerCoroutine()
+//    //{
+
+//    //    bool isPlayerFound = false;
+
+//    //    while (!isPlayerFound)
+//    //    {
+//    //        if (playerReference == null && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+//    //        {
+//    //            if (NetworkManager.Singleton.LocalClient != null && NetworkManager.Singleton.LocalClient.PlayerObject != null)
+//    //            {
+//    //                playerReference = NetworkManager.Singleton.LocalClient.PlayerObject.gameObject;
+//    //                Debug.Log("Found local player: " + playerReference.name);
+//    //                isPlayerFound = true;
+//    //            }
+//    //        }
+//    //        yield return null;
+//    //    }
+
+//    //    searchForPlayerCoroutine = null; 
+//    //}
+
+//}

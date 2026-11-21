@@ -63,11 +63,15 @@ public class GunManager : MonoBehaviour
     private void OnEnable()
     {
         CarManager.onCarModeChanged += OnCarModeChanged;
+        GameManager.onAllPlayersSpawned += OnPlayersSpawned;
+        //NetworkPlayerSpawner.onAllPlayersSpawned += OnPlayersSpawned;
     }
 
     private void OnDisable()
     {
         CarManager.onCarModeChanged -= OnCarModeChanged;
+        GameManager.onAllPlayersSpawned -= OnPlayersSpawned;
+        //NetworkPlayerSpawner.onAllPlayersSpawned -= OnPlayersSpawned;
 
     }
 
@@ -77,7 +81,7 @@ public class GunManager : MonoBehaviour
     {
 
 
-        StartCoroutine(TemporaryWaitingForClients());
+        //StartCoroutine(TemporaryWaitingForClients());
 
         //currentType = GUNTYPE.AK47;
         //ChangeGun(startingType);
@@ -89,32 +93,11 @@ public class GunManager : MonoBehaviour
         
     }
 
-
-    //temp cos i got no menu manager yet so ye
-    private IEnumerator TemporaryWaitingForClients()
+    private void OnPlayersSpawned()
     {
-        float pollingCount = 10;
-        float pollTimer = 0;
-        int requiredClient = TEMPORARY_GetPlayerRef.TotalClientsRequired;
-
-
-        while (pollTimer < pollingCount) 
-        {
-            if (NetworkManager.Singleton != null)
-            {
-                if (requiredClient == NetworkManager.Singleton.ConnectedClients.Count)
-                    break;
-            }
-            pollTimer += Time.deltaTime;
-            yield return null;
-        }
-
         currentType = GUNTYPE.AK47;
         ChangeGun(startingType);
-
     }
-
-
 
     //Currently, this is set up for all players to have the same gun
     private void ChangeGun(GUNTYPE gunType)
@@ -126,13 +109,19 @@ public class GunManager : MonoBehaviour
         GunReferenceContainer refContainer = null;
         foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClients.Values)
         {
-            if (client.PlayerObject.TryGetComponent<NetworkWeaponContainer>(out NetworkWeaponContainer container)){
+            if (client.PlayerObject == null)
+                Debug.Log("PLAYER NULL");
 
-                container.ToggleGunVisibility(gunType); 
+            if (client.PlayerObject.TryGetComponent<NetworkWeaponContainer>(out NetworkWeaponContainer container))
+            {
+
+                if (container == null)
+                    Debug.Log("IDK WHY NULL");
+                container.ToggleGunVisibility(gunType);
             }
 
             if (refContainer == null)
-                refContainer = container.GetGunContainer(gunType); 
+                refContainer = container.GetGunContainer(gunType);
         }
 
         onChangedGun?.Invoke(refContainer.gunData.type);
@@ -141,6 +130,97 @@ public class GunManager : MonoBehaviour
         //onChangedGun?.Invoke(refContainer);
 
     }
+
+
+    ////Currently, this is set up for all players to have the same gun
+    //private void ChangeGun(GUNTYPE gunType)
+    //{
+
+    //    if (NetworkManager.Singleton == null)
+    //        return;
+
+    //    GunReferenceContainer refContainer = null;
+    //    foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClients.Values)
+    //    {
+    //        if (client.PlayerObject == null)    
+    //            Debug.Log("PLAYER NULL");
+
+    //        if (client.PlayerObject.TryGetComponent<NetworkWeaponContainer>(out NetworkWeaponContainer container))
+    //        {
+
+    //            if (container == null)
+    //                Debug.Log("IDK WHY NULL");
+    //            container.ToggleGunVisibility(gunType);
+    //        }
+
+    //        if (refContainer == null)
+    //            refContainer = container.GetGunContainer(gunType);
+    //    }
+
+    //    onChangedGun?.Invoke(refContainer.gunData.type);
+
+
+    //    //onChangedGun?.Invoke(refContainer);
+
+    //}
+
+
+    ////temp cos i got no menu manager yet so ye
+    //private IEnumerator TemporaryWaitingForClients()
+    //{
+    //    float pollingCount = 10;
+    //    float pollTimer = 0;
+    //    int requiredClient = TEMPORARY_GetPlayerRef.TotalClientsRequired;
+
+
+    //    while (pollTimer < pollingCount) 
+    //    {
+    //        if (NetworkManager.Singleton != null)
+    //        {
+    //            if (requiredClient == NetworkManager.Singleton.ConnectedClients.Count)
+    //                break;
+    //        }
+    //        pollTimer += Time.deltaTime;
+    //        yield return null;
+    //    }
+
+    //    currentType = GUNTYPE.AK47;
+    //    ChangeGun(startingType);
+
+    //}
+
+
+
+    ////Currently, this is set up for all players to have the same gun
+    //private void ChangeGun(GUNTYPE gunType)
+    //{
+
+    //    if (NetworkManager.Singleton == null)
+    //        return;
+
+    //    GunReferenceContainer refContainer = null;
+    //    foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClients.Values)
+    //    {
+    //        if (client.PlayerObject == null)
+    //            Debug.Log("PLAYER NULL");
+
+    //        if (client.PlayerObject.TryGetComponent<NetworkWeaponContainer>(out NetworkWeaponContainer container)){
+
+    //            if (container == null)
+    //                Debug.Log("IDK WHY NULL");
+    //            container.ToggleGunVisibility(gunType); 
+    //        }
+
+    //        if (refContainer == null)
+    //            refContainer = container.GetGunContainer(gunType); 
+    //    }
+
+    //    onChangedGun?.Invoke(refContainer.gunData.type);
+
+
+    //    //onChangedGun?.Invoke(refContainer);
+
+    //}
 
 
 

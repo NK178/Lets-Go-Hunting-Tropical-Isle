@@ -51,6 +51,7 @@ public class CarManager : NetworkBehaviour
     //}
 
 
+
     public override void OnNetworkSpawn()
     {
 
@@ -59,33 +60,50 @@ public class CarManager : NetworkBehaviour
         {
             return;
         }
+        GameManager.onAllPlayersSpawned += OnPlayersSpawned;
 
+        //NetworkPlayerSpawner.onAllPlayersSpawned += OnPlayersSpawned; 
 
-        StartCoroutine(WaitForPlayersCoroutine());
+        //StartCoroutine(WaitForPlayersCoroutine());
     }
 
-
-    // 16/10 Ngl i shld move this to section manager or smth 
-    private IEnumerator WaitForPlayersCoroutine()
+    private void OnDisable()
     {
-        ////For now Ill hardcode it to 2 players (ignoring solo gameplay for now) 
-        //int targetPlayerCount = 1;
+        GameManager.onAllPlayersSpawned -= OnPlayersSpawned;
+        //NetworkPlayerSpawner.onAllPlayersSpawned -= OnPlayersSpawned;
+    }
 
-        int targetPlayerCount = TEMPORARY_GetPlayerRef.TotalClientsRequired;
-
-        while (GameObject.FindGameObjectsWithTag("Player").Length < targetPlayerCount)
-        {
-            yield return new WaitForSeconds(0.2f); 
-        }
-        yield return null;
-        Debug.Log("[Car Initializer] All players detected! Beginning seat parenting...");
-
-        //For now hardcode host as driver 
-
+    private void OnPlayersSpawned()
+    {
         SwitchCarMode(CARMODE.PLAYER_DRIVE);
 
-
     }
+
+    //// 16/10 Ngl i shld move this to section manager or smth 
+    //private IEnumerator WaitForPlayersCoroutine()
+    //{
+    //    ////For now Ill hardcode it to 2 players (ignoring solo gameplay for now) 
+    //    //int targetPlayerCount = 1;
+
+    //    float persistentTime = 0f;
+
+
+
+    //    int targetPlayerCount = GameManager.In
+
+    //    while (GameObject.FindGameObjectsWithTag("Player").Length < targetPlayerCount)
+    //    {
+    //        yield return new WaitForSeconds(0.2f); 
+    //    }
+    //    yield return null;
+    //    Debug.Log("[Car Initializer] All players detected! Beginning seat parenting...");
+
+    //    //For now hardcode host as driver 
+
+    //    SwitchCarMode(CARMODE.PLAYER_DRIVE);
+
+
+    //}
 
     // Update is called once per frame
     void Update()

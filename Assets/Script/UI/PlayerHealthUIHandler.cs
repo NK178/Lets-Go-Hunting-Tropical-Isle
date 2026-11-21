@@ -24,11 +24,18 @@ public class PlayerHealthUIHandler : MonoBehaviour
     private void OnEnable()
     {
         UIEventBus.onHealthChanged += OnHealthChanged;
+        GameManager.onAllPlayersSpawned += OnPlayersSpawned;
+        //NetworkPlayerSpawner.onAllPlayersSpawned += OnPlayersSpawned;
+
     }
 
     private void OnDisable()
     {
         UIEventBus.onHealthChanged -= OnHealthChanged;
+        GameManager.onAllPlayersSpawned -= OnPlayersSpawned;
+
+        //NetworkPlayerSpawner.onAllPlayersSpawned -= OnPlayersSpawned;
+
     }
 
 
@@ -43,50 +50,70 @@ public class PlayerHealthUIHandler : MonoBehaviour
         otherBase.gameObject.SetActive(false);
 
 
-        StartCoroutine(TemporarySyncClientsCoroutine(10f));
+        //StartCoroutine(TemporarySyncClientsCoroutine(10f));
 
     }
 
-    private IEnumerator TemporarySyncClientsCoroutine(float time)
+    private void OnPlayersSpawned()
     {
-        float timer = 0f;
-        int neededPlayerCounts = TEMPORARY_GetPlayerRef.TotalClientsRequired;
-        bool isPlayersConnected = false; 
-
-        while (timer < time)
+        if (GameManager.Instance.TotalPlayerCount == 2)
         {
-            if (NetworkManager.Singleton != null)
-            {
-                if (NetworkManager.Singleton.ConnectedClients.Count == neededPlayerCounts)
-                {
-                    isPlayersConnected = true; 
-                }
-            }
+            otherBase.gameObject.SetActive(true);
+            ownerBase.gameObject.SetActive(true);
 
+            otherBase.anchoredPosition = rightSideAnchoredPos;
+            ownerBase.anchoredPosition = new Vector2(rightSideAnchoredPos.x - healthBarOffsetLeft, rightSideAnchoredPos.y);
+            //Client 
+        }
+        //Single 
+        else
+        {
+            ownerBase.gameObject.SetActive(true);
+            otherBase.gameObject.SetActive(false);
 
-            if (isPlayersConnected)
-            {
-                //Multiplayer 
-                if (neededPlayerCounts == 2)
-                {
-                    otherBase.gameObject.SetActive(true);
-                    ownerBase.gameObject.SetActive(true);
-
-                    otherBase.anchoredPosition = rightSideAnchoredPos;
-                    ownerBase.anchoredPosition = new Vector2(rightSideAnchoredPos.x - healthBarOffsetLeft, rightSideAnchoredPos.y);
-                    //Client 
-                }
-                //Single 
-                else
-                {
-                    ownerBase.gameObject.SetActive(true);
-                    otherBase.gameObject.SetActive(false);
-
-                }
-            }
-            yield return null; 
         }
     }
+
+    //private IEnumerator TemporarySyncClientsCoroutine(float time)
+    //{
+    //    float timer = 0f;
+    //    int neededPlayerCounts = TEMPORARY_GetPlayerRef.TotalClientsRequired;
+    //    bool isPlayersConnected = false; 
+
+    //    while (timer < time)
+    //    {
+    //        if (NetworkManager.Singleton != null)
+    //        {
+    //            if (NetworkManager.Singleton.ConnectedClients.Count == neededPlayerCounts)
+    //            {
+    //                isPlayersConnected = true; 
+    //            }
+    //        }
+
+
+    //        if (isPlayersConnected)
+    //        {
+    //            //Multiplayer 
+    //            if (neededPlayerCounts == 2)
+    //            {
+    //                otherBase.gameObject.SetActive(true);
+    //                ownerBase.gameObject.SetActive(true);
+
+    //                otherBase.anchoredPosition = rightSideAnchoredPos;
+    //                ownerBase.anchoredPosition = new Vector2(rightSideAnchoredPos.x - healthBarOffsetLeft, rightSideAnchoredPos.y);
+    //                //Client 
+    //            }
+    //            //Single 
+    //            else
+    //            {
+    //                ownerBase.gameObject.SetActive(true);
+    //                otherBase.gameObject.SetActive(false);
+
+    //            }
+    //        }
+    //        yield return null; 
+    //    }
+    //}
 
     // Update is called once per frame
     void Update()

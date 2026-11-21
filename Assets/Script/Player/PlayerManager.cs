@@ -48,17 +48,52 @@ public class PlayerManager : NetworkBehaviour
 
     }
 
-
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
 
-        if (!IsOwner)
-            return; 
+        if (GameManager.Instance != null)
+            GameManager.Instance.RegisterPlayer(OwnerClientId, gameObject);
 
-        if (CameraController.Instance != null) {
+        if (!IsOwner)
+            return;
+
+        if (CameraController.Instance != null)
+        {
             CinemachineCamera cam = playerHead.GetComponentInChildren<CinemachineCamera>();
             CameraController.Instance.RegisterPlayerFPCamera(cam);
+        }
+    }
+
+
+
+    //public override void OnNetworkSpawn()
+    //{
+    //    base.OnNetworkSpawn();
+
+    //    //if (!IsOwner)
+    //    //    return; 
+
+    //    if (CameraController.Instance != null) {
+    //        CinemachineCamera cam = playerHead.GetComponentInChildren<CinemachineCamera>();
+
+    //        if (cam == null)
+    //            Debug.Log("CAM NULL");
+    //        CameraController.Instance.RegisterPlayerFPCamera(cam);
+    //    }
+
+    //    if (GameManager.Instance != null)
+    //    {
+    //        GameManager.Instance.RegisterPlayer(OwnerClientId, gameObject);
+    //    }
+    //}
+
+    public override void OnNetworkDespawn()
+    {
+        base.OnNetworkDespawn();
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.UnregisterPlayer(OwnerClientId, gameObject);
         }
     }
 

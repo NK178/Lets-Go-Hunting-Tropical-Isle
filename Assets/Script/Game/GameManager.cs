@@ -1,8 +1,10 @@
 using NUnit.Framework;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using Unity.Cinemachine;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -34,7 +36,12 @@ public class GameManager : MonoBehaviour
 
     public static GameManager Instance { get; private set; }
 
+    //public event Action onAllPlayersSpawned; 
+    public int TotalPlayerCount = 1; 
     public Dictionary<CLIENT_TYPE, GameObject> playersReference = new Dictionary<CLIENT_TYPE, GameObject>();
+
+    public static event Action onAllPlayersSpawned;
+
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticState()
@@ -49,16 +56,23 @@ public class GameManager : MonoBehaviour
             DontDestroyOnLoad(gameObject);
         }
         else
-            Destroy(gameObject); 
+            Destroy(gameObject);
+
+        if (PersistentClientDataHandler.Instance != null)
+            TotalPlayerCount = PersistentClientDataHandler.Instance.RequiredPlayerCount;
+
+        Debug.Log($"GMCOUNT: {TotalPlayerCount} REQ: {PersistentClientDataHandler.Instance.RequiredPlayerCount}");
+
+        if (NetworkManager.Singleton.IsServer)
+        {
+            StartCoroutine(SetUpNetworkObjectsCoroutine(10f));
+        }
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        if (!NetworkManager.Singleton.IsServer)
-            return; 
 
-        StartCoroutine(SetUpNetworkObjectsCoroutine(10f));
     }
 
     // Update is called once per frame
@@ -83,6 +97,7 @@ public class GameManager : MonoBehaviour
             {
                 Debug.Log("Spawn ALL GGOGOGOG");
 
+                //Will move this away if i put game manager in main menu else idk shld be fine 
                 networkPlayerSpawner.SpawnNetworkObjects();
                 yield break;
             }
@@ -91,76 +106,61 @@ public class GameManager : MonoBehaviour
         }
     }
 
-
-    //private IEnumerator PollingForPlayerReferences(float pollTime)
-    //{
-    //    float timer = 0f;
-    //    while (timer < pollTime)
-    //    {
-    //        timer += Time.deltaTime;
-
-    //        //if (PersistentClientDataHandler.Instance == null)
-    //        //    Debug.Log("THE THING IS NULL");
-    //        //else
-    //        //    Debug.Log("THE THING IS NOT NULL");
-
-    //        if (PersistentClientDataHandler.Instance != null || NetworkManager.Singleton != null)
-    //        {
-    //            Debug.Log("CALLING");
-    //            if (PersistentClientDataHandler.Instance.IsRequiredPlayerCountReached())
-    //            {
-    //                Debug.Log("FINALL GO");
-
-    //                networkPlayerSpawner.SpawnNetworkObjects();
-    //                yield break;
-    //            }
-    //        }
-    //        yield return null;
-    //    }
-    //}
-
-
-
-    //private IEnumerator PollingForPlayerReferences(float pollTime)
-    //{
-    //    float timer = 0f; 
-    //    while (timer < pollTime)
-    //    {
-    //        timer += Time.deltaTime;
-    //        if (PersistentClientDataHandler.Instance != null || NetworkManager.Singleton != null)
-    //        {
-    //            if (PersistentClientDataHandler.Instance.playerSessionData.Count == TEMPORARY_GetPlayerRef.TotalClientsRequired)
-    //            {
-    //                if (NetworkManager.Singleton.IsServer)
-    //                {  
-    //                    StorePlayerReferences();
-    //                }
-
-    //                yield break;
-    //            }
-    //        }
-    //        yield return null; 
-    //    }
-    //}
-
-    private void StorePlayerReferences()
+    public void RegisterPlayer(ulong ownerId, GameObject playerObject)
     {
-        foreach (ulong clientId in PersistentClientDataHandler.Instance.playerSessionData.Keys)
-        {
-            if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient value))
-            {
-                GameObject player = value.PlayerObject.gameObject;
-                CLIENT_TYPE clientType = CLIENT_TYPE.HOST;
-                if (value.ClientId == 0)
-                    clientType = CLIENT_TYPE.HOST; 
-                else
-                    clientType = CLIENT_TYPE.CLIENT;
+        CLIENT_TYPE clientType = CLIENT_TYPE.HOST;
+        if (ownerId == NetworkManager.ServerClientId)
+            clientType = CLIENT_TYPE.HOST;
+        else
+            clientType = CLIENT_TYPE.CLIENT;
 
-                playersReference.Add(clientType, player);
-                
-            }
+        if (!playersReference.TryGetValue(clientType, out GameObject value))
+        {
+            playersReference.Add(clientType, playerObject);
+        }
+        CheckReady();
+    }
+
+    public void UnregisterPlayer(ulong ownerId, GameObject playerObject)
+    {
+        CLIENT_TYPE clientType = CLIENT_TYPE.HOST;
+        if (ownerId == NetworkManager.ServerClientId)
+            clientType = CLIENT_TYPE.HOST;
+        else
+            clientType = CLIENT_TYPE.CLIENT;
+
+        if (playersReference.TryGetValue(clientType, out GameObject value))
+        {
+            playersReference.Remove(clientType);
         }
     }
+
+    private void CheckReady()
+    {
+        if (playersReference.Count == TotalPlayerCount)
+        {
+            Debug.Log("READY PLS PROCEED " + TotalPlayerCount + " " + playersReference.Count);
+            onAllPlayersSpawned?.Invoke();
+        }
+    }
+    //private void StorePlayerReferences()
+    //{
+    //    foreach (ulong clientId in PersistentClientDataHandler.Instance.playerSessionData.Keys)
+    //    {
+    //        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient value))
+    //        {
+    //            GameObject player = value.PlayerObject.gameObject;
+    //            CLIENT_TYPE clientType = CLIENT_TYPE.HOST;
+    //            if (value.ClientId == 0)
+    //                clientType = CLIENT_TYPE.HOST; 
+    //            else
+    //                clientType = CLIENT_TYPE.CLIENT;
+
+    //            playersReference.Add(clientType, player);
+
+    //        }
+    //    }
+    //}
 
     //Security method if its a single player instead of multiplayer 
     public GameObject GetPlayer(CLIENT_TYPE clientType)

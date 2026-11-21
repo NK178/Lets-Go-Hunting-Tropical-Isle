@@ -117,14 +117,13 @@ public class CarCombatManager : NetworkBehaviour
         {
             Vector3 finalPosition = targetPosition.transform.localPosition;
 
-            if (TEMPORARY_GetPlayerRef.TotalClientsRequired == 2)
+            if (GameManager.Instance.TotalPlayerCount == 2)
             {
                 finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * playerSideBySideOffset;
 
                 if (IsServer)
                     finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * -playerSideBySideOffset;
             }
-
 
             netTransform.Teleport(finalPosition, targetPosition.transform.localRotation, playerReference.transform.localScale);
 

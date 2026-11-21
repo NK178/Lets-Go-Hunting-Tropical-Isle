@@ -3,14 +3,17 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using System;
+using Unity.VisualScripting;
 
 
 /// <summary>
 /// Ngl can consider merging this class to somewhere but idk 
 /// Cld consider merging this to game manager 
+/// 
+/// MIGHT NOT NEED THIS ACTUALLY HMMMMM 
 /// </summary>
-public class NetworkPlayerSpawner : MonoBehaviour
+public class NetworkPlayerSpawner : NetworkBehaviour
 {
     [Header("Spawned Items")]
     [SerializeField] private GameObject vehicle;
@@ -20,16 +23,33 @@ public class NetworkPlayerSpawner : MonoBehaviour
     [SerializeField] private Vector3 vehicleLocation;
 
     [Header("Debug")]
-    [SerializeField] private bool debugShouldDisable; 
+    [SerializeField] private bool debugShouldDisable;
 
 
+    //public static event Action onAllPlayersSpawned;
+
+
+    //private void OnEnable()
+    //{
+    //    //if (NetworkManager.Singleton == null || NetworkManager.Singleton.SceneManager == null)
+    //    //    return; 
+    //    //NetworkManager.Singleton.SceneManager.OnLoadEventCompleted += OnLoadCompleted; 
+
+    //}
 
     private void OnEnable()
     {
-        //if (NetworkManager.Singleton == null || NetworkManager.Singleton.SceneManager == null)
-        //    return; 
-        //NetworkManager.Singleton.SceneManager.OnLoadEventCompleted += OnLoadCompleted; 
+        //NetworkManager.Singleton.OnServerStarted += OnHostJoined;
+        //NetworkManager.Singleton.OnClientStarted += OnClientJoined;
     }
+
+    private void OnDisable()
+    {
+        //NetworkManager.Singleton.OnServerStarted += OnHostJoined;
+        //NetworkManager.Singleton.OnClientStarted += OnClientJoined;
+
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -56,5 +76,27 @@ public class NetworkPlayerSpawner : MonoBehaviour
         GameObject vehicleInstance = Instantiate(vehicle, vehicleLocation, Quaternion.identity);
         NetworkObject netObj = vehicleInstance.GetComponent<NetworkObject>();
         netObj.Spawn();
+
+        //InvokeActionRpc();
     }
+
+    //private void OnHostJoined()
+    //{
+    //    //for single player check 
+    //    if (NetworkManager.Singleton.ConnectedClients.Count == GameManager.Instance.TotalPlayerCount)
+    //        InvokeActionRpc();
+    //}
+
+    //private void OnClientJoined()
+    //{
+    //    //for multi player check
+    //    if (NetworkManager.Singleton.ConnectedClients.Count == GameManager.Instance.TotalPlayerCount)
+    //        InvokeActionRpc();
+    //}
+
+    //[Rpc(SendTo.Everyone)]
+    //private void InvokeActionRpc()
+    //{
+    //    onAllPlayersSpawned?.Invoke();
+    //}
 }

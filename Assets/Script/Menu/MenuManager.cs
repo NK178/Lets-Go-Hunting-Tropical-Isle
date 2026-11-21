@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using TMPro;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -207,6 +208,8 @@ public class MenuManager : MonoBehaviour
 
     private void OnStartGame()
     {
+        if (!NetworkManager.Singleton.IsHost)
+            return; 
         Debug.Log("START GAME");
         StartGame();
     }
