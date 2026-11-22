@@ -101,29 +101,29 @@ public class GameManager : MonoBehaviour
     }
 
 
-    private IEnumerator SetUpNetworkObjectsCoroutine(float pollTime)
-    {
-        float timer = 0f;
-        while (timer < pollTime)
-        {
-            timer += Time.deltaTime;
+    //private IEnumerator SetUpNetworkObjectsCoroutine(float pollTime)
+    //{
+    //    float timer = 0f;
+    //    while (timer < pollTime)
+    //    {
+    //        timer += Time.deltaTime;
 
-            if (PersistentClientDataHandler.Instance == null || NetworkManager.Singleton == null)
-                yield return null;
+    //        if (PersistentClientDataHandler.Instance == null || NetworkManager.Singleton == null)
+    //            yield return null;
 
-            int requiredPlayerCount = PersistentClientDataHandler.Instance.RequiredPlayerCount;
-            if (requiredPlayerCount == NetworkManager.Singleton.ConnectedClientsList.Count)
-            {
-                Debug.Log("Spawn ALL GGOGOGOG");
+    //        int requiredPlayerCount = PersistentClientDataHandler.Instance.RequiredPlayerCount;
+    //        if (requiredPlayerCount == NetworkManager.Singleton.ConnectedClientsList.Count)
+    //        {
+    //            Debug.Log("Spawn ALL GGOGOGOG");
 
-                //Will move this away if i put game manager in main menu else idk shld be fine 
-                networkPlayerSpawner.SpawnNetworkObjects();
-                yield break;
-            }
+    //            //Will move this away if i put game manager in main menu else idk shld be fine 
+    //            networkPlayerSpawner.SpawnNetworkObjects();
+    //            yield break;
+    //        }
 
-            yield return null;
-        }
-    }
+    //        yield return null;
+    //    }
+    //}
 
     public void RegisterPlayer(ulong ownerId, GameObject playerObject)
     {
@@ -169,14 +169,25 @@ public class GameManager : MonoBehaviour
 
     private void CheckReady()
     {
-        if (readyFired || playersReference.Count < TotalPlayerCount) return;
+        if (readyFired || playersReference.Count < TotalPlayerCount) 
+            return;
+
         readyFired = true;
         StartCoroutine(FireReadyNextFrame());
     }
 
     private IEnumerator FireReadyNextFrame()
     {
-        yield return null;   // the last spawn call has finished by now
+        //Alhamdulillah god gave me everything 
+        //Ultra safety check this one line saves the entire code 
+        yield return null;
+
+        foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClients.Values)
+        {
+            if (client.PlayerObject == null)
+                Debug.Log("<color=red> PLAYER OBJECT IS NULL </color>");
+        }
+
         Debug.Log("READY PLS PROCEED " + TotalPlayerCount + " " + playersReference.Count);
         onAllPlayersSpawned?.Invoke();
     }
