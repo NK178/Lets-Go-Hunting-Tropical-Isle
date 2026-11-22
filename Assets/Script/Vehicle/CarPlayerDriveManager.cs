@@ -9,9 +9,9 @@ using UnityEngine;
 
 public class CarPlayerDriveManager : NetworkBehaviour
 {
-    public float enginePower = 2000.0f; 
-    public float turnSpeed = 25.0f; 
-    public float turnSmoothness = 5.0f; 
+    public float enginePower = 2000.0f;
+    public float turnSpeed = 25.0f;
+    public float turnSmoothness = 5.0f;
 
     private float currentTurnAngle = 0.0f;
 
@@ -21,8 +21,8 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     [Header("References")]
     [SerializeField] private CarDataReference carPartReference;
-    [SerializeField] private GameObject playerDrivePosition; 
-    [SerializeField] private GameObject playerPassengerPosition; 
+    [SerializeField] private GameObject playerDrivePosition;
+    [SerializeField] private GameObject playerPassengerPosition;
 
     [Header("Transition Settings")]
     [SerializeField] private float transitionDuration;
@@ -32,8 +32,8 @@ public class CarPlayerDriveManager : NetworkBehaviour
     [SerializeField] private bool shouldHostBeDriverFirst;
 
     [Header("Fatigue Settings")]
-    [SerializeField] private float maxFatigue = 100f; 
-    [SerializeField] private float fatigueDrainRateInSeconds = 5f; 
+    [SerializeField] private float maxFatigue = 100f;
+    [SerializeField] private float fatigueDrainRateInSeconds = 5f;
 
     [Header("Debug")]
     [SerializeField] private bool debugIsDrivingEnabled;
@@ -57,7 +57,9 @@ public class CarPlayerDriveManager : NetworkBehaviour
         InputManager.onMove += OnMove;
         CarManager.onCarModeChanged += OnCarModeChanged;
 
-        GameManager.onAllPlayersSpawned += GetPlayerReference; 
+        GameManager.onAllPlayersSpawned += GetPlayerReference;
+        //NetworkPlayerSpawner.onAllPlayersSpawned += GetPlayerReference;
+
     }
 
     private void OnDisable()
@@ -97,7 +99,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
             carPartReference.rb.interpolation = RigidbodyInterpolation.Interpolate;
             isHostDriving.Value = shouldHostBeDriverFirst;
         }
-       
+
     }
 
     void Start()
@@ -116,7 +118,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
         //}
     }
 
-    [SerializeField] private float steerRate = 90f; 
+    [SerializeField] private float steerRate = 90f;
     [SerializeField] private float maxSpeedForSteering = 25f;
     //[SerializeField] private AnimationCurve steerAngleBySpeed; // optional
     private NetworkVariable<Vector3> switchVelocity = new(); // server writes
@@ -140,13 +142,13 @@ public class CarPlayerDriveManager : NetworkBehaviour
         //Debug.Log("STARTING VEL: " + startingVelocityOnSwitch + " ACTUAL VEL: " + carPartReference.rb.linearVelocity);
 
         if (!IsOwner || carModeRef != CARMODE.PLAYER_DRIVE)
-            return; 
+            return;
 
         carPartReference.steeringWheel.transform.localEulerAngles = new Vector3(0, 0, -currentTurnAngle * 3);
 
         // 14/11 make this serialized sometime
         float maxSteerAngle = 35f;
-        float minSteerAngle = 8f; 
+        float minSteerAngle = 8f;
 
         float forwardSpeed = Vector3.Dot(carPartReference.rb.linearVelocity, carPartReference.rb.transform.forward);
         float speedFactor = Mathf.Clamp01(Mathf.Abs(forwardSpeed) / maxSpeedForSteering);
@@ -405,7 +407,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
     private IEnumerator StartFatigueCoroutine(float fatigueTime)
     {
         float time = 0f;
-        float startFatigue = 0f; 
+        float startFatigue = 0f;
 
         while (time < fatigueTime)
         {
@@ -418,13 +420,13 @@ public class CarPlayerDriveManager : NetworkBehaviour
             {
                 currentFatigue = 100f;
                 onDriverFatigueChanged?.Invoke(currentFatigue);
-                yield break; 
+                yield break;
             }
             yield return null;
         }
 
         currentFatigue = 100f;
-        onDriverFatigueChanged?.Invoke(currentFatigue); 
+        onDriverFatigueChanged?.Invoke(currentFatigue);
     }
 
     public override void OnLostOwnership()
@@ -479,12 +481,45 @@ public class CarPlayerDriveManager : NetworkBehaviour
     //    ParentPlayersToCarRpc();
     //}
 
+    //[Rpc(SendTo.Server)]
+    //private void AssignPlayerSeatsRpc()
+    //{
+    //    //need to be server for parenting
+    //    foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
+    //    {
+    //        if (client == null)
+    //            Debug.Log("CLIENT NULL");
+
+    //        if (client.PlayerObject == null)
+    //            Debug.Log("PLAYER OBEJCT NULL");
+
+    //        client.PlayerObject.TrySetParent(transform);
+
+    //    }
+
+    //    SeatPlayersRpc(OwnerClientId);
+    //}
+
     [Rpc(SendTo.Server)]
     private void AssignPlayerSeatsRpc()
     {
-        //need to be server for parenting
+        bool allReady = true;
+
         foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
+        {
+            if (client.PlayerObject == null)
+            {
+                allReady = false;
+                continue;
+            }
             client.PlayerObject.TrySetParent(transform);
+        }
+
+        if (!allReady)
+        {
+            Debug.Log("Seating skipped, players not spawned yet");
+            return;                       // the call after the ready event will do it
+        }
 
         SeatPlayersRpc(OwnerClientId);
     }
@@ -492,14 +527,48 @@ public class CarPlayerDriveManager : NetworkBehaviour
     [Rpc(SendTo.ClientsAndHost)]
     private void SeatPlayersRpc(ulong driverClientId)
     {
-        bool amIDriver = false;
-        if (NetworkManager.LocalClientId == driverClientId)
-            amIDriver = true;
-        Transform seat = playerDrivePosition.transform;
-        if (!amIDriver)
-            seat = playerPassengerPosition.transform; 
-        TeleportPlayerToSeat(playerReference, seat);
+        StartCoroutine(SeatLocalPlayer(driverClientId));
     }
+
+    private IEnumerator SeatLocalPlayer(ulong driverClientId)
+    {
+        float timeout = 5f;
+
+        NetworkObject player = null;
+        while (player == null && timeout > 0f)
+        {
+            player = NetworkManager.LocalClient?.PlayerObject;
+            timeout -= Time.deltaTime;
+            yield return null;
+        }
+        if (player == null) yield break;
+
+        // wait until the parent change has reached this machine
+        while (player.transform.parent != transform && timeout > 0f)
+        {
+            timeout -= Time.deltaTime;
+            yield return null;
+        }
+
+        Transform seat = NetworkManager.LocalClientId == driverClientId
+            ? playerDrivePosition.transform
+            : playerPassengerPosition.transform;
+
+        TeleportPlayerToSeat(player.gameObject, seat);
+    }
+
+
+    //[Rpc(SendTo.ClientsAndHost)]
+    //private void SeatPlayersRpc(ulong driverClientId)
+    //{
+    //    bool amIDriver = false;
+    //    if (NetworkManager.LocalClientId == driverClientId)
+    //        amIDriver = true;
+    //    Transform seat = playerDrivePosition.transform;
+    //    if (!amIDriver)
+    //        seat = playerPassengerPosition.transform; 
+    //    TeleportPlayerToSeat(playerReference, seat);
+    //}
 
     ////Apparenlty only server can do this 
     //[Rpc(SendTo.Server)]
@@ -551,7 +620,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
     private IEnumerator SearchForPlayerCoroutine()
     {
 
-        bool isPlayerFound = false; 
+        bool isPlayerFound = false;
 
         while (!isPlayerFound)
         {
@@ -561,10 +630,10 @@ public class CarPlayerDriveManager : NetworkBehaviour
                 {
                     playerReference = NetworkManager.Singleton.LocalClient.PlayerObject.gameObject;
                     Debug.Log("Found local player: " + playerReference.name);
-                    isPlayerFound = true; 
+                    isPlayerFound = true;
                 }
             }
-            yield return null; 
+            yield return null;
         }
     }
 

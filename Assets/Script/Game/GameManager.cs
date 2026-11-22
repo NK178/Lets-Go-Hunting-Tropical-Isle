@@ -127,6 +127,8 @@ public class GameManager : MonoBehaviour
 
     public void RegisterPlayer(ulong ownerId, GameObject playerObject)
     {
+        Debug.Log("HOST " + NetworkManager.Singleton.IsServer);
+
         CLIENT_TYPE clientType = CLIENT_TYPE.HOST;
         if (ownerId == NetworkManager.ServerClientId)
             clientType = CLIENT_TYPE.HOST;
@@ -154,14 +156,31 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    //private void CheckReady()
+    //{
+    //    if (playersReference.Count == TotalPlayerCount)
+    //    {
+    //        Debug.Log("READY PLS PROCEED " + TotalPlayerCount + " " + playersReference.Count);
+    //        onAllPlayersSpawned?.Invoke();
+    //    }
+    //}
+
+    private bool readyFired;
+
     private void CheckReady()
     {
-        if (playersReference.Count == TotalPlayerCount)
-        {
-            Debug.Log("READY PLS PROCEED " + TotalPlayerCount + " " + playersReference.Count);
-            onAllPlayersSpawned?.Invoke();
-        }
+        if (readyFired || playersReference.Count < TotalPlayerCount) return;
+        readyFired = true;
+        StartCoroutine(FireReadyNextFrame());
     }
+
+    private IEnumerator FireReadyNextFrame()
+    {
+        yield return null;   // the last spawn call has finished by now
+        Debug.Log("READY PLS PROCEED " + TotalPlayerCount + " " + playersReference.Count);
+        onAllPlayersSpawned?.Invoke();
+    }
+
     //private void StorePlayerReferences()
     //{
     //    foreach (ulong clientId in PersistentClientDataHandler.Instance.playerSessionData.Keys)
