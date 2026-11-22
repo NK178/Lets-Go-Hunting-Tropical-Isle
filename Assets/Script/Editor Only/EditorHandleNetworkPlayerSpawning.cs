@@ -1,15 +1,19 @@
 
+
+/// <summary>
+/// 
+/// 22/11 I CAN MOVE THIS TO THE TEMP NETWORK SPAWNER INSTEAD 
+/// editor hanlder to help me deal with main menu to network disbaling of the network manager 
+/// 
+/// </summary>
+
+
 #if UNITY_EDITOR
 
 using Unity.Netcode;
 using UnityEngine;
 
 
-/// <summary>
-/// 
-/// editor hanlder to help me deal with main menu to network disbaling of the network manager 
-/// 
-/// </summary>
 public class EditorHandleNetworkPlayerSpawning : MonoBehaviour
 {
 
@@ -17,40 +21,20 @@ public class EditorHandleNetworkPlayerSpawning : MonoBehaviour
 
     private void Awake()
     {
+        //basically sort between either running debug on game scene directly 
         bool sessionRunning = false;
         foreach (var nm in FindObjectsByType<NetworkManager>(FindObjectsSortMode.None))
         {
             if (nm.IsListening) { sessionRunning = true; break; }
         }
 
-        if (!sessionRunning) return;   // started directly in this scene, so keep the test tools
+        if (!sessionRunning) 
+            return;   
 
-        // Came from the menu: shut the test tools off
-        networkSpawner.DisableTempSpawner();   // hides the UI
-        networkSpawner.enabled = false;        // stops Start() from wiring up the buttons
+        networkSpawner.DisableTempSpawner();  
+        networkSpawner.enabled = false;       
         Destroy(gameObject);
     }
-
-
-
-    //private void Awake()
-    //{
-    //    var managers = FindObjectsByType<NetworkManager>(FindObjectsSortMode.None);
-
-    //    //To prevnet multi managers 
-    //    if (managers.Length == 1)
-    //    {
-    //        return;
-    //    }
-    //    Debug.Log("DESTROY");
-
-    //    networkSpawner.DisableTempSpawner();
-    //    Destroy(networkSpawner);
-    //    Destroy(gameObject);
-
-
-    //}
-
 
 }
 

@@ -77,9 +77,35 @@ public class NetworkPlayerSpawner : NetworkBehaviour
             player.GetComponent<NetworkObject>().SpawnAsPlayerObject(client.ClientId);
         }
 
-
-
         //InvokeActionRpc();
+    }
+    //For the debug version 
+
+    public void DebugSpawnHostAndCar()
+    {
+        GameObject vehicleInstance = Instantiate(vehicle, vehicleLocation, Quaternion.identity);
+        NetworkObject netObj = vehicleInstance.GetComponent<NetworkObject>();
+        netObj.Spawn();
+
+        foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+        {
+            if (client.ClientId != NetworkManager.ServerClientId)
+                continue; 
+            var player = Instantiate(playerPrefab);
+            player.GetComponent<NetworkObject>().SpawnAsPlayerObject(client.ClientId);
+        }
+    }
+
+    public void DebugSpawnClient()
+    {
+
+        foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+        {
+            if (client.ClientId == NetworkManager.ServerClientId)
+                continue;
+            var player = Instantiate(playerPrefab);
+            player.GetComponent<NetworkObject>().SpawnAsPlayerObject(client.ClientId);
+        }
     }
 
     //private void OnHostJoined()
