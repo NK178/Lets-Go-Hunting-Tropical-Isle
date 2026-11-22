@@ -24,17 +24,17 @@ public class PlayerHealthUIHandler : MonoBehaviour
     private void OnEnable()
     {
         UIEventBus.onHealthChanged += OnHealthChanged;
-        GameManager.onAllPlayersSpawned += OnPlayersSpawned;
-        //NetworkPlayerSpawner.onAllPlayersSpawned += OnPlayersSpawned;
+        //GameManager.onAllPlayersSpawned += OnPlayersSpawned;
+        NetworkPlayerSpawner.onAllPlayersSpawned += OnPlayersSpawned;
 
     }
 
     private void OnDisable()
     {
         UIEventBus.onHealthChanged -= OnHealthChanged;
-        GameManager.onAllPlayersSpawned -= OnPlayersSpawned;
+        //GameManager.onAllPlayersSpawned -= OnPlayersSpawned;
 
-        //NetworkPlayerSpawner.onAllPlayersSpawned -= OnPlayersSpawned;
+        NetworkPlayerSpawner.onAllPlayersSpawned -= OnPlayersSpawned;
 
     }
 

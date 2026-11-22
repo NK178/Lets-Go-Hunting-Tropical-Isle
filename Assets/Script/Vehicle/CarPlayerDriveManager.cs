@@ -57,7 +57,9 @@ public class CarPlayerDriveManager : NetworkBehaviour
         InputManager.onMove += OnMove;
         CarManager.onCarModeChanged += OnCarModeChanged;
 
-        GameManager.onAllPlayersSpawned += GetPlayerReference; 
+        //GameManager.onAllPlayersSpawned += GetPlayerReference; 
+        NetworkPlayerSpawner.onAllPlayersSpawned += GetPlayerReference;
+
     }
 
     private void OnDisable()
@@ -479,12 +481,45 @@ public class CarPlayerDriveManager : NetworkBehaviour
     //    ParentPlayersToCarRpc();
     //}
 
+    //[Rpc(SendTo.Server)]
+    //private void AssignPlayerSeatsRpc()
+    //{
+    //    //need to be server for parenting
+    //    foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
+    //    {
+    //        if (client == null)
+    //            Debug.Log("CLIENT NULL");
+
+    //        if (client.PlayerObject == null)
+    //            Debug.Log("PLAYER OBEJCT NULL");
+
+    //        client.PlayerObject.TrySetParent(transform);
+
+    //    }
+
+    //    SeatPlayersRpc(OwnerClientId);
+    //}
+
     [Rpc(SendTo.Server)]
     private void AssignPlayerSeatsRpc()
     {
-        //need to be server for parenting
+        bool allReady = true;
+
         foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
+        {
+            if (client.PlayerObject == null)
+            {
+                allReady = false;
+                continue;
+            }
             client.PlayerObject.TrySetParent(transform);
+        }
+
+        if (!allReady)
+        {
+            Debug.Log("Seating skipped, players not spawned yet");
+            return;                       // the call after the ready event will do it
+        }
 
         SeatPlayersRpc(OwnerClientId);
     }
@@ -492,14 +527,48 @@ public class CarPlayerDriveManager : NetworkBehaviour
     [Rpc(SendTo.ClientsAndHost)]
     private void SeatPlayersRpc(ulong driverClientId)
     {
-        bool amIDriver = false;
-        if (NetworkManager.LocalClientId == driverClientId)
-            amIDriver = true;
-        Transform seat = playerDrivePosition.transform;
-        if (!amIDriver)
-            seat = playerPassengerPosition.transform; 
-        TeleportPlayerToSeat(playerReference, seat);
+        StartCoroutine(SeatLocalPlayer(driverClientId));
     }
+
+    private IEnumerator SeatLocalPlayer(ulong driverClientId)
+    {
+        float timeout = 5f;
+
+        NetworkObject player = null;
+        while (player == null && timeout > 0f)
+        {
+            player = NetworkManager.LocalClient?.PlayerObject;
+            timeout -= Time.deltaTime;
+            yield return null;
+        }
+        if (player == null) yield break;
+
+        // wait until the parent change has reached this machine
+        while (player.transform.parent != transform && timeout > 0f)
+        {
+            timeout -= Time.deltaTime;
+            yield return null;
+        }
+
+        Transform seat = NetworkManager.LocalClientId == driverClientId
+            ? playerDrivePosition.transform
+            : playerPassengerPosition.transform;
+
+        TeleportPlayerToSeat(player.gameObject, seat);
+    }
+
+
+    //[Rpc(SendTo.ClientsAndHost)]
+    //private void SeatPlayersRpc(ulong driverClientId)
+    //{
+    //    bool amIDriver = false;
+    //    if (NetworkManager.LocalClientId == driverClientId)
+    //        amIDriver = true;
+    //    Transform seat = playerDrivePosition.transform;
+    //    if (!amIDriver)
+    //        seat = playerPassengerPosition.transform; 
+    //    TeleportPlayerToSeat(playerReference, seat);
+    //}
 
     ////Apparenlty only server can do this 
     //[Rpc(SendTo.Server)]

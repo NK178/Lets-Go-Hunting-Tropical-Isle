@@ -60,17 +60,17 @@ public class CarManager : NetworkBehaviour
         {
             return;
         }
-        GameManager.onAllPlayersSpawned += OnPlayersSpawned;
+        //GameManager.onAllPlayersSpawned += OnPlayersSpawned;
 
-        //NetworkPlayerSpawner.onAllPlayersSpawned += OnPlayersSpawned; 
+        NetworkPlayerSpawner.onAllPlayersSpawned += OnPlayersSpawned;
 
         //StartCoroutine(WaitForPlayersCoroutine());
     }
 
     private void OnDisable()
     {
-        GameManager.onAllPlayersSpawned -= OnPlayersSpawned;
-        //NetworkPlayerSpawner.onAllPlayersSpawned -= OnPlayersSpawned;
+        //GameManager.onAllPlayersSpawned -= OnPlayersSpawned;
+        NetworkPlayerSpawner.onAllPlayersSpawned -= OnPlayersSpawned;
     }
 
     private void OnPlayersSpawned()

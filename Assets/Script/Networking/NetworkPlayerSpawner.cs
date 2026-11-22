@@ -5,6 +5,7 @@ using Unity.Netcode;
 using UnityEngine;
 using System;
 using Unity.VisualScripting;
+using Unity.Cinemachine;
 
 
 /// <summary>
@@ -26,7 +27,7 @@ public class NetworkPlayerSpawner : NetworkBehaviour
     [SerializeField] private bool debugShouldDisable;
 
 
-    //public static event Action onAllPlayersSpawned;
+    public static event Action onAllPlayersSpawned;
 
 
     //private void OnEnable()
@@ -62,6 +63,40 @@ public class NetworkPlayerSpawner : NetworkBehaviour
         
     }
 
+
+
+    //public void SpawnNetworkObjects()
+    //{
+    //    if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsHost)
+    //        return;
+
+    //    foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+    //    {
+    //        if (client.ClientId != NetworkManager.ServerClientId)
+    //            return;
+    //        var player = Instantiate(playerPrefab);
+    //        player.GetComponent<NetworkObject>().SpawnAsPlayerObject(client.ClientId);
+    //        break; 
+    //    }
+
+    //    GameObject vehicleInstance = Instantiate(vehicle, vehicleLocation, Quaternion.identity);
+    //    NetworkObject netObj = vehicleInstance.GetComponent<NetworkObject>();
+    //    netObj.Spawn();
+
+    //    foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+    //    {
+    //        if (client.ClientId == NetworkManager.ServerClientId)
+    //            return; 
+    //        var player = Instantiate(playerPrefab);
+    //        player.GetComponent<NetworkObject>().SpawnAsPlayerObject(client.ClientId);
+    //        break; 
+    //    }
+
+
+
+    //}
+
+
     public void SpawnNetworkObjects()
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsHost)
@@ -76,10 +111,6 @@ public class NetworkPlayerSpawner : NetworkBehaviour
             var player = Instantiate(playerPrefab);
             player.GetComponent<NetworkObject>().SpawnAsPlayerObject(client.ClientId);
         }
-
-
-
-        //InvokeActionRpc();
     }
 
     //private void OnHostJoined()
@@ -96,9 +127,9 @@ public class NetworkPlayerSpawner : NetworkBehaviour
     //        InvokeActionRpc();
     //}
 
-    //[Rpc(SendTo.Everyone)]
-    //private void InvokeActionRpc()
-    //{
-    //    onAllPlayersSpawned?.Invoke();
-    //}
+    [Rpc(SendTo.Everyone)]
+    public void InvokeActionRpc()
+    {
+        onAllPlayersSpawned?.Invoke();
+    }
 }

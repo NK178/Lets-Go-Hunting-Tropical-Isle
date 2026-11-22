@@ -41,7 +41,7 @@ public class GameManager : MonoBehaviour
     public int TotalPlayerCount = 1; 
     public Dictionary<CLIENT_TYPE, GameObject> playersReference = new Dictionary<CLIENT_TYPE, GameObject>();
 
-    public static event Action onAllPlayersSpawned;
+    //public static event Action onAllPlayersSpawned;
 
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -159,7 +159,9 @@ public class GameManager : MonoBehaviour
         if (playersReference.Count == TotalPlayerCount)
         {
             Debug.Log("READY PLS PROCEED " + TotalPlayerCount + " " + playersReference.Count);
-            onAllPlayersSpawned?.Invoke();
+            //onAllPlayersSpawned?.Invoke();
+
+            networkPlayerSpawner.InvokeActionRpc();
         }
     }
     //private void StorePlayerReferences()
