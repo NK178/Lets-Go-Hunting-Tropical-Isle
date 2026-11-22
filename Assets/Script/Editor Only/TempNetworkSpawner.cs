@@ -1,7 +1,8 @@
 
-#if UNITY_EDITOR
 
+using System.Collections;
 using Unity.Netcode;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -19,35 +20,45 @@ public class TempNetworkSpawner : MonoBehaviour
     [SerializeField] private GameObject vehicle;
     [SerializeField] private GameObject UIContainer;
     [SerializeField] private Toggle IsSoloToggle;
+    [SerializeField] private Button m_StartHostButton;
+    [SerializeField] private Button m_StartClientButton;
 
     [Header("TO DELETE IF FROM MENU")]
+    [SerializeField] private NetworkManager networkManager;
+    [SerializeField] private DebugNetworkPlayerCountSyncer debugCountSyncer; 
     [SerializeField] private PersistentClientDataHandler persistentClientDataHandler;
 
-
+    //private NetworkVariable<bool> IsSolo = new NetworkVariable<bool>();
     //[SerializeField] private NetworkPlayerSpawner playerSpawner; 
-    [SerializeField]
-    Button m_StartHostButton;
-    [SerializeField]
-    Button m_StartClientButton;
-
-
-    public void DisableTempSpawner()
-    {
-        UIContainer.gameObject.SetActive(false);
-    }
-
 
     void Awake()
     {
-        if (!FindAnyObjectByType<EventSystem>())
+        //Basically editor build check for debug 
+
+        // 22/11 TODO: SET TO DEBUG MODE LATER !Debug.isDebugBuild)
+        if (!Application.isEditor)
         {
-            var inputType = typeof(StandaloneInputModule);
-#if ENABLE_INPUT_SYSTEM && NEW_INPUT_SYSTEM_INSTALLED
-                inputType = typeof(InputSystemUIInputModule);                
-#endif
-            var eventSystem = new GameObject("EventSystem", typeof(EventSystem), inputType);
-            eventSystem.transform.SetParent(transform);
+            Destroy(gameObject);
+            return;
         }
+
+
+        //basically sort between either running debug on game scene directly 
+        bool sessionRunning = false;
+        foreach (var nm in FindObjectsByType<NetworkManager>(FindObjectsSortMode.None))
+        {
+            if (nm.IsListening) { sessionRunning = true; break; }
+        }
+
+
+        if (!sessionRunning)
+            return;
+        Debug.Log("DELETE TS");
+
+        UIContainer.gameObject.SetActive(false);
+        this.enabled = false;
+        Destroy(networkManager.gameObject);
+        Destroy(gameObject);
     }
 
     // Start is called before the first frame update
@@ -60,20 +71,28 @@ public class TempNetworkSpawner : MonoBehaviour
     void StartClient()
     {
         NetworkManager.Singleton.StartClient();
-
-        //playerSpawner.DebugSpawnClient();
+        UpdateCount(debugCountSyncer.IsSolo.Value);
 
         DeactivateButtons();
+
+        //StartCoroutine(PauseCoroutine());
     }
+
+    //private IEnumerator PauseCoroutine()
+    //{
+    //    yield return null;
+    //    UpdateCount(IsSolo.Value);
+    //}
 
     void StartHost()
     {
+        UpdateCount(IsSoloToggle.isOn);
         NetworkManager.Singleton.OnServerStarted += SpawningEvent;
         NetworkManager.Singleton.StartHost();
 
-        //playerSpawner.DebugSpawnHostAndCar();
-
+        debugCountSyncer.IsSolo.Value = IsSoloToggle.isOn; 
         DeactivateButtons();
+
     }
 
     void DeactivateButtons()
@@ -90,6 +109,15 @@ public class TempNetworkSpawner : MonoBehaviour
         NetworkObject netObj = instance.GetComponent<NetworkObject>();
         netObj.Spawn();
     }
+
+    private void UpdateCount(bool isSolo)
+    {
+        if (isSolo)
+            persistentClientDataHandler.RequiredPlayerCount = 1;
+        else
+            persistentClientDataHandler.RequiredPlayerCount = 2;
+        Debug.Log("UPDATE COUNT: " + persistentClientDataHandler.RequiredPlayerCount);
+    }
 }
 
 
@@ -97,10 +125,16 @@ public class TempNetworkSpawner : MonoBehaviour
 
 
 
+
+
+//#if UNITY_EDITOR
+
+//using System.Collections;
 //using Unity.Netcode;
+//using Unity.VisualScripting;
 //using UnityEngine;
 //using UnityEngine.EventSystems;
-//using UnityEngine.UI; 
+//using UnityEngine.UI;
 ///// <summary>
 ///// 
 ///// 
@@ -108,13 +142,22 @@ public class TempNetworkSpawner : MonoBehaviour
 ///// TEMP FOR NOW WHEN I SET UP LOBBY PROPERLY THEN I WILL CONVER THIS
 ///// </summary>
 
-//public class TempNetworkSpawner : MonoBehaviour
+//public class TempNetworkSpawner : NetworkBehaviour
 //{
 //    [Tooltip("Network things that are required to spawn in.")]
 //    [Header("References")]
 //    [SerializeField] private GameObject vehicle;
+//    [SerializeField] private GameObject UIContainer;
+//    [SerializeField] private Toggle IsSoloToggle;
 
-//    [SerializeField] private GameObject UIContainer; 
+//    [Header("TO DELETE IF FROM MENU")]
+//    [SerializeField] private NetworkManager networkManager; 
+//    [SerializeField] private PersistentClientDataHandler persistentClientDataHandler;
+
+//    private NetworkVariable<bool> IsSolo = new NetworkVariable<bool>();
+
+
+//    //[SerializeField] private NetworkPlayerSpawner playerSpawner; 
 //    [SerializeField]
 //    Button m_StartHostButton;
 //    [SerializeField]
@@ -123,21 +166,50 @@ public class TempNetworkSpawner : MonoBehaviour
 
 //    public void DisableTempSpawner()
 //    {
-//        UIContainer.gameObject.SetActive(false);
 //    }
 
 
+//    private void OnEnable() 
+//    {
+//        //IsSoloToggle.onValueChanged.AddListener(OnToggleChanged);
+//    }
+
+//    private void OnDisable()
+//    {
+//        //IsSoloToggle.onValueChanged.RemoveListener(OnToggleChanged);
+//    }
+
 //    void Awake()
 //    {
-//        if (!FindAnyObjectByType<EventSystem>())
+
+//        //basically sort between either running debug on game scene directly 
+//        bool sessionRunning = false;
+//        foreach (var nm in FindObjectsByType<NetworkManager>(FindObjectsSortMode.None))
 //        {
-//            var inputType = typeof(StandaloneInputModule);
-//#if ENABLE_INPUT_SYSTEM && NEW_INPUT_SYSTEM_INSTALLED
-//                inputType = typeof(InputSystemUIInputModule);                
-//#endif
-//            var eventSystem = new GameObject("EventSystem", typeof(EventSystem), inputType);
-//            eventSystem.transform.SetParent(transform);
+//            if (nm.IsListening) { sessionRunning = true; break; }
 //        }
+
+//        Debug.Log("DELETE TS");
+
+//        if (!sessionRunning)
+//            return;
+
+//        UIContainer.gameObject.SetActive(false);
+//        this.enabled = false;
+//        Destroy(networkManager.gameObject);
+//        Destroy(gameObject);
+
+
+////        if (!FindAnyObjectByType<EventSystem>())
+////        {
+////            var inputType = typeof(StandaloneInputModule);
+////#if ENABLE_INPUT_SYSTEM && NEW_INPUT_SYSTEM_INSTALLED
+////                inputType = typeof(InputSystemUIInputModule);                
+////#endif
+////            var eventSystem = new GameObject("EventSystem", typeof(EventSystem), inputType);
+////            eventSystem.transform.SetParent(transform);
+////        }
+
 //    }
 
 //    // Start is called before the first frame update
@@ -150,16 +222,43 @@ public class TempNetworkSpawner : MonoBehaviour
 //    void StartClient()
 //    {
 //        NetworkManager.Singleton.StartClient();
+//        UpdateCount(IsSolo.Value); 
+//        //playerSpawner.DebugSpawnClient();
+
 //        DeactivateButtons();
+
+//        StartCoroutine(PauseCoroutine()); 
+
+//        //UpdateCount(IsSolo.Value);
+
+//    }
+
+//    private IEnumerator PauseCoroutine()
+//    {
+//        yield return null;
+//        UpdateCount(IsSolo.Value);
 //    }
 
 //    void StartHost()
 //    {
+//        //if (IsSoloToggle.isOn)
+//        //    persistentClientDataHandler.RequiredPlayerCount = 1;
+//        //else
+//        //    persistentClientDataHandler.RequiredPlayerCount = 2;
+
+//        UpdateCount(IsSoloToggle.isOn);
 //        NetworkManager.Singleton.OnServerStarted += SpawningEvent;
 //        NetworkManager.Singleton.StartHost();
+//        //UpdateTotalPlayerCountRpc(IsSoloToggle.isOn);
+
+//        if (IsServer)
+//            IsSolo.Value = IsSoloToggle.isOn;   
+//        //OnToggleChanged(IsSoloToggle.isOn);
+//        //playerSpawner.DebugSpawnHostAndCar();
 
 //        DeactivateButtons();
-//    }   
+
+//    }
 
 //    void DeactivateButtons()
 //    {
@@ -175,7 +274,55 @@ public class TempNetworkSpawner : MonoBehaviour
 //        NetworkObject netObj = instance.GetComponent<NetworkObject>();
 //        netObj.Spawn();
 //    }
+
+//    //private void OnToggleChanged(bool isSolo)
+//    //{
+//    //    UpdateTotalPlayerCountRpc(isSolo);
+//    //    //if (NetworkManager.Singleton == null || NetworkManager.Singleton.IsListening)
+//    //    //{
+//    //    //    return;
+//    //    //}
+//    //    //else if (!IsServer)
+//    //    //    return; 
+
+//    //    //if (isSolo)
+//    //    //{
+//    //    //    UpdateTotalPlayerCountRpc(1);
+//    //    //}
+//    //    //else
+//    //    //    UpdateTotalPlayerCountRpc(2); 
+//    //}
+
+//    //[Rpc(SendTo.Everyone)]
+//    //private void UpdateTotalPlayerCountRpc(int count)
+//    //{
+//    //    Debug.Log("UPDATE COUNT: " + count); 
+//    //    persistentClientDataHandler.RequiredPlayerCount = count; 
+//    //}
+
+
+//    [Rpc(SendTo.ClientsAndHost)]
+//    private void UpdateTotalPlayerCountRpc(bool isSolo)
+//    {
+//        if (IsServer)
+//            return; 
+//        UpdateCount(isSolo);
+//    }
+
+//    private void UpdateCount(bool isSolo)
+//    {
+//        if (isSolo)
+//            persistentClientDataHandler.RequiredPlayerCount = 1;
+//        else
+//            persistentClientDataHandler.RequiredPlayerCount = 2;
+//        Debug.Log("UPDATE COUNT: " + persistentClientDataHandler.RequiredPlayerCount);
+//    }
 //}
 
 
-#endif
+
+
+
+
+
+//#endif

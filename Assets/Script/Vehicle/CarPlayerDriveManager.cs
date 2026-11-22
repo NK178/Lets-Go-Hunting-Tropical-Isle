@@ -78,10 +78,10 @@ public class CarPlayerDriveManager : NetworkBehaviour
                 clientType = CLIENT_TYPE.CLIENT;
             playerReference = GameManager.Instance.GetPlayer(clientType);
 
-            //bool ifNull = false;
-            //if (playerReference == null)
-            //    ifNull = true;
-            //Debug.Log("GET REFERENCE: " + clientType + " ISNULL: " + ifNull);
+            bool ifNull = false;
+            if (playerReference == null)
+                ifNull = true;
+            Debug.Log("GET REFERENCE: " + clientType + " ISNULL: " + ifNull);
         }
     }
 

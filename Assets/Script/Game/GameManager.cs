@@ -169,6 +169,8 @@ public class GameManager : MonoBehaviour
 
     private void CheckReady()
     {
+        //safety check 
+        TotalPlayerCount = PersistentClientDataHandler.Instance.RequiredPlayerCount;
         if (readyFired || playersReference.Count < TotalPlayerCount) 
             return;
 

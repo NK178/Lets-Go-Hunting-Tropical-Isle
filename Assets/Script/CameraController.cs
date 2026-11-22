@@ -66,17 +66,12 @@ public class CameraController : MonoBehaviour
         cameraList.Add(new CameraCatagory(CAMERATYPE.CAR, carCam));
 
         //ChangeCamera(CAMERATYPE.FIRST_PERSON);
-
-
         //initialFPCameraSetup = InitialFPCameraSetup();
         //StartCoroutine(initialFPCameraSetup);
     }
 
     private void Start()
     {
-
-
-
         //Add the car camera to this later
         //cameraList.Add(new CameraCatagory())
     }
@@ -111,27 +106,6 @@ public class CameraController : MonoBehaviour
         }
     }
 
-
-    //private void HandleCameraShipMode(SHIPMODE shipMode)
-    //{
-    //    switch (shipMode)
-    //    {
-
-    //        case SHIPMODE.IDLE:
-    //            ToggleFreezeRotation(false);
-    //            ChangeCamera(CAMERATYPE.FIRST_PERSON);
-    //            break;
-    //        case SHIPMODE.MANUAL_DRIVE:
-    //            ToggleFreezeRotation(false);
-    //            ChangeCamera(CAMERATYPE.SHIP_CAMERA);
-    //            break;
-    //        case SHIPMODE.COMBAT:
-    //            ChangeCamera(CAMERATYPE.FIRST_PERSON);
-    //            ToggleFreezeRotation(true);
-    //            break;
-    //    }
-    //}
-
     // Update is called once per frame
     void Update()
     {
@@ -151,33 +125,6 @@ public class CameraController : MonoBehaviour
 
         //onCameraTransformChanged.Invoke(activeCameraCat.camera.transform);
     }
-
-
-    //void ToggleFreezeRotation(bool condition)
-    //{
-    //    if (activeCameraCat.type != CAMERATYPE.FIRST_PERSON)
-    //        return; 
-
-    //    cameraLockRotate = condition;
-
-    //    //let cursor free when rotate is locked 
-    //    LockCursor(!cameraLockRotate);
-    //}
-
-    //void ChangeCamera(CAMERATYPE type)
-    //{
-    //    //foreach (CameraCatagory camCategory in cameraList)
-    //    //{
-    //    //    if (camCategory.type == type)
-    //    //    {
-    //    //        activeCameraCat = camCategory;
-    //    //        activeCameraCat.camera.gameObject.SetActive(true);
-    //    //        HandleChangedCameraProperties(camCategory);
-    //    //    }
-    //    //    else
-    //    //        camCategory.camera.gameObject.SetActive(false);
-    //    //}
-    //}
 
     void ChangeCamera(CAMERATYPE type)
     {
@@ -242,6 +189,55 @@ public class CameraController : MonoBehaviour
         cameraList.Add(new CameraCatagory(CAMERATYPE.FIRST_PERSON, FPCam));
        
     }
+
+
+
+    //private void HandleCameraShipMode(SHIPMODE shipMode)
+    //{
+    //    switch (shipMode)
+    //    {
+
+    //        case SHIPMODE.IDLE:
+    //            ToggleFreezeRotation(false);
+    //            ChangeCamera(CAMERATYPE.FIRST_PERSON);
+    //            break;
+    //        case SHIPMODE.MANUAL_DRIVE:
+    //            ToggleFreezeRotation(false);
+    //            ChangeCamera(CAMERATYPE.SHIP_CAMERA);
+    //            break;
+    //        case SHIPMODE.COMBAT:
+    //            ChangeCamera(CAMERATYPE.FIRST_PERSON);
+    //            ToggleFreezeRotation(true);
+    //            break;
+    //    }
+    //}
+
+
+    //void ToggleFreezeRotation(bool condition)
+    //{
+    //    if (activeCameraCat.type != CAMERATYPE.FIRST_PERSON)
+    //        return; 
+
+    //    cameraLockRotate = condition;
+
+    //    //let cursor free when rotate is locked 
+    //    LockCursor(!cameraLockRotate);
+    //}
+
+    //void ChangeCamera(CAMERATYPE type)
+    //{
+    //    //foreach (CameraCatagory camCategory in cameraList)
+    //    //{
+    //    //    if (camCategory.type == type)
+    //    //    {
+    //    //        activeCameraCat = camCategory;
+    //    //        activeCameraCat.camera.gameObject.SetActive(true);
+    //    //        HandleChangedCameraProperties(camCategory);
+    //    //    }
+    //    //    else
+    //    //        camCategory.camera.gameObject.SetActive(false);
+    //    //}
+    //}
 
 
     //private IEnumerator InitialFPCameraSetup()
