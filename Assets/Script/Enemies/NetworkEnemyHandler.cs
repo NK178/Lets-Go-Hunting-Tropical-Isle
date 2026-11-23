@@ -103,6 +103,23 @@ public class NetworkEnemyHandler : NetworkBehaviour
         }
     }
 
+    //[Rpc(SendTo.ClientsAndHost)]
+    //private void CleanUpEnemiesRpc()
+    //{
+
+    //}
+
+
+    //TODO OBEJCT POOLING
+    [Rpc(SendTo.ClientsAndHost)]
+    public void CleanUpEnemiesRpc()
+    {
+        foreach(EnemyVisual visual in internalTrackingList.Values)
+        {
+            Destroy(visual.gameObject); 
+        }
+        internalTrackingList.Clear();
+    }
 
     [Rpc(SendTo.Everyone)]
     public void EnemyDiedRpc(ushort deleteId)

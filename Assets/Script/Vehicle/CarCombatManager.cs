@@ -46,7 +46,6 @@ public class CarCombatManager : NetworkBehaviour
         StartCoroutine(searchForPlayerCoroutine);
     }
 
-
     // Update is called once per frame
     void Update()
     {

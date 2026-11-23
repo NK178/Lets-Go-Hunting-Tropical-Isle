@@ -1,4 +1,4 @@
-using NUnit.Framework;
+
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -16,7 +16,6 @@ public class NetworkSignalManager : NetworkBehaviour
 {
 
     [SerializeField] private List<GameSignal> allSignals; 
-
 
     public static NetworkSignalManager Instance { get; private set; }
 

@@ -209,7 +209,14 @@ public class GameManager : MonoBehaviour
         {
             return value; 
         }
+    }
 
 
+    public bool IsGameSinglePlayer()
+    {
+        if (TotalPlayerCount == 1)
+            return true;
+        else
+            return false; 
     }
 }

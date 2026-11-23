@@ -18,7 +18,6 @@ public class SwarmWaveFunction : BaseWaveFunction
 {
 
     [Header("General")]
-    [SerializeField] private EnemyVisual enemyVisualPrefab;
     [SerializeField] private ENEMYARCHETYPE enemyArchetype;
 
     [Header("Wave Settings")]
@@ -33,7 +32,10 @@ public class SwarmWaveFunction : BaseWaveFunction
     [SerializeField] private Vector3 spawnDeviationAxisMax;
     [SerializeField] private Vector3 axisSpawnOffset;
 
-    [Header("Follow Target Movement")]
+    [Header("Enemy Targetting")]
+    [SerializeField] private Vector3 enemyTargetOffset; 
+
+    [Header("Spawner Follow Target Movement")]
     [SerializeField] private bool followShipMovement;
     [SerializeField] private Vector3 followDirectionOffset;
 
@@ -41,7 +43,7 @@ public class SwarmWaveFunction : BaseWaveFunction
     [SerializeField] private string targetSurfaceTag;
     [SerializeField] private string targetSurfaceName;
 
-    [Header("Follow Target Rotation")]
+    [Header("Spawner Follow Target Rotation")]
     [SerializeField] private bool followShipRotation;
     [SerializeField] private Vector3 followRotationOffset;
 
@@ -109,12 +111,14 @@ public class SwarmWaveFunction : BaseWaveFunction
                 Vector3 objectSpawnPoint = targetSpawnPoint.position + spawnDeviationVector + spawnOffsetVector;
 
 
+                EnemyManager.Instance.RequestSpawnEnemy(enemyArchetype, enemyTargetOffset, objectSpawnPoint, targetSpawnPoint.rotation);
+
                 /// DO NOT SPAWN HERE 
                 ////Should optimise this later in some object pool 
                 //EnemyVisual enemyVisual = Instantiate(enemyVisualPrefab, objectSpawnPoint, targetSpawnPoint.rotation);
 
 
-                EnemyManager.Instance.RequestSpawnEnemy(enemyArchetype, objectSpawnPoint, targetSpawnPoint.rotation);
+                //EnemyManager.Instance.RequestSpawnEnemy(enemyArchetype, objectSpawnPoint, targetSpawnPoint.rotation);
 
 
 

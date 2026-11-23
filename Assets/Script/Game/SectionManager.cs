@@ -26,7 +26,10 @@ public class SectionManager : MonoBehaviour
 
     //[SerializeField] private List<BaseWaveFunction> waveDataList;
 
-    [SerializeField] private bool enableDebugText = false;
+    [Header("Debug")]
+    [SerializeField] private bool debugSkipToWave;
+    [SerializeField] private int indexSkipToWave; 
+    //[SerializeField] private bool enableDebugText = false;
 
 
     private BaseWaveFunction currentWaveFunction;
@@ -47,6 +50,10 @@ public class SectionManager : MonoBehaviour
     void Start()
     {
 
+        if (debugSkipToWave)
+        {
+            currentWaveIndex = indexSkipToWave;
+        }
     }
 
     // Update is called once per frame
@@ -66,8 +73,6 @@ public class SectionManager : MonoBehaviour
 
     private void StartNextWave()
     {
-        //StopAllCoroutines();
-
         if (waveFunctionCoroutine != null)
         {
             StopCoroutine(waveFunctionCoroutine);
