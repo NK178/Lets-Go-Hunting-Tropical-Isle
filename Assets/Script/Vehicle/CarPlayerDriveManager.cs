@@ -35,6 +35,8 @@ public class CarPlayerDriveManager : NetworkBehaviour
     [SerializeField] private float maxFatigue = 100f;
     [SerializeField] private float fatigueDrainRateInSeconds = 5f;
 
+    //[SerializeField] private float fatigueDrainRateInSeconds = 5f;
+
     [Header("Debug")]
     [SerializeField] private bool debugIsDrivingEnabled;
 
@@ -57,7 +59,6 @@ public class CarPlayerDriveManager : NetworkBehaviour
         InputManager.onMove += OnMove;
         CarManager.onCarModeChanged += OnCarModeChanged;
         GameManager.onAllPlayersSpawned += GetPlayerReference;
-        //NetworkPlayerSpawner.onAllPlayersSpawned += GetPlayerReference;
     }
 
     private void OnDisable()

@@ -8,6 +8,11 @@ using Unity.VisualScripting;
 
 
 /// <summary>
+/// 
+/// 
+///  THIS GUY NOT NEEDED??
+/// 
+/// 
 /// Ngl can consider merging this class to somewhere but idk 
 /// Cld consider merging this to game manager 
 /// 

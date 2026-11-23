@@ -15,3 +15,5 @@ MonoBehaviour:
   list:
   - signal: {fileID: 11400000, guid: 91ababbe0d9727b43aec7f42b11082ab, type: 2}
     position: 0
+  - signal: {fileID: 11400000, guid: 3eefacddf89cf5d4b8d368763a32b3b2, type: 2}
+    position: 2

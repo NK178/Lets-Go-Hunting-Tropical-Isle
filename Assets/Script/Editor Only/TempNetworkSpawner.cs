@@ -23,6 +23,11 @@ public class TempNetworkSpawner : MonoBehaviour
     [SerializeField] private Button m_StartHostButton;
     [SerializeField] private Button m_StartClientButton;
 
+
+    [Header("Settings")]
+    [SerializeField] private Vector3 debugVehicleLocation;
+    [SerializeField] private Vector3 debugRotation; 
+
     [Header("TO DELETE IF FROM MENU")]
     [SerializeField] private NetworkManager networkManager;
     [SerializeField] private DebugNetworkPlayerCountSyncer debugCountSyncer; 
@@ -104,7 +109,7 @@ public class TempNetworkSpawner : MonoBehaviour
 
     private void SpawningEvent()
     {
-        GameObject instance = Instantiate(vehicle, new Vector3(0, 3, 0), Quaternion.identity);
+        GameObject instance = Instantiate(vehicle, debugVehicleLocation, Quaternion.Euler(debugRotation));
 
         NetworkObject netObj = instance.GetComponent<NetworkObject>();
         netObj.Spawn();

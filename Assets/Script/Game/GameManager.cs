@@ -77,6 +77,7 @@ public class GameManager : MonoBehaviour
                              List<ulong> clientsCompleted, List<ulong> clientsTimedOut)
     {
 
+        //11/23 This direct call is not a good pattern, gonna change it 
         networkPlayerSpawner.SpawnNetworkObjects();
     }
 
@@ -172,7 +173,7 @@ public class GameManager : MonoBehaviour
         //safety check 
         TotalPlayerCount = PersistentClientDataHandler.Instance.RequiredPlayerCount;
         if (readyFired || playersReference.Count < TotalPlayerCount) 
-            return;
+            return; 
 
         readyFired = true;
         StartCoroutine(FireReadyNextFrame());
@@ -193,25 +194,6 @@ public class GameManager : MonoBehaviour
         Debug.Log("READY PLS PROCEED " + TotalPlayerCount + " " + playersReference.Count);
         onAllPlayersSpawned?.Invoke();
     }
-
-    //private void StorePlayerReferences()
-    //{
-    //    foreach (ulong clientId in PersistentClientDataHandler.Instance.playerSessionData.Keys)
-    //    {
-    //        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient value))
-    //        {
-    //            GameObject player = value.PlayerObject.gameObject;
-    //            CLIENT_TYPE clientType = CLIENT_TYPE.HOST;
-    //            if (value.ClientId == 0)
-    //                clientType = CLIENT_TYPE.HOST; 
-    //            else
-    //                clientType = CLIENT_TYPE.CLIENT;
-
-    //            playersReference.Add(clientType, player);
-
-    //        }
-    //    }
-    //}
 
     //Security method if its a single player instead of multiplayer 
     public GameObject GetPlayer(CLIENT_TYPE clientType)

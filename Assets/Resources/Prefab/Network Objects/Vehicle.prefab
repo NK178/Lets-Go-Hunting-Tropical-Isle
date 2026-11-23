@@ -77,6 +77,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SignalReciever
   recieveSignals:
   - {fileID: 11400000, guid: 91ababbe0d9727b43aec7f42b11082ab, type: 2}
+  - {fileID: 11400000, guid: 3eefacddf89cf5d4b8d368763a32b3b2, type: 2}
   OnSignalRecieved:
     m_PersistentCalls:
       m_Calls:
@@ -858,6 +859,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SignalReciever
   recieveSignals:
   - {fileID: 11400000, guid: b9629cdc96ef3124db524cd677c2ef70, type: 2}
+  - {fileID: 11400000, guid: 9cab81c9cfdfcc246a084479cf5ef217, type: 2}
   OnSignalRecieved:
     m_PersistentCalls:
       m_Calls:
@@ -1734,7 +1736,7 @@ MonoBehaviour:
   forwardStiffness: 3
   shouldHostBeDriverFirst: 1
   maxFatigue: 100
-  fatigueDrainRateInSeconds: 5
+  fatigueDrainRateInSeconds: 10000
   debugIsDrivingEnabled: 0
   steerRate: 90
   maxSpeedForSteering: 22
