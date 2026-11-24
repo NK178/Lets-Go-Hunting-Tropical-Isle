@@ -10,6 +10,7 @@ public class NetworkLobbySyncPlayer : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        Debug.Log($"[LobbySync] spawned. IsServer={IsServer} IsClient={IsClient} value={requiredCount.Value}");
         requiredCount.OnValueChanged += OnCountChanged;
         ApplyCount(requiredCount.Value);   // initial value fires no event, so read it once
 
@@ -40,6 +41,7 @@ public class NetworkLobbySyncPlayer : NetworkBehaviour
 
     private void OnClientJoined(ulong id)
     {
+        Debug.Log("COUNT: " + NetworkManager.ConnectedClientsList.Count);
         requiredCount.Value = NetworkManager.ConnectedClientsList.Count;
     }
 

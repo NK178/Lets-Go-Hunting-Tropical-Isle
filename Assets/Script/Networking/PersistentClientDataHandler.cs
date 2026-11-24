@@ -48,6 +48,8 @@ public class PersistentClientDataHandler : MonoBehaviour
             Destroy(gameObject);
         }
     }
+    
+
 
     //public void PersistentClientDataHandler.Instance.UpdateRequiredPlayerCount();
 

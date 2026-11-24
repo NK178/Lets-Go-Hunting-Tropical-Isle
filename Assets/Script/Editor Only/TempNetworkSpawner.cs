@@ -1,10 +1,6 @@
 
-
-using System.Collections;
 using Unity.Netcode;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 /// <summary>
 /// 
@@ -78,6 +74,9 @@ public class TempNetworkSpawner : MonoBehaviour
         NetworkManager.Singleton.StartClient();
         UpdateCount(debugCountSyncer.IsSolo.Value);
 
+        ReadyCoordinator.Instance.SetRequiredPlayers(2);   
+        ReadyCoordinator.Instance.ResetReadyState();
+
         DeactivateButtons();
 
         //StartCoroutine(PauseCoroutine());
@@ -94,6 +93,12 @@ public class TempNetworkSpawner : MonoBehaviour
         UpdateCount(IsSoloToggle.isOn);
         NetworkManager.Singleton.OnServerStarted += SpawningEvent;
         NetworkManager.Singleton.StartHost();
+
+        if (IsSoloToggle.isOn)
+        {
+            ReadyCoordinator.Instance.SetRequiredPlayers(1);
+            ReadyCoordinator.Instance.ResetReadyState();
+        }
 
         debugCountSyncer.IsSolo.Value = IsSoloToggle.isOn; 
         DeactivateButtons();

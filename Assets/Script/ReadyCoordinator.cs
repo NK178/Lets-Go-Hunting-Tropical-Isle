@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -6,17 +7,16 @@ using UnityEngine;
 
 public class ReadyCoordinator : NetworkBehaviour
 {
-    public static ReadyCoordinator Instance { get; private set; }
 
     [SerializeField] private PersistentClientDataHandler clientData;
 
-    // Server writes, everyone reads. Default 1 = solo.
     public NetworkVariable<int> RequiredPlayers = new NetworkVariable<int>(1);
-
-    // --- Server-only state ---
     private readonly HashSet<ulong> readyClients = new HashSet<ulong>();
+
+    public static event Action onEveryoneReady; 
     private bool allReadyFired;
-    private CarPlayerDriveManager carManager;
+
+    public static ReadyCoordinator Instance { get; private set; }
 
     private void Awake()
     {
@@ -55,10 +55,6 @@ public class ReadyCoordinator : NetworkBehaviour
             clientData.RequiredPlayerCount = count;
     }
 
-    // ------------------------------------------------------------------
-    // Fed by whoever bootstraps the session (TempNetworkSpawner or lobby)
-    // ------------------------------------------------------------------
-
     /// <summary>Server only. Call once, before players start reporting ready.</summary>
     public void SetRequiredPlayers(int count)
     {
@@ -80,25 +76,6 @@ public class ReadyCoordinator : NetworkBehaviour
         allReadyFired = false;
     }
 
-    // ------------------------------------------------------------------
-    // Car registration (car calls this from its OnNetworkSpawn on the server)
-    // ------------------------------------------------------------------
-
-    public void RegisterCar(CarPlayerDriveManager car)
-    {
-        if (!IsServer) return;
-
-        carManager = car;
-
-        //// Everyone was ready before the car existed, so fire now
-        //if (allReadyFired)
-        //    carManager.OnPlayersSpawned();
-    }
-
-    // ------------------------------------------------------------------
-    // Ready handshake (GameManager calls ReportLocalReady on every machine)
-    // ------------------------------------------------------------------
-
     public void ReportLocalReady()
     {
         if (!IsSpawned)
@@ -107,10 +84,10 @@ public class ReadyCoordinator : NetworkBehaviour
             return;
         }
 
-        ClientReadyRpc(); // local call on host, network hop on clients
+        ClientReadyRpc(); 
     }
 
-    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    [Rpc(SendTo.Server)]
     private void ClientReadyRpc(RpcParams rpcParams = default)
     {
         readyClients.Add(rpcParams.Receive.SenderClientId);
@@ -123,10 +100,13 @@ public class ReadyCoordinator : NetworkBehaviour
         if (readyClients.Count < RequiredPlayers.Value) return;
 
         allReadyFired = true;
+        EveryoneReadyRpc();
         Debug.Log("ALL CLIENTS CONFIRMED READY");
+    }
 
-        //if (carManager != null)
-        //    carManager.OnPlayersSpawned();
-        // else: RegisterCar will fire it when the car shows up
+    [Rpc(SendTo.ClientsAndHost)]
+    private void EveryoneReadyRpc()               
+    {
+        onEveryoneReady?.Invoke();                
     }
 }

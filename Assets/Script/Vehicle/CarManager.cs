@@ -60,7 +60,9 @@ public class CarManager : NetworkBehaviour
         {
             return;
         }
-        GameManager.onAllPlayersSpawned += OnPlayersSpawned;
+
+        ReadyCoordinator.onEveryoneReady += OnPlayersSpawned; 
+        //GameManager.onAllPlayersSpawned += OnPlayersSpawned;
 
         //NetworkPlayerSpawner.onAllPlayersSpawned += OnPlayersSpawned; 
 
@@ -69,7 +71,9 @@ public class CarManager : NetworkBehaviour
 
     private void OnDisable()
     {
-        GameManager.onAllPlayersSpawned -= OnPlayersSpawned;
+        ReadyCoordinator.onEveryoneReady -= OnPlayersSpawned;
+
+        //GameManager.onAllPlayersSpawned -= OnPlayersSpawned;
         //NetworkPlayerSpawner.onAllPlayersSpawned -= OnPlayersSpawned;
     }
 

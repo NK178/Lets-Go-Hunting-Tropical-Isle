@@ -23,6 +23,7 @@ public class NetworkPlayerMenuHandler : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     async void Start()
     {
+        Debug.Log("WAKE UP BRUH");
         //using unity relay 
         await UnityServices.InitializeAsync();
 
@@ -75,6 +76,13 @@ public class NetworkPlayerMenuHandler : MonoBehaviour
             var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
             var relayServerData = joinAllocation.ToRelayServerData("dtls");
             transport.SetRelayServerData(relayServerData);
+
+            //DEBUG
+            var nm = NetworkManager.Singleton;
+            nm.OnClientConnectedCallback += id => Debug.Log($"[CLIENT] connected, my id = {id}");
+            nm.OnClientDisconnectCallback += id => Debug.Log($"[CLIENT] disconnected: {nm.DisconnectReason}");
+            nm.OnTransportFailure += () => Debug.LogError("[CLIENT] transport failure");
+
             NetworkManager.Singleton.StartClient();
         }
         catch (RelayServiceException e)

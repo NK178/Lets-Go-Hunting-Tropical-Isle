@@ -63,14 +63,17 @@ public class GunManager : MonoBehaviour
     private void OnEnable()
     {
         CarManager.onCarModeChanged += OnCarModeChanged;
-        GameManager.onAllPlayersSpawned += OnPlayersSpawned;
+        ReadyCoordinator.onEveryoneReady += OnPlayersSpawned;
+        //GameManager.onAllPlayersSpawned += OnPlayersSpawned;
         //NetworkPlayerSpawner.onAllPlayersSpawned += OnPlayersSpawned;
     }
 
     private void OnDisable()
     {
         CarManager.onCarModeChanged -= OnCarModeChanged;
-        GameManager.onAllPlayersSpawned -= OnPlayersSpawned;
+        ReadyCoordinator.onEveryoneReady -= OnPlayersSpawned;
+
+        //GameManager.onAllPlayersSpawned -= OnPlayersSpawned;
         //NetworkPlayerSpawner.onAllPlayersSpawned -= OnPlayersSpawned;
 
     }

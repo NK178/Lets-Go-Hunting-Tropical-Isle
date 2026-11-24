@@ -1,10 +1,7 @@
-using NUnit.Framework;
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
-using Unity.Cinemachine;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -14,7 +11,6 @@ using UnityEngine.SceneManagement;
 /// Local game manager, only makes it network stuff more accesible but is not networked
 /// </summary>
 /// 
-
 
 public enum CLIENT_TYPE
 {
@@ -41,7 +37,8 @@ public class GameManager : MonoBehaviour
     public int TotalPlayerCount = 1; 
     public Dictionary<CLIENT_TYPE, GameObject> playersReference = new Dictionary<CLIENT_TYPE, GameObject>();
 
-    public static event Action onAllPlayersSpawned;
+    //This guy not being used 
+    //public static event Action onAllPlayersSpawned;
 
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -80,6 +77,7 @@ public class GameManager : MonoBehaviour
         //11/23 This direct call is not a good pattern, gonna change it 
         networkPlayerSpawner.SpawnNetworkObjects();
     }
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -192,7 +190,10 @@ public class GameManager : MonoBehaviour
         }
 
         Debug.Log("READY PLS PROCEED " + TotalPlayerCount + " " + playersReference.Count);
-        onAllPlayersSpawned?.Invoke();
+        //onAllPlayersSpawned?.Invoke();
+
+        //VERY IMPORTANT IN CHECKING STUFF 
+        ReadyCoordinator.Instance?.ReportLocalReady();
     }
 
     //Security method if its a single player instead of multiplayer 

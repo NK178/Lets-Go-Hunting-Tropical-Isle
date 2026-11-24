@@ -60,14 +60,17 @@ public class CarPlayerDriveManager : NetworkBehaviour
     {
         InputManager.onMove += OnMove;
         CarManager.onCarModeChanged += OnCarModeChanged;
-        GameManager.onAllPlayersSpawned += GetPlayerReference;
+        ReadyCoordinator.onEveryoneReady += GetPlayerReference; 
+        //GameManager.onAllPlayersSpawned += GetPlayerReference;
     }
 
     private void OnDisable()
     {
         InputManager.onMove -= OnMove;
         CarManager.onCarModeChanged -= OnCarModeChanged;
-        GameManager.onAllPlayersSpawned -= GetPlayerReference;
+        ReadyCoordinator.onEveryoneReady -= GetPlayerReference;
+
+        //GameManager.onAllPlayersSpawned -= GetPlayerReference;
     }
 
     private void GetPlayerReference()
