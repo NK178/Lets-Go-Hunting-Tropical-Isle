@@ -449,7 +449,7 @@ MonoBehaviour:
   playerHead: {fileID: 4304640306262155244}
   charController: {fileID: 140656055803178989}
   rb: {fileID: 6578035637998439737}
-  playerHp: {fileID: 0}
+  playerHp: {fileID: 4227004494907082849}
   movementSpeed: 10
   jumpForce: 20
   gravityForce: 45

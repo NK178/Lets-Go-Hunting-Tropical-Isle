@@ -144,9 +144,7 @@ public class GunManager : MonoBehaviour
 
         onChangedGun?.Invoke(refContainer.gunData.type);
 
-
         //onChangedGun?.Invoke(refContainer);
-
     }
 
 
