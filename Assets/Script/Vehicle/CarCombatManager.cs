@@ -116,6 +116,8 @@ public class CarCombatManager : NetworkBehaviour
         {
             Vector3 finalPosition = targetPosition.transform.localPosition;
 
+            Debug.Log("TOTAL COOUT:  " + GameManager.Instance.TotalPlayerCount);
+
             if (GameManager.Instance.TotalPlayerCount == 2)
             {
                 finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * playerSideBySideOffset;

@@ -14,6 +14,7 @@ public class ReadyCoordinator : NetworkBehaviour
     private readonly HashSet<ulong> readyClients = new HashSet<ulong>();
 
     public static event Action onEveryoneReady; 
+    //public static event Action<int> onUpdateRequireCount; 
     private bool allReadyFired;
 
     public static ReadyCoordinator Instance { get; private set; }
@@ -64,9 +65,17 @@ public class ReadyCoordinator : NetworkBehaviour
             return;
         }
 
+        //Network variable might not need to be used
         RequiredPlayers.Value = count;
-        MirrorRequiredPlayers(count); // host's NetworkVariable callback may lag a frame
+
+        //UpdateCountRpc(RequiredPlayers.Value);
     }
+
+    //[Rpc(SendTo.ClientsAndHost)]
+    //private void UpdateCountRpc(int count)
+    //{
+    //    onUpdateRequireCount?.Invoke(count);
+    //}
 
     /// <summary>Server only. Call when starting a new round/session.</summary>
     public void ResetReadyState()
@@ -100,13 +109,14 @@ public class ReadyCoordinator : NetworkBehaviour
         if (readyClients.Count < RequiredPlayers.Value) return;
 
         allReadyFired = true;
-        EveryoneReadyRpc();
+        EveryoneReadyRpc(readyClients.Count);
         Debug.Log("ALL CLIENTS CONFIRMED READY");
     }
 
     [Rpc(SendTo.ClientsAndHost)]
-    private void EveryoneReadyRpc()               
+    private void EveryoneReadyRpc(int count)               
     {
+        //clientData.RequiredPlayerCount = count; 
         onEveryoneReady?.Invoke();                
     }
 }

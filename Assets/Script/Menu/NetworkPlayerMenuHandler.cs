@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Core;
@@ -39,7 +38,6 @@ public class NetworkPlayerMenuHandler : MonoBehaviour
         
     }
 
-
     public async void StartRelayHost()
     {
         try
@@ -53,6 +51,12 @@ public class NetworkPlayerMenuHandler : MonoBehaviour
             var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
             var relayServerData = allocation.ToRelayServerData("dtls");
             transport.SetRelayServerData(relayServerData);
+
+            //var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+            //transport.UseWebSockets = true;
+            //var relayServerData = allocation.ToRelayServerData("wss");
+            //transport.SetRelayServerData(relayServerData);
+
             NetworkManager.Singleton.StartHost();   
         }
         catch (RelayServiceException e)
@@ -77,11 +81,16 @@ public class NetworkPlayerMenuHandler : MonoBehaviour
             var relayServerData = joinAllocation.ToRelayServerData("dtls");
             transport.SetRelayServerData(relayServerData);
 
-            //DEBUG
-            var nm = NetworkManager.Singleton;
-            nm.OnClientConnectedCallback += id => Debug.Log($"[CLIENT] connected, my id = {id}");
-            nm.OnClientDisconnectCallback += id => Debug.Log($"[CLIENT] disconnected: {nm.DisconnectReason}");
-            nm.OnTransportFailure += () => Debug.LogError("[CLIENT] transport failure");
+            ////DEBUG
+            //var nm = NetworkManager.Singleton;
+            //nm.OnClientConnectedCallback += id => Debug.Log($"[CLIENT] connected, my id = {id}");
+            //nm.OnClientDisconnectCallback += id => Debug.Log($"[CLIENT] disconnected: {nm.DisconnectReason}");
+            //nm.OnTransportFailure += () => Debug.LogError("[CLIENT] transport failure");
+
+            //var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+            //transport.UseWebSockets = true;
+            //var relayServerData = joinAllocation.ToRelayServerData("wss");
+            //transport.SetRelayServerData(relayServerData);
 
             NetworkManager.Singleton.StartClient();
         }

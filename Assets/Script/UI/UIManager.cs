@@ -1,6 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 
+
 /// <summary>
 ///  13/10 TODO 
 /// </summary>
@@ -22,7 +23,6 @@ public class UIManager : MonoBehaviour
         PlayerHealth.OnHealthChanged -= OnPlayerHealthChanged;
         CarPlayerDriveManager.onDriverFatigueChanged -= OnDriverFatigueChanged;
         CarManager.onCarModeChanged -= onCarModeChanged;
-
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -51,6 +51,11 @@ public class UIManager : MonoBehaviour
             shouldEnableFatigueUI = false;
 
         UIEventBus.onFatigueBarChanged(fatigue, shouldEnableFatigueUI);
+
+        if (GameManager.Instance.IsGameSinglePlayer() && fatigue >= 100f)
+        {
+            UIEventBus.onFatigueTriggerUpgradeUI();
+        }
     }
 
 

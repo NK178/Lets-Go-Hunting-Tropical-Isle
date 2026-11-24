@@ -72,10 +72,10 @@ public class TempNetworkSpawner : MonoBehaviour
     void StartClient()
     {
         NetworkManager.Singleton.StartClient();
-        UpdateCount(debugCountSyncer.IsSolo.Value);
+        //UpdateCount(debugCountSyncer.IsSolo.Value);
 
-        ReadyCoordinator.Instance.SetRequiredPlayers(2);   
-        ReadyCoordinator.Instance.ResetReadyState();
+        //ReadyCoordinator.Instance.SetRequiredPlayers(2);   
+        //ReadyCoordinator.Instance.ResetReadyState();
 
         DeactivateButtons();
 
@@ -90,15 +90,18 @@ public class TempNetworkSpawner : MonoBehaviour
 
     void StartHost()
     {
-        UpdateCount(IsSoloToggle.isOn);
+        //UpdateCount(IsSoloToggle.isOn);
         NetworkManager.Singleton.OnServerStarted += SpawningEvent;
         NetworkManager.Singleton.StartHost();
 
-        if (IsSoloToggle.isOn)
+        int totalPlayerCount = 1; 
+        if (!IsSoloToggle.isOn)
         {
-            ReadyCoordinator.Instance.SetRequiredPlayers(1);
-            ReadyCoordinator.Instance.ResetReadyState();
+            totalPlayerCount = 2; 
         }
+
+        ReadyCoordinator.Instance.SetRequiredPlayers(totalPlayerCount);
+        ReadyCoordinator.Instance.ResetReadyState();
 
         debugCountSyncer.IsSolo.Value = IsSoloToggle.isOn; 
         DeactivateButtons();
@@ -120,6 +123,14 @@ public class TempNetworkSpawner : MonoBehaviour
         netObj.Spawn();
     }
 
+
+    //NOW WITH THE READY MANAGER, DONT USE TS TO UPDATE
+    /*
+     SO ONLY REQ PLAYER COUNT TO HANLDE IIN THELOBBY, BUT ACTUALLY RELY ON THE PLAYER SYNCER 
+     NOW IN THE DEBUG MODE I JUST DO SYNCING ONLY 
+    SO THIIS COUN TNEEDDA CHANGE BRAH DONT PUT IT IN PERSISTENT DATA HANLDING
+     
+     */
     private void UpdateCount(bool isSolo)
     {
         if (isSolo)

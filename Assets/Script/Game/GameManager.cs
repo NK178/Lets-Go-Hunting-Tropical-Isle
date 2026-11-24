@@ -56,6 +56,7 @@ public class GameManager : MonoBehaviour
         else
             Destroy(gameObject);
 
+        //This needa change it think
         if (PersistentClientDataHandler.Instance != null)
             TotalPlayerCount = PersistentClientDataHandler.Instance.RequiredPlayerCount;
 
@@ -63,11 +64,21 @@ public class GameManager : MonoBehaviour
             NetworkManager.Singleton.SceneManager.OnLoadEventCompleted += OnLoadCompleted;
     }
 
+    private void OnEnable()
+    {
+        //ReadyCoordinator.onUpdateRequireCount += UpdateCount;
+    }
+
     private void OnDisable()
     {
         var nm = NetworkManager.Singleton;
         if (nm != null && nm.SceneManager != null)
             nm.SceneManager.OnLoadEventCompleted -= OnLoadCompleted;
+    }
+
+    private void UpdateCount(int count)
+    {
+        TotalPlayerCount = count; 
     }
 
     private void OnLoadCompleted(string sceneName, LoadSceneMode mode,
@@ -154,15 +165,6 @@ public class GameManager : MonoBehaviour
             playersReference.Remove(clientType);
         }
     }
-
-    //private void CheckReady()
-    //{
-    //    if (playersReference.Count == TotalPlayerCount)
-    //    {
-    //        Debug.Log("READY PLS PROCEED " + TotalPlayerCount + " " + playersReference.Count);
-    //        onAllPlayersSpawned?.Invoke();
-    //    }
-    //}
 
     private bool readyFired;
 
