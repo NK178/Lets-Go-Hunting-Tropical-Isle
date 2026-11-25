@@ -7,10 +7,19 @@ using UnityEngine;
 /// 24/11 to do for this 
 /// 
 /// </summary>
-public class AphidEnemy : ServerEnemy
+public class AntEnemy : ServerEnemy
 {
 
+    //// NEW STUFF 
+    
     private static int damage = 10;
+
+    //BITMASK HERE 
+    private LayerMask clingWallLayer;
+
+
+
+    ////////
 
     [Header("Movement")]
     [SerializeField] private float fastMoveSpeed;
@@ -33,7 +42,7 @@ public class AphidEnemy : ServerEnemy
 
     [Header("Wall Mechanics")]
     [SerializeField] private string clingWallTagName;
-    [SerializeField] private LayerMask clingWallLayer;
+    //[SerializeField] private LayerMask clingWallLayer;
     [SerializeField] private float raycastDistance;
     [SerializeField] private float surfaceOffset;
 
@@ -125,6 +134,73 @@ public class AphidEnemy : ServerEnemy
         targetOffset = enemyTargetOffset;
         followPoint = mainTargetBody.position;
         followPoint.y += followPointYOffset;
+
+        Vector3 currentPosition = enemyPacketData.position;
+        Vector3 currentEulerAngle = enemyPacketData.eulerAngles;
+        Quaternion rotation = Quaternion.Euler(currentEulerAngle);
+        Vector3 transformRight = rotation * Vector3.right;   
+        Vector3 transformUp = rotation * Vector3.up;   
+
+        //double raycast to find the wall 
+        bool wallFound = false;
+        bool isRightWall = false;
+        RaycastHit hitInfo;
+        if (Physics.Raycast(currentPosition, transformRight, out hitInfo, raycastDistance, clingWallLayer))
+            wallFound = isRightWall = true;
+
+        if (!wallFound)
+        {
+            if (Physics.Raycast(currentPosition, -transformRight, out hitInfo, raycastDistance, clingWallLayer))
+                wallFound = true;
+        }
+
+        if (wallFound && hitInfo.collider != null)
+        {
+            Debug.Log("WALL FOUND");
+            enemyPacketData.eulerAngles = Quaternion.FromToRotation(transformUp, hitInfo.normal).eulerAngles;
+            Vector3 offsetVector = transformUp * surfaceOffset;
+            currentPosition = hitInfo.point + offsetVector;
+            wallNormal = hitInfo.normal;
+            wallHitPoint = hitInfo.point;
+
+            targetSurface = hitInfo.collider.transform;
+            //find this vector 
+            //wallPerpenNormal = Vector3.Cross(wallNormal, hitInfo.collider.transform.forward);
+        }
+
+        if (!wallFound)
+        {
+            Debug.Log("WALL NOT FOUND");
+            //Destroy(gameObject);
+            return;
+        }
+
+        //string endTargetName = string.Empty;
+
+        ////Do some left right logic here 
+        //if (isRightWall)
+        //    endTargetName = shipStarboardName;
+        //else
+        //    endTargetName = shipPortName;
+
+        //GameObject[] shipTargetPoints = GameObject.FindGameObjectsWithTag("ShipPoint");
+        //foreach (GameObject targetPt in shipTargetPoints)
+        //{
+        //    string pointName = targetPt.name;
+        //    if (pointName.Contains(endTargetName))
+        //    {
+        //        Debug.Log("END TARGET: " + pointName);
+        //        endTarget = targetPt.transform;
+        //        break;
+        //    }
+        //}
+
+
+        canAttack = shouldAttack = hasAttacked = false;
+
+        //shipTransform = GameObject.FindGameObjectWithTag("Ship").transform;
+        //shipRef = shipTransform.GetComponent<Ship>();
+        //targetPositionVarience = Random.Range(-targetPositionVarienceRange, targetPositionVarienceRange);
     }
 
 

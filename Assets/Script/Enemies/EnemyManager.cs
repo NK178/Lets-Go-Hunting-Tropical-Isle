@@ -11,7 +11,7 @@ using UnityEngine;
 public enum ENEMYARCHETYPE
 {
     GRASSHOPPER = 0,
-    APHID,
+    ANT,
     NUMTYPES
 }
 
