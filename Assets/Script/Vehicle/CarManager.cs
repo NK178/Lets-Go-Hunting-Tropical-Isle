@@ -170,6 +170,7 @@ public class CarManager : NetworkBehaviour
 
     public void OnSignalRecieved(SignalContainer signalContainer)
     {
+        //If mid section, keep the same
         if (signalContainer.type == GAMESIGNALTYPE.START_SECTION)
         {
             SwitchCarMode(CARMODE.AUTO_DRIVE);

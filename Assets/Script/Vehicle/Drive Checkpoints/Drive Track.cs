@@ -74,6 +74,7 @@ public class DriveTrack : MonoBehaviour
 
     private void OnVehicleReachedCheckpoint(DriveCheckpoint checkpoint)
     {
+        Debug.Log("?: " + hasCompletedTrack + " Active: " + isActive);
         if (hasCompletedTrack || !isActive)
             return;
 
@@ -124,7 +125,7 @@ public class DriveTrack : MonoBehaviour
 
     public void OnSignalRecieved(SignalContainer signalContainer)
     {
-        if (signalContainer.type == GAMESIGNALTYPE.START_SECTION)
+        if (signalContainer.type == GAMESIGNALTYPE.START_SECTION || signalContainer.type == GAMESIGNALTYPE.MID_SECTION)
         {
             isActive = true;
             onCheckpointSet.Invoke(checkpoints[currentCheckpointIndex]);

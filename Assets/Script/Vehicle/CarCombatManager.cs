@@ -56,7 +56,7 @@ public class CarCombatManager : NetworkBehaviour
     ///set position locally 
     public void OnSignalRecieved(SignalContainer signalContainer)
     {
-        if (signalContainer.type == GAMESIGNALTYPE.START_SECTION)
+        if (signalContainer.type == GAMESIGNALTYPE.START_SECTION || signalContainer.type == GAMESIGNALTYPE.MID_SECTION)
         {
             if (positionReference.dictionary.TryGetValue(signalContainer.id, out COMBATPOS value))
             {
@@ -75,6 +75,7 @@ public class CarCombatManager : NetworkBehaviour
         }
     }
 
+    // 25/11 NO LONDGER NEED CHANGE IT BRUH 
     private IEnumerator SearchForPlayerCoroutine()
     {
 

@@ -233,6 +233,15 @@ public class SwarmWaveFunction : BaseWaveFunction
                 }
             }
         }
+
+        if (targetSurface == null)
+        {
+            Debug.Log("WHY U NULL");
+        }
+        else
+        {
+            Debug.Log("GOING");
+        }
     }
 
     public override void Process()
@@ -293,19 +302,27 @@ public class SwarmWaveFunction : BaseWaveFunction
     }
 
 
-    //TODO: SPLIT THE Y OFFSET WITH OF THIS FUNCTION TO SOMETHING ELSE, BASICALLY IT CAN ONLY HANDLE HORIZONTAL OFFSET BECAUSE IT FOLLOWS THE PARENT
+    ////TODO: SPLIT THE Y OFFSET WITH OF THIS FUNCTION TO SOMETHING ELSE, BASICALLY IT CAN ONLY HANDLE HORIZONTAL OFFSET BECAUSE IT FOLLOWS THE PARENT
+    //private Vector3 CalculatePositionWithTarget()
+    //{
+    //    Vector3 newPosition = Vector3.zero;
+    //    Vector3 localOffset = new Vector3(followDirectionOffset.x, 0f, followDirectionOffset.z);
+
+    //    //interesting function 
+    //    Vector3 rotatedOffset = targetTransform.TransformDirection(localOffset);
+
+    //    newPosition = rotatedOffset;
+
+    //    newPosition = rotatedOffset + new Vector3(targetTransform.position.x, followDirectionOffset.y, targetTransform.position.z);
+    //    return newPosition;
+    //}
+
     private Vector3 CalculatePositionWithTarget()
     {
-        Vector3 newPosition = Vector3.zero;
-        Vector3 localOffset = new Vector3(followDirectionOffset.x, 0f, followDirectionOffset.z);
+        Vector3 horizontalOffset = new Vector3(followDirectionOffset.x, 0f, followDirectionOffset.z);
+        Vector3 rotated = targetTransform.TransformDirection(horizontalOffset);
 
-        //interesting function 
-        Vector3 rotatedOffset = targetTransform.TransformDirection(localOffset);
-
-        newPosition = rotatedOffset;
-
-        newPosition = rotatedOffset + new Vector3(targetTransform.position.x, followDirectionOffset.y, targetTransform.position.z);
-        return newPosition;
+        return targetTransform.position + rotated + Vector3.up * followDirectionOffset.y;
     }
 
 

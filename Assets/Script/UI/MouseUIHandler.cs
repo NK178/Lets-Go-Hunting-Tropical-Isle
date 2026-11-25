@@ -30,7 +30,7 @@ public class MouseUIHandler : MonoBehaviour
     void Start()
     {
         mouseUI.gameObject.SetActive(false);
-
+        mouseNotSelfUI.gameObject.SetActive(false); 
     }
 
 
@@ -88,7 +88,9 @@ public class MouseUIHandler : MonoBehaviour
         }
 
         mouseUI.gameObject.SetActive(!shouldLock);
-        mouseNotSelfUI.gameObject.SetActive(!shouldLock);
+
+        if (!GameManager.Instance.IsGameSinglePlayer())
+            mouseNotSelfUI.gameObject.SetActive(!shouldLock);
     }
 }
 

@@ -39,19 +39,6 @@ public class NetworkSignalManager : NetworkBehaviour
         
     }
 
-    //public void RaiseSignalGlobally(GameSignal signal)
-    //{
-    //    if (!IsServer || signal == null) 
-    //        return;
-
-    //    //get the emitter 
-
-    //    int hashId = FNVHash(signal.name);
-
-    //    BrodcastSignalRpc(hashId);
-    //}
-
-
     public void RaiseSignalGlobally(GameSignal signal, GameObject toDisable = null)
     {
         if (!IsServer || signal == null)
@@ -99,23 +86,6 @@ public class NetworkSignalManager : NetworkBehaviour
         }
     }
 
-
-    //[Rpc(SendTo.Everyone)]
-    //private void BrodcastSignalRpc(int id)
-    //{
-    //    foreach (GameSignal signal in allSignals)
-    //    {
-    //        int otherId = FNVHash(signal.name);
-    //        if (otherId == id)
-    //        {
-
-    //            Debug.Log($"RAISING SIGNAL ISSERVER: {IsServer}");
-    //            signal.Raise();
-    //            return; 
-    //        }
-    //    }
-    //}
-
     private string GetGameObjectPath(GameObject obj)
     {
         string path = obj.name;
@@ -129,19 +99,5 @@ public class NetworkSignalManager : NetworkBehaviour
 
         return path;
     }
-
-    //private int FNVHash(string s)
-    //{
-    //    unchecked
-    //    {
-    //        uint hash = 2166136261;
-    //        foreach (char c in s)
-    //        {
-    //            hash ^= c;
-    //            hash *= 16777619;
-    //        }
-    //        return (int)hash;
-    //    }
-    //}
 
 }
