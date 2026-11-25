@@ -17,3 +17,7 @@ MonoBehaviour:
     position: 0
   - signal: {fileID: 11400000, guid: 3eefacddf89cf5d4b8d368763a32b3b2, type: 2}
     position: 2
+  - signal: {fileID: 11400000, guid: 1e2ce8b456a5c244b941794ed16b81d4, type: 2}
+    position: 1
+  - signal: {fileID: 11400000, guid: 529e1c6c5e6e34c479ead91808e74eda, type: 2}
+    position: 2

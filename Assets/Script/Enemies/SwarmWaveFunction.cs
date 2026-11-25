@@ -73,9 +73,6 @@ public class SwarmWaveFunction : BaseWaveFunction
 
     public override IEnumerator SpawnRoutine(List<GameObject> spawnPoints, System.Action<bool> onStateChanged)
     {
-        //Need to handle network reference later ig 
-
-
         int spawnPointCount = spawnPoints.Count;
 
         yield return new WaitForSeconds(startingDelay);
@@ -110,28 +107,7 @@ public class SwarmWaveFunction : BaseWaveFunction
                 Vector3 spawnDeviationVector = (xDeviation + yDeviation + zDeviation) * localDeviationFactor;
                 Vector3 objectSpawnPoint = targetSpawnPoint.position + spawnDeviationVector + spawnOffsetVector;
 
-
                 EnemyManager.Instance.RequestSpawnEnemy(enemyArchetype, enemyTargetOffset, objectSpawnPoint, targetSpawnPoint.rotation);
-
-                /// DO NOT SPAWN HERE 
-                ////Should optimise this later in some object pool 
-                //EnemyVisual enemyVisual = Instantiate(enemyVisualPrefab, objectSpawnPoint, targetSpawnPoint.rotation);
-
-
-                //EnemyManager.Instance.RequestSpawnEnemy(enemyArchetype, objectSpawnPoint, targetSpawnPoint.rotation);
-
-
-
-                ////Needa add some stats here 
-                //EnemyPacketData packetData = new EnemyPacketData(
-                //    (byte)enemyArchetype,
-                //    objectSpawnPoint,
-                //    targetSpawnPoint.eulerAngles.y,
-                //    0, 
-                //    10);
-
-                //EnemyManager.Instance.AddEnemyToList(packetData);
-
                 yield return new WaitForSeconds(randomSpawnDelay);
             }
 
@@ -235,25 +211,28 @@ public class SwarmWaveFunction : BaseWaveFunction
 
         spawnPoints = spawnPts; 
 
-        //startingPosY = spawnPoint.position.y;
-
-        //if (projectMovementOnSurface)
-        //{
-        //    GameObject[] objects = GameObject.FindGameObjectsWithTag(targetSurfaceTag);
-        //    foreach (GameObject obj in objects)
-        //    {
-        //        if (obj.name == targetSurfaceName)
-        //        {
-        //            targetSurface = obj.transform;
-
-        //            //match the rotation as well hm 
-        //            spawnPoint.transform.rotation = targetSurface.rotation;
-        //            break;
-        //        }
-        //    }
-        //}
-
         waveInterval = Random.Range(waveIntervalMin, waveIntervalMax);
+
+        if (projectMovementOnSurface)
+        {
+            GameObject[] objects = GameObject.FindGameObjectsWithTag(targetSurfaceTag);
+            foreach (GameObject obj in objects)
+            {
+                if (obj.name == targetSurfaceName)
+                {
+                    targetSurface = obj.transform;
+
+                    //match the rotation as well hm 
+                    //Ngl idk why theres multiple spawn points 
+
+                    foreach (GameObject spawnPt in spawnPoints)
+                    {
+                        spawnPt.transform.rotation = targetSurface.rotation; 
+                    }
+                    break;
+                }
+            }
+        }
     }
 
     public override void Process()

@@ -17,6 +17,7 @@ public class GrasshopperEnemy : ServerEnemy
     private static float gravityY = -9.8f;
 
     //Follow Settings 
+    // 25/11 SHLD FIGURE OUT WHAT TO DO WITH TS 
     private static float followPointYOffset = 2f;
     private static float targetXDevitation = 0f;
 
@@ -52,19 +53,20 @@ public class GrasshopperEnemy : ServerEnemy
     private Vector3 finalTargetLocalOffset = Vector3.zero;
 
     //Very important guy
-    private Vector3 targetOffset = Vector3.zero; 
+    private Vector3 targetOffset = Vector3.zero;
+    private Vector3 targetPosRef = Vector3.zero;
 
-    public override void Init(Transform mainBody, Vector3 offset)
+    public override void Init(Transform target, Vector3 enemyTargetOffset)
     {
-        mainTargetBody = mainBody;
-        carCombatRef = mainBody.gameObject.GetComponent<CarCombatManager>();
-        carAutoDriveRef = mainBody.gameObject.GetComponent<CarAutoDriveManager>();
+        mainTargetBody = target;
+        carCombatRef = target.gameObject.GetComponent<CarCombatManager>();
+        carAutoDriveRef = target.gameObject.GetComponent<CarAutoDriveManager>();
         endTarget = carCombatRef.GetCurrentCombatPosition().transform;
         targetPosRef = endTarget.position; 
         numOfHops = Random.Range(numOfHopsMin, numOfHopsMax + 1);
         currentNumHops = 0;
 
-        targetOffset = offset; 
+        targetOffset = enemyTargetOffset; 
         followPoint = mainTargetBody.position;
         followPoint.y += followPointYOffset;
     }
@@ -162,7 +164,7 @@ public class GrasshopperEnemy : ServerEnemy
     }
 
 
-    Vector3 targetPosRef = Vector3.zero; 
+
 
     public void LaunchNextHop()
     {

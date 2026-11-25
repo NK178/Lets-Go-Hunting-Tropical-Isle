@@ -5,67 +5,67 @@ using UnityEngine;
 using System.Collections.Generic;
 
 /// <summary>
-/// 
+/// USELESS CLASS TO DELETE
 /// 23/11 To fix bruh 
 /// </summary>
 public class DebugNetworkPlayerCountSyncer : NetworkBehaviour
 {
-    public NetworkVariable<bool> IsSolo = new NetworkVariable<bool>();
-    public bool isReady = false;
-    [SerializeField] private PersistentClientDataHandler persistentClientDataHandler;
+    //public NetworkVariable<bool> IsSolo = new NetworkVariable<bool>();
+    //public bool isReady = false;
+    //[SerializeField] private PersistentClientDataHandler persistentClientDataHandler;
 
-    private readonly HashSet<ulong> readyClients = new HashSet<ulong>();
-    private bool allReadyFired;
-    private CarPlayerDriveManager carManager; // server only
+    //private readonly HashSet<ulong> readyClients = new HashSet<ulong>();
+    //private bool allReadyFired;
+    //private CarPlayerDriveManager carManager; // server only
 
 
-    private void Awake()
-    {
-        // 22/11 TODO: SET TO DEBUG MODE LATER !Debug.isDebugBuild)
-        if (!Application.isEditor)
-        {
-            Destroy(gameObject);
-            return;
-        }
+    //private void Awake()
+    //{
+    //    // 22/11 TODO: SET TO DEBUG MODE LATER !Debug.isDebugBuild)
+    //    if (!Application.isEditor)
+    //    {
+    //        Destroy(gameObject);
+    //        return;
+    //    }
 
-    }
+    //}
 
-    public override void OnNetworkSpawn()
-    {
-        ApplyCount(IsSolo.Value);
-        IsSolo.OnValueChanged += OnSoloChanged;
-    }
+    //public override void OnNetworkSpawn()
+    //{
+    //    ApplyCount(IsSolo.Value);
+    //    IsSolo.OnValueChanged += OnSoloChanged;
+    //}
 
-    public override void OnNetworkDespawn()
-    {
-        IsSolo.OnValueChanged -= OnSoloChanged;
-    }
+    //public override void OnNetworkDespawn()
+    //{
+    //    IsSolo.OnValueChanged -= OnSoloChanged;
+    //}
 
-    private void OnSoloChanged(bool prev, bool current) => ApplyCount(current);
+    //private void OnSoloChanged(bool prev, bool current) => ApplyCount(current);
 
-    private void ApplyCount(bool isSolo)
-    {
-        persistentClientDataHandler.RequiredPlayerCount = isSolo ? 1 : 2;
-    }
+    //private void ApplyCount(bool isSolo)
+    //{
+    //    persistentClientDataHandler.RequiredPlayerCount = isSolo ? 1 : 2;
+    //}
 
-    // Called by GameManager on every machine
-    public void ReportLocalReady()
-    {
-        if (!IsSpawned) return;
-        ClientReadyRpc();
-    }
+    //// Called by GameManager on every machine
+    //public void ReportLocalReady()
+    //{
+    //    if (!IsSpawned) return;
+    //    ClientReadyRpc();
+    //}
 
-    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-    private void ClientReadyRpc(RpcParams rpcParams = default)
-    {
-        readyClients.Add(rpcParams.Receive.SenderClientId);
+    //[Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    //private void ClientReadyRpc(RpcParams rpcParams = default)
+    //{
+    //    readyClients.Add(rpcParams.Receive.SenderClientId);
 
-        if (allReadyFired || readyClients.Count < persistentClientDataHandler.RequiredPlayerCount)
-            return;
+    //    if (allReadyFired || readyClients.Count < persistentClientDataHandler.RequiredPlayerCount)
+    //        return;
 
-        allReadyFired = true;
-        isReady = allReadyFired; 
-    }
+    //    allReadyFired = true;
+    //    isReady = allReadyFired; 
+    //}
 }
 
 

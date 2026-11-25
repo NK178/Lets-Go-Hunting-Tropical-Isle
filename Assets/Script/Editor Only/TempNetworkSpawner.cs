@@ -26,7 +26,7 @@ public class TempNetworkSpawner : MonoBehaviour
 
     [Header("TO DELETE IF FROM MENU")]
     [SerializeField] private NetworkManager networkManager;
-    [SerializeField] private DebugNetworkPlayerCountSyncer debugCountSyncer; 
+    //[SerializeField] private DebugNetworkPlayerCountSyncer debugCountSyncer; 
     [SerializeField] private PersistentClientDataHandler persistentClientDataHandler;
 
     //private NetworkVariable<bool> IsSolo = new NetworkVariable<bool>();
@@ -103,7 +103,7 @@ public class TempNetworkSpawner : MonoBehaviour
         ReadyCoordinator.Instance.SetRequiredPlayers(totalPlayerCount);
         ReadyCoordinator.Instance.ResetReadyState();
 
-        debugCountSyncer.IsSolo.Value = IsSoloToggle.isOn; 
+        //debugCountSyncer.IsSolo.Value = IsSoloToggle.isOn; 
         DeactivateButtons();
 
     }
