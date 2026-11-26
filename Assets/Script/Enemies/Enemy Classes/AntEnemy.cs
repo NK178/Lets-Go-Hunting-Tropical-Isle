@@ -21,10 +21,10 @@ public class AntEnemy : ServerEnemy
 
     ////////
 
-    [Header("Movement")]
-    [SerializeField] private float fastMoveSpeed;
-    [SerializeField] private float cruiseMoveSpeed;
-    [SerializeField] private float triggerAttackDistance;
+    //[Header("Movement")]
+    //[SerializeField] private float fastMoveSpeed;
+    //[SerializeField] private float cruiseMoveSpeed;
+    //[SerializeField] private float triggerAttackDistance;
 
     [Header("Targetting")]
     [SerializeField] private string shipStarboardName;
@@ -74,7 +74,6 @@ public class AntEnemy : ServerEnemy
     private bool hasAttacked;
 
     //private Transform endTarget;
-    private Transform shipTransform;
     private Transform targetSurface;
     //private Ship shipRef;
     //private GameObject wallRef;
@@ -99,12 +98,15 @@ public class AntEnemy : ServerEnemy
     private CarCombatManager carCombatRef;
     private CarAutoDriveManager carAutoDriveRef;
 
-
+    //private Transform playerRef;
     private static float followPointYOffset = 0f;
-
 
     private Transform mainTargetBody = null;
     private Transform endTarget = null;
+
+    private float fastMoveSpeed = 10f;
+    private float cruiseMoveSpeed = 5f;
+    private float triggerAttackDistance;
 
     private Vector3 followPoint = Vector3.zero;
     private Vector3 currentVelocity = Vector3.zero;
@@ -206,9 +208,145 @@ public class AntEnemy : ServerEnemy
 
     public override void Tick(float dt)
     {
-        //throw new System.NotImplementedException();
+
+        //this one is handled outside 
+        //if (!isActive)
+        //    return;
+
+        //if (!isAlive && gameObject != null)
+        //{
+        //}
+
+        //run down timer when in range
+        if (canAttack && !shouldAttack)
+        {
+            attackWaitTime -= dt;
+            if (attackWaitTime < 0)
+                shouldAttack = true;
+        }
+
+        Vector3 currentPosition = enemyPacketData.position;
+        Vector3 currentEulerAngle = enemyPacketData.eulerAngles;
+        Quaternion rotation = Quaternion.Euler(currentEulerAngle);
+        Vector3 transformRight = rotation * Vector3.right;
+        Vector3 transformUp = rotation * Vector3.up;
+
+
+        if (shouldAttack)
+        {
+            if (!hasAttacked)
+                currentVelocity = HandleLeapAttack();
+            currentVelocity.y += leapGravity * Time.deltaTime;
+
+            currentEulerAngle = Quaternion.LookRotation(currentVelocity.normalized).eulerAngles;
+
+        }
+        else
+        {
+
+            ////Start from the largest distance which should be the 
+            //RaycastHit[] hitTargets = Physics.SphereCastAll(currentPosition, cohesionDistance, transformUp);
+            ////List<GameObject> otherBoids = new List<GameObject>();
+
+
+            //List<GameObject> cohesionBoids = new List<GameObject>();
+            //List<GameObject> alignmentBoids = new List<GameObject>();
+            //List<GameObject> seperationBoids = new List<GameObject>();
+            //foreach (RaycastHit target in hitTargets)
+            //{
+            //    GameObject targetObject = target.collider.gameObject;
+
+            //    //Need to be enemy visuals
+            //    if (targetObject.TryGetComponent<EnemyVisual>(out EnemyVisual enemy))
+            //    {
+            //        if (enemy.IsAttacking())
+            //            continue;
+            //        float sqrDistance = (targetObject.transform.position - transform.position).sqrMagnitude;
+
+            //        if (sqrDistance < cohesionDistance * cohesionDistance)
+            //            cohesionBoids.Add(targetObject);
+
+            //        if (sqrDistance < alignmentDistance * alignmentDistance)
+            //            alignmentBoids.Add(targetObject);
+
+            //        if (sqrDistance < seperationDistance * seperationDistance)
+            //            seperationBoids.Add(targetObject);
+            //    }
+            //}
+
+            //Vector3 seperationVector = BoidSeperation(seperationBoids) * seperationFactor;
+            //Vector3 alignmentVector = BoidAlignment(alignmentBoids) * alignmentFactor;
+            //currentVelocity = HandleWallMovement() + seperationVector + alignmentVector
+
+            //currentVelocity = HandleWallMovement() + seperationVector + alignmentVector;
+
+
+            //Set it up without the boid first 
+            currentVelocity = HandleWallMovement();
+        }
+
+        currentPosition += currentVelocity * Time.deltaTime;
+
+        enemyPacketData.position = currentPosition;
+        //if (hasReachedTheEdge())
+        //    isAlive = false;
 
     }
+
+    private Vector3 HandleLeapAttack()
+    {
+        ////Debug.Log("LEAPING");
+        //Vector3 resultingVector = Vector3.zero;
+        //Vector3 shipVelocity = shipRef.GetCurrentVelocity();
+
+        ////maybe at some point, I can make this relative to the height of the insect
+        //float randomZAxisVarience = Random.Range(-zAxisShipTargetVarienceRange, zAxisShipTargetVarienceRange);
+        //Vector3 zAxisVarienceVector = endTarget.transform.forward * randomZAxisVarience;
+        //Vector3 targetOffset = targettingOffset + zAxisVarienceVector;
+        //Vector3 targetPosition = endTarget.transform.position + targetOffset;
+
+        //resultingVector = CalculateForce(targetPosition, shipVelocity);
+        //hasAttacked = true;
+        //return resultingVector;
+
+        return Vector3.zero;
+
+    }
+
+
+    private Vector3 HandleWallMovement()
+    {
+        Vector3 currentPosition = enemyPacketData.position; 
+        Vector3 resultingVelocity = Vector3.zero;
+
+        //Calculating wall follow point 
+        worldFollowPoint = mainTargetBody.position + followOffset;
+        Vector3 vectorToFollowPoint = worldFollowPoint - wallHitPoint;
+        float distToFollowPoint = Vector3.Dot(vectorToFollowPoint, wallNormal);
+        Vector3 wallUpVector = Vector3.ProjectOnPlane(Vector3.up, wallNormal).normalized;
+        wallFollowPoint = worldFollowPoint - (wallNormal * distToFollowPoint);
+
+        //Varience 
+        wallFollowPoint += wallUpVector * targetPositionVarience;
+        Vector3 followPointVector = wallFollowPoint - currentPosition;
+
+        float distance = followPointVector.magnitude;
+        float currentMoveSpeed = 0f;
+
+        //trigger attack 
+        if (distance < triggerAttackDistance)
+            canAttack = true;
+
+        if (canAttack)
+            currentMoveSpeed = cruiseMoveSpeed;
+        else
+            currentMoveSpeed = fastMoveSpeed;
+
+        resultingVelocity = followPointVector.normalized * currentMoveSpeed;
+
+        return resultingVelocity;
+    }
+
 
 
     //// Start is called once before the first execution of Update after the MonoBehaviour is created

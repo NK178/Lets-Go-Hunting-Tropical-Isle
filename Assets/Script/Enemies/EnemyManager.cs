@@ -280,7 +280,7 @@ public class EnemyManager : MonoBehaviour
         //        enemiesToCleanUp.Add(enemiesToDelete[i]);
         //    }
         //}
-        Debug.Log("CLEAR UP");
+        //Debug.Log("CLEAR UP");
         NetworkEnemyHandler.Instance.CleanUpEnemiesRpc();
 
         activeEnemies.Clear();
@@ -294,6 +294,8 @@ public class EnemyManager : MonoBehaviour
         {
             case ENEMYARCHETYPE.GRASSHOPPER:
                 return new GrasshopperEnemy();
+            case ENEMYARCHETYPE.ANT:
+                return new AntEnemy();
         }
         return null;
     }
