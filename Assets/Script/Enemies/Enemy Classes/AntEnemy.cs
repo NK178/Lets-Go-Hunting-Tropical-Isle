@@ -1,7 +1,6 @@
+using JetBrains.Annotations;
 using System;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.ProBuilder;
 
 
 /// <summary>
@@ -99,7 +98,7 @@ public class AntEnemy : ServerEnemy
     //private Transform playerRef;
     private static float followPointYOffset = 0f;
     private static float targetPositionVarience = 1f;
-    private static Vector3 followOffset = new Vector3(0, 2.5f, 0);
+    private static Vector3 followOffset = new Vector3(0, 3.5f, 2);
 
     //What is this for????
     private static float movingDirectionOffset = 0f;
@@ -263,7 +262,7 @@ public class AntEnemy : ServerEnemy
 
         if (currentState == STATE.LEAP)
         {
-            float finalTargetYOffset = 1.2f;
+            float finalTargetYOffset = 2.5f;
 
             Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
             Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
@@ -547,8 +546,6 @@ public class AntEnemy : ServerEnemy
     }
 
 
-
-
     private void HandleAttackPlayer()
     {
         //wont do the collision method check time instead 
@@ -580,21 +577,12 @@ public class AntEnemy : ServerEnemy
         //Vector3 refPosition = endTarget.localPosition;
         Vector3 refPosition = mainTargetBody.InverseTransformPoint(endTarget.position);
 
-
-
         GameObject playerRef = GameManager.Instance.GetPlayer(attackingClientType);
 
         if (playerRef != null)
         {
             targetPlayerRef = playerRef;
             refPosition.x = mainTargetBody.InverseTransformPoint(playerRef.transform.position).x;
-
-            //Vector3 playerPosLocalToParent = endTarget.InverseTransformPoint(playerRef.transform.position);
-            //refPosition = new Vector3(
-            //    playerPosLocalToParent.x,
-            //    endTarget.localPosition.y,
-            //    endTarget.localPosition.z
-            //);
             finalTargetLocalOffset = refPosition;
         }
 
@@ -634,6 +622,7 @@ public class AntEnemy : ServerEnemy
             if (stateTimer > windUpTime)
             {
                 PickPlayerLocationToAttack();
+
                 currentState = STATE.LEAP;
                 hopTimeRemaining = attackFlightTime;
                 stateTimer = 0f;
@@ -996,11 +985,16 @@ public class AntEnemy : ServerEnemy
         Gizmos.DrawLine(currentPosition, wallFollowPoint);
 
 
+        if (isAttacking)
+        {
+            Gizmos.color = Color.red;
+            Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+            Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
+            Gizmos.DrawLine(currentPosition, futureTarget);
+        }
 
 
         //Gizmos.color = Color.red;
-
-
 
 
         //Gizmos.color = Color.yellow;
