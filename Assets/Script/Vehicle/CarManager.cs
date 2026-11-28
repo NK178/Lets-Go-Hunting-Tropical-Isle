@@ -1,6 +1,6 @@
-using NUnit.Framework.Constraints;
+
+
 using System;
-using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -60,6 +60,9 @@ public class CarManager : NetworkBehaviour
         {
             return;
         }
+
+        if (GameManager.Instance != null)
+            GameManager.Instance.RegisterVehicle(gameObject);
 
         ReadyCoordinator.onEveryoneReady += OnPlayersSpawned; 
         //GameManager.onAllPlayersSpawned += OnPlayersSpawned;

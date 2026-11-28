@@ -37,9 +37,7 @@ public class GameManager : MonoBehaviour
     public int TotalPlayerCount = 1; 
     public Dictionary<CLIENT_TYPE, GameObject> playersReference = new Dictionary<CLIENT_TYPE, GameObject>();
 
-    //This guy not being used 
-    //public static event Action onAllPlayersSpawned;
-
+    public GameObject carReference = null;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticState()
@@ -135,9 +133,15 @@ public class GameManager : MonoBehaviour
     //    }
     //}
 
+
+    public void RegisterVehicle(GameObject carObject)
+    {
+        carReference = carObject; 
+    }
+
     public void RegisterPlayer(ulong ownerId, GameObject playerObject)
     {
-        Debug.Log("HOST " + NetworkManager.Singleton.IsServer);
+        //Debug.Log("HOST " + NetworkManager.Singleton.IsServer);
 
         CLIENT_TYPE clientType = CLIENT_TYPE.HOST;
         if (ownerId == NetworkManager.ServerClientId)

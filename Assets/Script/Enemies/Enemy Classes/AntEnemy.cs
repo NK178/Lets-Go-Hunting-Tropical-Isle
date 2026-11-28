@@ -10,16 +10,7 @@ using UnityEngine;
 public class AntEnemy : ServerEnemy
 {
 
-    //// NEW STUFF 
-    
-    private static int damage = 10;
 
-    //BITMASK HERE 
-    private LayerMask clingWallLayer;
-
-
-
-    ////////
 
     //[Header("Movement")]
     //[SerializeField] private float fastMoveSpeed;
@@ -30,7 +21,7 @@ public class AntEnemy : ServerEnemy
     [SerializeField] private string shipStarboardName;
     [SerializeField] private string shipPortName;
 
-    [SerializeField] private Vector3 followOffset;
+    //[SerializeField] private Vector3 followOffset;
     [SerializeField] private Vector3 targettingOffset;
 
     [Range(0f, 5f)]
@@ -43,7 +34,7 @@ public class AntEnemy : ServerEnemy
     [Header("Wall Mechanics")]
     [SerializeField] private string clingWallTagName;
     //[SerializeField] private LayerMask clingWallLayer;
-    [SerializeField] private float raycastDistance;
+    //[SerializeField] private float raycastDistance;
     [SerializeField] private float surfaceOffset;
 
     [Header("Attack Mechanics")]
@@ -86,7 +77,7 @@ public class AntEnemy : ServerEnemy
     private Vector3 wallNormal;
     private Vector3 wallHitPoint;
 
-    private float targetPositionVarience;
+
 
     //once reach the end, can start attack timer 
     private bool canAttack;
@@ -98,14 +89,23 @@ public class AntEnemy : ServerEnemy
     private CarCombatManager carCombatRef;
     private CarAutoDriveManager carAutoDriveRef;
 
+    //// NEW STUFF 
+
+    private static int damage = 10;
+    private static float raycastDistance = 5f;
+    private static LayerMask clingWallLayer = LayerMask.GetMask("AntWall");
+
     //private Transform playerRef;
     private static float followPointYOffset = 0f;
+    private static float targetPositionVarience = 1f;
+
+    private static Vector3 followOffset = new Vector3(0,0,0);
 
     private Transform mainTargetBody = null;
     private Transform endTarget = null;
 
-    private float fastMoveSpeed = 10f;
-    private float cruiseMoveSpeed = 5f;
+    private float fastMoveSpeed = 30f;
+    private float cruiseMoveSpeed = 15f;
     private float triggerAttackDistance;
 
     private Vector3 followPoint = Vector3.zero;
@@ -154,7 +154,7 @@ public class AntEnemy : ServerEnemy
         {
             if (Physics.Raycast(currentPosition, -transformRight, out hitInfo, raycastDistance, clingWallLayer))
                 wallFound = true;
-        }
+        }   
 
         if (wallFound && hitInfo.collider != null)
         {
@@ -220,9 +220,9 @@ public class AntEnemy : ServerEnemy
         //run down timer when in range
         if (canAttack && !shouldAttack)
         {
-            attackWaitTime -= dt;
-            if (attackWaitTime < 0)
-                shouldAttack = true;
+            //attackWaitTime -= dt;
+            //if (attackWaitTime < 0)
+            //    shouldAttack = true;
         }
 
         Vector3 currentPosition = enemyPacketData.position;
@@ -343,6 +343,8 @@ public class AntEnemy : ServerEnemy
             currentMoveSpeed = fastMoveSpeed;
 
         resultingVelocity = followPointVector.normalized * currentMoveSpeed;
+
+        //Debug.Log("RESVEL: " + resultingVelocity);
 
         return resultingVelocity;
     }
@@ -690,6 +692,24 @@ public class AntEnemy : ServerEnemy
 
     public override void DrawDebug()
     {
+
+        Vector3 currentPosition = enemyPacketData.position;
+        Vector3 currentEulerAngle = enemyPacketData.eulerAngles;
+        Quaternion rotation = Quaternion.Euler(currentEulerAngle);
+        Vector3 transformRight = rotation * Vector3.right;
+        Vector3 transformUp = rotation * Vector3.up;
+
+        //Gizmos.color = Color.red;
+        //Gizmos.DrawLine(currentPosition, currentPosition + transformRight * raycastDistance);
+
+        //Gizmos.DrawLine(currentPosition, currentPosition + -transformRight * raycastDistance);
+
+
+        //Gizmos.color = Color.red;
+
+
+
+
         //Gizmos.color = Color.yellow;
 
         //// Draw the starting sphere
@@ -714,6 +734,24 @@ public class AntEnemy : ServerEnemy
         //Gizmos.color = Color.green;
         ////Gizmos.DrawSphere(rightEdgeWorld, 0.2f);
     }
+
+    //public override void DrawDebug()
+    //{
+    //    Vector3 currentPosition = enemyPacketData.position;
+
+    //    Gizmos.color = Color.red;
+    //    Gizmos.DrawWireSphere(predictedLandingPos, 0.5f);
+    //    Gizmos.DrawLine(currentPosition, predictedLandingPos);
+
+
+    //    Gizmos.color = Color.green;
+    //    Gizmos.DrawLine(currentPosition, mainTargetBody.position);
+
+
+    //    Gizmos.color = Color.red;
+    //    Gizmos.DrawWireSphere(currentPosition, sphereCastRadius);
+    //}
+
 
 
     //private void OnDrawGizmos()

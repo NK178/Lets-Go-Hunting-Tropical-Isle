@@ -31,17 +31,6 @@ public class NetworkPlayerSpawner : NetworkBehaviour
     [SerializeField] private bool debugShouldDisable;
 
 
-    //public static event Action onAllPlayersSpawned;
-
-
-    //private void OnEnable()
-    //{
-    //    //if (NetworkManager.Singleton == null || NetworkManager.Singleton.SceneManager == null)
-    //    //    return; 
-    //    //NetworkManager.Singleton.SceneManager.OnLoadEventCompleted += OnLoadCompleted; 
-
-    //}
-
     private void OnEnable()
     {
         //NetworkManager.Singleton.OnServerStarted += OnHostJoined;

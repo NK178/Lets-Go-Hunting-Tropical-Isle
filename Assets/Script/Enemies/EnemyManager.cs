@@ -55,8 +55,8 @@ public class EnemyManager : MonoBehaviour
 
 
 
-    //ok idk how to get the position direclty 
-    private CarCombatManager carReference;
+    ////ok idk how to get the position direclty 
+    //private CarCombatManager carReference;
 
 
     private void OnEnable()
@@ -70,25 +70,25 @@ public class EnemyManager : MonoBehaviour
 
     }
 
-    private IEnumerator SearchForCarCoroutine()
-    {
-        float ticks = 10f;
-        float tick = 0f;
-        while (tick < ticks)
-        {
-            tick += Time.deltaTime;
-            GameObject targetObject = GameObject.FindGameObjectWithTag("Vehicle");
-            if (targetObject != null)
-            {
-                if (targetObject.TryGetComponent<CarCombatManager>(out CarCombatManager value))
-                {
-                    carReference = value;
-                    yield break;
-                }
-            }
-            yield return null;
-        }
-    }
+    //private IEnumerator SearchForCarCoroutine()
+    //{
+    //    float ticks = 10f;
+    //    float tick = 0f;
+    //    while (tick < ticks)
+    //    {
+    //        tick += Time.deltaTime;
+    //        GameObject targetObject = GameObject.FindGameObjectWithTag("Vehicle");
+    //        if (targetObject != null)
+    //        {
+    //            if (targetObject.TryGetComponent<CarCombatManager>(out CarCombatManager value))
+    //            {
+    //                carReference = value;
+    //                yield break;
+    //            }
+    //        }
+    //        yield return null;
+    //    }
+    //}
 
     private void Awake()
     {
@@ -101,7 +101,7 @@ public class EnemyManager : MonoBehaviour
             Destroy(Instance);
 
 
-        StartCoroutine(SearchForCarCoroutine());
+        //StartCoroutine(SearchForCarCoroutine());
 
     }
 
@@ -245,6 +245,7 @@ public class EnemyManager : MonoBehaviour
         {
             enemyTemplate.enemyPacketData = packetData;
 
+            GameObject carReference = GameManager.Instance.carReference;
             if (carReference == null)
                 Debug.Log("NULL BLYAT");
 
