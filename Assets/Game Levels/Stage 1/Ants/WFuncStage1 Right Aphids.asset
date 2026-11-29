@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SwarmWaveFunction
   waveType: 0
   enemyArchetype: 1
-  waveIntervalMax: 3
-  waveIntervalMin: 2
+  waveIntervalMax: 2
+  waveIntervalMin: 1
   startingDelay: 1
-  spawnDensityMax: 2
-  spawnDensityMin: 1
+  spawnDensityMax: 3
+  spawnDensityMin: 2
   spawnDeviationAxisMax: {x: 0, y: 0, z: 0}
-  axisSpawnOffset: {x: 0, y: 0, z: 0}
+  axisSpawnOffset: {x: -0.2, y: 0, z: 0}
   enemyTargetOffset: {x: 0, y: 0, z: 0}
   followShipMovement: 1
   followDirectionOffset: {x: 0, y: 4, z: -10}
