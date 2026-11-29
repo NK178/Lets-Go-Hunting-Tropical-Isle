@@ -2101,6 +2101,37 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &161325924
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 161325925}
+  m_Layer: 0
+  m_Name: Grasshopper Second Start Pos
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &161325925
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161325924}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 71.4, y: 3, z: 311.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!43 &180910216
 Mesh:
   m_ObjectHideFlags: 0
@@ -16150,7 +16181,7 @@ MonoBehaviour:
   - waveFunction: {fileID: 11400000, guid: 6e572df15cd8d214587804a64b06f36b, type: 2}
     spawnPoints:
     - {fileID: 508513300}
-  debugSkipToWave: 0
+  debugSkipToWave: 1
   indexSkipToWave: 1
 --- !u!114 &1114315134
 MonoBehaviour:
@@ -24469,7 +24500,7 @@ MonoBehaviour:
   IsSoloToggle: {fileID: 1996696918}
   m_StartHostButton: {fileID: 1041565030}
   m_StartClientButton: {fileID: 1140116713}
-  debugVehicleLocation: {x: 0, y: 3, z: 0}
+  debugVehicleLocation: {x: 205.28, y: 3, z: 291}
   debugRotation: {x: 0, y: 0, z: 0}
   networkManager: {fileID: 340887232}
   persistentClientDataHandler: {fileID: 1571914874}
@@ -32154,3 +32185,4 @@ SceneRoots:
   - {fileID: 1571914871}
   - {fileID: 1338934608}
   - {fileID: 924680463}
+  - {fileID: 161325925}

@@ -52,6 +52,9 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
     }
 
+    [SerializeField] private float maxExtrapolate = 0.12f;
+    [SerializeField] private float smoothK = 25f;
+
     // Update is called once per frame
     void Update()
     {
@@ -62,15 +65,36 @@ public class EnemyVisual : MonoBehaviour, IPoolable
         if (isDeathAnimActive)
             return;
 
+        ////if ((transform.position - targetPos).sqrMagnitude > teleportDistance * teleportDistance)
+        ////{
+        ////    Debug.Log("TP COS OF LAG");
+        ////}
+
+
+        //transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
+        //Quaternion target = Quaternion.Euler(targetEulerAngle);
+        //transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
+        ////transform.rotation = target;
+        ////Debug.Log("transform: " + transform.eulerAngles);
+
+
+        float age = Mathf.Min(Time.time - lastRecvTime, maxExtrapolate);
+        Vector3 predicted = targetPos + targetVel * age;
+
+        float t = 1f - Mathf.Exp(-smoothK * Time.deltaTime);
+        transform.position = Vector3.Lerp(transform.position, predicted, t);
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(targetEulerAngle), t);
+
+
         //if ((transform.position - targetPos).sqrMagnitude > teleportDistance * teleportDistance)
         //{
         //    Debug.Log("TP COS OF LAG");
         //}
 
 
-        transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
-        Quaternion target = Quaternion.Euler(targetEulerAngle);
-        transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
+        //transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
+        //Quaternion target = Quaternion.Euler(targetEulerAngle);
+        //transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
         //transform.rotation = target;
         //Debug.Log("transform: " + transform.eulerAngles);
     }
@@ -110,25 +134,54 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     }
 
 
-    //to set data like next target position
+    private Vector3 targetVel;
+    private float lastRecvTime;
+
     public void RecieveData(EnemyPacketData data)
     {
-
         if (isDeathAnimActive)
             return;
 
+        float dtRecv = Time.time - lastRecvTime;
+        if (hasTarget && dtRecv > 0.001f)
+            targetVel = (data.position - targetPos) / dtRecv;
+
         targetPos = data.position;
+        lastRecvTime = Time.time;
         targetEulerAngle = data.eulerAngles;
 
         if (!hasTarget)
         {
             transform.position = targetPos;
             hasTarget = true;
-        }
-
+            }
 
         HandleAnimation(data.animState);
+
+        Debug.Log($"{name} dtRecv {dtRecv:F3}  estVel {targetVel}  speed {targetVel.magnitude:F1}");
     }
+
+
+
+    ////to set data like next target position
+    //public void RecieveData(EnemyPacketData data)
+    //{
+
+    //    if (isDeathAnimActive)
+    //        return;
+
+    //    targetPos = data.position;
+    //    targetEulerAngle = data.eulerAngles;
+
+    //    if (!hasTarget)
+    //    {
+    //        transform.position = targetPos;
+    //        hasTarget = true;
+    //    }
+
+
+    //    HandleAnimation(data.animState);
+    //}
 
     public Action OnDeathAnimComplete;
 
@@ -159,6 +212,8 @@ public class EnemyVisual : MonoBehaviour, IPoolable
         isDeathAnimActive = true;
         animator.Play(animString);
         StartCoroutine(DeathCleanUpCoroutine());
+
+        //Debug.Log($"visual miss {(transform.position - aimWorldPos).magnitude:F2}");
     }
 
     public void OnSpawn()
@@ -168,6 +223,8 @@ public class EnemyVisual : MonoBehaviour, IPoolable
         isDeathAnimActive = false;
         transform.position = Vector3.zero; 
         transform.rotation = Quaternion.identity;
+
+        targetVel = Vector3.zero;
     }
 
     public void OnDespawn()
