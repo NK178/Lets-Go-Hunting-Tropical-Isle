@@ -15,5 +15,7 @@ MonoBehaviour:
   dataList:
   - type: 0
     prefab: {fileID: 2044716812420624938, guid: 088a3cb614a359249a0bda0797476f4d, type: 3}
+    config: {fileID: 11400000, guid: 0ca8e02001075824aaf59f6f179f11cf, type: 2}
   - type: 1
     prefab: {fileID: 2044716812420624938, guid: e0ee3c578c9334540b6efbb52813c4a9, type: 3}
+    config: {fileID: 11400000, guid: 84c67d7e44256d34db74a45915d77a90, type: 2}

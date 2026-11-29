@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using System.IO;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -36,6 +36,31 @@ public class NetworkEnemyHandler : NetworkBehaviour
         internalTrackingList = new Dictionary<ushort, EnemyVisual>();
 
         visualRegistry.Initialize();
+
+        //after visual registry updated 
+        foreach (ENEMYARCHETYPE type in Enum.GetValues(typeof(ENEMYARCHETYPE)))
+        {
+            if (type == ENEMYARCHETYPE.NUMTYPES)
+                break; 
+
+            //Debug.Log("TYPE: " + type.ToString());
+            //if (visualRegistry == null)
+            //    Debug.Log("SON");
+
+            //if (visualRegistry.GetPrefab(type) == null)
+            //    Debug.Log("WHAT WRONG WITHU ");
+
+            //if (visualRegistry.GetPrefab(type).gameObject == null)
+            //    Debug.Log("??");
+
+            GameObject refPrefab = visualRegistry.GetPrefab(type).gameObject;
+            BasePoolConfig config = visualRegistry.GetConfig(type);
+
+            if (refPrefab != null && config != null)
+            {
+                PoolRegistry.CreateNewPool(refPrefab, config.poolSettings.prewarm, config.poolSettings.maxSize);
+            }
+        }
 
     }
 
@@ -116,7 +141,13 @@ public class NetworkEnemyHandler : NetworkBehaviour
     {
         foreach(EnemyVisual visual in internalTrackingList.Values)
         {
-            Destroy(visual.gameObject); 
+            //Destroy(visual.gameObject); 
+
+            if (visual.TryGetComponent<PooledTag>(out PooledTag poolTag))
+            {
+                poolTag.ReturnToPool();
+            }
+
         }
         internalTrackingList.Clear();
     }
@@ -136,19 +167,39 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
     }
 
-    //TODO OBEJCT POOLING
     private void CleanUpEnemy(EnemyVisual enemyVisual)
     {
 
         enemyVisual.OnDeathAnimComplete += () =>
         {
-            Debug.Log("DIED: " + enemyVisual.name);
 
-            Destroy(enemyVisual.gameObject);
+            //Destroy(enemyVisual.gameObject);
+
+            if (enemyVisual.TryGetComponent<PooledTag>(out PooledTag poolTag))
+            {
+                Debug.Log("DIED: " + enemyVisual.name);
+                poolTag.ReturnToPool();
+            }
         };
 
 
     }
+
+
+
+    ////TODO OBEJCT POOLING
+    //private void CleanUpEnemy(EnemyVisual enemyVisual)
+    //{
+
+    //    enemyVisual.OnDeathAnimComplete += () =>
+    //    {
+    //        Debug.Log("DIED: " + enemyVisual.name);
+
+    //        Destroy(enemyVisual.gameObject);
+    //    };
+
+
+    //}
 
 
 
@@ -171,19 +222,38 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
 
 
+
+    //private void CreateEnemyInstance(EnemyPacketData enemyData)
+    //{
+    //    ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyData.typeId;
+    //    EnemyVisual enemyVisualPrefab = visualRegistry.GetPrefab(enemyType);
+
+    //    //TODO: NEEDA SET PROPER PARENT HERE, GOTTTA FIND PARENT SOMEWHERE 
+    //    if (enemyVisualPrefab != null)
+    //    {
+    //        EnemyVisual instance = Instantiate(enemyVisualPrefab, Vector3.zero, Quaternion.identity);
+    //        internalTrackingList.Add(enemyData.id, instance);
+    //    }
+    //}
+
+
+
+
     private void CreateEnemyInstance(EnemyPacketData enemyData)
     {
         ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyData.typeId;
         EnemyVisual enemyVisualPrefab = visualRegistry.GetPrefab(enemyType);
 
-        //TODO: NEEDA SET PROPER PARENT HERE, GOTTTA FIND PARENT SOMEWHERE 
-        if (enemyVisualPrefab != null)
+
+        GameObject instance = PoolRegistry.Get(enemyVisualPrefab.gameObject);
+        EnemyVisual visualInstance = instance.GetComponent<EnemyVisual>();  
+        // 29/11 TODO: NEEDA SET PROPER PARENT HERE, GOTTTA FIND PARENT SOMEWHERE 
+        if (visualInstance != null)
         {
-            EnemyVisual instance = Instantiate(enemyVisualPrefab, Vector3.zero, Quaternion.identity);
-            internalTrackingList.Add(enemyData.id, instance);
+            //EnemyVisual instance = Instantiate(enemyVisualPrefab, Vector3.zero, Quaternion.identity);
+            internalTrackingList.Add(enemyData.id, visualInstance);
         }
     }
-
 
 
     public void HandleEnemyTakeDamage(EnemyVisual target, int damage)

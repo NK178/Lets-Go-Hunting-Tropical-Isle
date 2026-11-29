@@ -1,7 +1,5 @@
 
 
-using System;
-using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -32,8 +30,6 @@ public class EnemyManager : MonoBehaviour
 
     [Header("Debug")]
     [SerializeField] private bool enableDebugDraw;
-
-
 
     //private List<EnemyPacketData> activeEnemies;
 

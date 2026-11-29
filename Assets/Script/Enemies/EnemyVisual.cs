@@ -26,7 +26,7 @@ public enum EnemyAnimState
 
 
 //22/12 Needa figure this bs out soon with regards to meshRenderer and animations and all that 
-public class EnemyVisual : MonoBehaviour
+public class EnemyVisual : MonoBehaviour, IPoolable
 {
     [Header("References")]
     [SerializeField] private MeshRenderer meshRenderer;
@@ -34,8 +34,8 @@ public class EnemyVisual : MonoBehaviour
 
 
     [Header("Networking")]
-    [SerializeField] private float teleportDistance; 
-    [SerializeField] private float lerpSpeed = 100f; 
+    [SerializeField] private float teleportDistance;
+    [SerializeField] private float lerpSpeed = 100f;
 
     private Vector3 targetPos = Vector3.zero;
     private Vector3 targetEulerAngle = Vector3.zero;
@@ -44,12 +44,12 @@ public class EnemyVisual : MonoBehaviour
 
     private int currentAnimIndex = -1;
 
-    private bool isDeathAnimActive = false; 
+    private bool isDeathAnimActive = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+
     }
 
     // Update is called once per frame
@@ -60,14 +60,14 @@ public class EnemyVisual : MonoBehaviour
             return;
 
         if (isDeathAnimActive)
-            return; 
+            return;
 
         //if ((transform.position - targetPos).sqrMagnitude > teleportDistance * teleportDistance)
         //{
         //    Debug.Log("TP COS OF LAG");
         //}
 
-       
+
         transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
         Quaternion target = Quaternion.Euler(targetEulerAngle);
         transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
@@ -106,7 +106,7 @@ public class EnemyVisual : MonoBehaviour
                 return "DEATH";
         }
 
-        return string.Empty; 
+        return string.Empty;
     }
 
 
@@ -115,27 +115,27 @@ public class EnemyVisual : MonoBehaviour
     {
 
         if (isDeathAnimActive)
-            return; 
+            return;
 
         targetPos = data.position;
         targetEulerAngle = data.eulerAngles;
 
         if (!hasTarget)
         {
-            transform.position = targetPos; 
-            hasTarget = true; 
+            transform.position = targetPos;
+            hasTarget = true;
         }
 
 
-        HandleAnimation(data.animState); 
+        HandleAnimation(data.animState);
     }
 
-    public Action OnDeathAnimComplete; 
+    public Action OnDeathAnimComplete;
 
     private IEnumerator DeathCleanUpCoroutine()
     {
-        float pauseTime = 2f; 
-        float tick = 0f; 
+        float pauseTime = 2f;
+        float tick = 0f;
         while (tick < 10f)
         {
             tick += Time.deltaTime;
@@ -145,9 +145,9 @@ public class EnemyVisual : MonoBehaviour
             {
                 yield return new WaitForSeconds(pauseTime);
                 OnDeathAnimComplete?.Invoke();
-                yield break;  
+                yield break;
             }
-            yield return null; 
+            yield return null;
         }
     }
 
@@ -156,9 +156,201 @@ public class EnemyVisual : MonoBehaviour
     public void PlayDeathAnimation()
     {
         string animString = AnimationIdToName((byte)EnemyAnimState.DEATH);
-        isDeathAnimActive = true; 
+        isDeathAnimActive = true;
         animator.Play(animString);
         StartCoroutine(DeathCleanUpCoroutine());
     }
 
+    public void OnSpawn()
+    {
+        hasTarget = false;
+        currentAnimIndex = -1;
+        isDeathAnimActive = false;
+        transform.position = Vector3.zero; 
+        transform.rotation = Quaternion.identity;
+    }
+
+    public void OnDespawn()
+    {
+        StopAllCoroutines();
+        OnDeathAnimComplete = null;
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//using System;
+//using System.Collections;
+//using UnityEngine;
+
+
+///// <summary>
+///// 
+///// So basically instead of spawning tons of network objects and kabooming the whole system,
+///// I gonna spawn this class in instead and send it data to handle the enemy states
+///// 
+///// 
+///// </summary>
+///// 
+
+
+////Considered having like a name based reference but ig i dont need it for now 
+//public enum EnemyAnimState
+//{
+//    IDLE = 0,
+//    MOVE = 1,
+//    ATTACK = 2,
+//    SPECIAL = 3,
+//    DEATH = 4
+//}
+
+
+
+////22/12 Needa figure this bs out soon with regards to meshRenderer and animations and all that 
+//public class EnemyVisual : MonoBehaviour
+//{
+//    [Header("References")]
+//    [SerializeField] private MeshRenderer meshRenderer;
+//    [SerializeField] private Animator animator;
+
+
+//    [Header("Networking")]
+//    [SerializeField] private float teleportDistance; 
+//    [SerializeField] private float lerpSpeed = 100f; 
+
+//    private Vector3 targetPos = Vector3.zero;
+//    private Vector3 targetEulerAngle = Vector3.zero;
+
+//    private bool hasTarget = false;
+
+//    private int currentAnimIndex = -1;
+
+//    private bool isDeathAnimActive = false; 
+
+//    // Start is called once before the first execution of Update after the MonoBehaviour is created
+//    void Start()
+//    {
+
+//    }
+
+//    // Update is called once per frame
+//    void Update()
+//    {
+
+//        if (!hasTarget)
+//            return;
+
+//        if (isDeathAnimActive)
+//            return; 
+
+//        //if ((transform.position - targetPos).sqrMagnitude > teleportDistance * teleportDistance)
+//        //{
+//        //    Debug.Log("TP COS OF LAG");
+//        //}
+
+
+//        transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
+//        Quaternion target = Quaternion.Euler(targetEulerAngle);
+//        transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
+//        //transform.rotation = target;
+//        //Debug.Log("transform: " + transform.eulerAngles);
+//    }
+
+
+//    private void HandleAnimation(byte animId)
+//    {
+//        if ((animator == null) || (currentAnimIndex == animId))
+//            return;
+
+//        currentAnimIndex = animId;
+
+//        string animationName = AnimationIdToName(animId);
+
+//        animator.Play(animationName);
+//    }
+
+//    private string AnimationIdToName(byte animId)
+//    {
+//        EnemyAnimState state = (EnemyAnimState)animId;
+
+//        switch (state)
+//        {
+//            case EnemyAnimState.IDLE:
+//                return "IDLE";
+//            case EnemyAnimState.MOVE:
+//                return "MOVE";
+//            case EnemyAnimState.ATTACK:
+//                return "ATTACK";
+//            case EnemyAnimState.SPECIAL:
+//                return "SPECIAL";
+//            case EnemyAnimState.DEATH:
+//                return "DEATH";
+//        }
+
+//        return string.Empty; 
+//    }
+
+
+//    //to set data like next target position
+//    public void RecieveData(EnemyPacketData data)
+//    {
+
+//        if (isDeathAnimActive)
+//            return; 
+
+//        targetPos = data.position;
+//        targetEulerAngle = data.eulerAngles;
+
+//        if (!hasTarget)
+//        {
+//            transform.position = targetPos; 
+//            hasTarget = true; 
+//        }
+
+
+//        HandleAnimation(data.animState); 
+//    }
+
+//    public Action OnDeathAnimComplete; 
+
+//    private IEnumerator DeathCleanUpCoroutine()
+//    {
+//        float pauseTime = 2f; 
+//        float tick = 0f; 
+//        while (tick < 10f)
+//        {
+//            tick += Time.deltaTime;
+//            AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
+
+//            if (info.normalizedTime >= 1.0f)
+//            {
+//                yield return new WaitForSeconds(pauseTime);
+//                OnDeathAnimComplete?.Invoke();
+//                yield break;  
+//            }
+//            yield return null; 
+//        }
+//    }
+
+
+
+//    public void PlayDeathAnimation()
+//    {
+//        string animString = AnimationIdToName((byte)EnemyAnimState.DEATH);
+//        isDeathAnimActive = true; 
+//        animator.Play(animString);
+//        StartCoroutine(DeathCleanUpCoroutine());
+//    }
+
+//}
