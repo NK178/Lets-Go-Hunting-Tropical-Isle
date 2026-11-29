@@ -367,7 +367,6 @@ public class CarPlayerDriveManager : NetworkBehaviour
         switchVelocity.Value = savedVelocity; 
     }
 
-
     public override void OnLostOwnership()
     {
         base.OnLostOwnership();
