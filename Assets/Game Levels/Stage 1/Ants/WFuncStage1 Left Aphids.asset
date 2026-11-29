@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SwarmWaveFunction
   waveType: 0
   enemyArchetype: 1
-  waveIntervalMax: 2
-  waveIntervalMin: 1
+  waveIntervalMax: 1
+  waveIntervalMin: 0.5
   startingDelay: 1
   spawnDensityMax: 2
   spawnDensityMin: 1

@@ -1,4 +1,3 @@
-using JetBrains.Annotations;
 using System;
 using UnityEngine;
 
@@ -260,28 +259,59 @@ public class AntEnemy : ServerEnemy
         Vector3 transformUp = rotation * Vector3.up;
 
 
+
+        //if (currentState == STATE.LEAP)
+        //{
+        //    hopTimeRemaining = Mathf.Max(0f, hopTimeRemaining - dt);   // decrement first
+
+        //    Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+        //    Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
+
+        //    Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
+        //    currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-40f * dt)); // k 15 -> 40+
+        //}
+
+
         if (currentState == STATE.LEAP)
         {
-            float finalTargetYOffset = 2.5f;
+
+
+            hopTimeRemaining -= dt;
+            if (hopTimeRemaining < 0)
+                hopTimeRemaining = 0;
+
+            ////For camera offset
+            //float finalTargetYOffset = 3f;
 
             Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
             Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
-            futureTarget.y -= finalTargetYOffset;
-            futureTarget.z -= 0.5f;
+            futureTarget.y += finalTargetYOffset;
+            //futureTarget.z += 0.5f;
+
+            //if (hopTimeRemaining < 0.05f)
+            //    currentVelocity = (futureTarget - currentPosition) / Mathf.Max(dt, 0.0001f);
+
+
+
+            if (currentState == STATE.LEAP && hopTimeRemaining < 0.25f)
+            {
+                Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset); // the sphere
+                float pull = 1f - Mathf.Exp(-30f * dt);
+                currentPosition = Vector3.Lerp(currentPosition, aim, pull);
+            }
 
             Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
-            currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
-            currentVelocity.y += gravityY * dt;
+            currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-40f * dt));
+
+            //currentVelocity.y += gravityY * dt;
 
             // 28/11 This is look direction, i will handle it later
             //Vector3 adjustedTargetPos = futureTarget + futureTarget.normalized * movingDirectionOffset;
             //movingDirection = adjustedTargetPos - currentPosition;
             //movingDirection.y = 0;
-            HandleAttackPlayer();
+            //HandleAttackPlayer();
 
-            hopTimeRemaining -= dt;
-            if (hopTimeRemaining < 0)
-                hopTimeRemaining = 0;
+
         }
         else
         {
@@ -342,41 +372,47 @@ public class AntEnemy : ServerEnemy
         enemyPacketData.position = currentPosition;
         enemyPacketData.eulerAngles = currentEulerAngle;
 
+        if (currentState == STATE.LEAP)
+        {
+            HandleAttackPlayer();
+        }
 
-        //if (hasReachedTheEdge())
-        //    isAlive = false;
+            //Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+            //Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
+            //if (hasReachedTheEdge())
+            //    isAlive = false;
 
-    }
+}
 
     //            if (isFinalHop)
     //        {
     //            //// live position of the combat point, it already rotates with the car
     //            //Vector3 liveTarget = endTarget.position;
 
-    //            //// lead it by the car's velocity over the time left
-    //            //Vector3 carVel = carAutoDriveRef.GetMeasuredVelocity();
-    //            //Vector3 futureTarget = liveTarget + carVel * hopTimeRemaining;
-    //            //futureTarget.y -= finalTargetYOffset;
+        //            //// lead it by the car's velocity over the time left
+        //            //Vector3 carVel = carAutoDriveRef.GetMeasuredVelocity();
+        //            //Vector3 futureTarget = liveTarget + carVel * hopTimeRemaining;
+        //            //futureTarget.y -= finalTargetYOffset;
 
-    //            //Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
-    //            //currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
+        //            //Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
+        //            //currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
 
-    //            //HandleAttackPlayer();
-    //            float finalTargetYOffset = 1.2f;
+        //            //HandleAttackPlayer();
+        //            float finalTargetYOffset = 1.2f;
 
-    //    Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-    //    Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
-    //    futureTarget.y -= finalTargetYOffset;
-    //            futureTarget.z -= 0.5f;
+        //    Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+        //    Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
+        //    futureTarget.y -= finalTargetYOffset;
+        //            futureTarget.z -= 0.5f;
 
-    //            Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
-    //    currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
+        //            Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
+        //    currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
 
-    //            Vector3 adjustedTargetPos = futureTarget + futureTarget.normalized * movingDirectionOffset;
-    //    movingDirection = adjustedTargetPos - currentPosition;
-    //            movingDirection.y = 0;
-    //            HandleAttackPlayer();
-    //}
+        //            Vector3 adjustedTargetPos = futureTarget + futureTarget.normalized * movingDirectionOffset;
+        //    movingDirection = adjustedTargetPos - currentPosition;
+        //            movingDirection.y = 0;
+        //            HandleAttackPlayer();
+        //}
 
 
     private Vector3 finalTargetLocalOffset = Vector3.zero;
@@ -545,11 +581,18 @@ public class AntEnemy : ServerEnemy
         return resultingVelocity;
     }
 
+    private Vector3 lastCarPos = Vector3.zero; 
 
     private void HandleAttackPlayer()
     {
         //wont do the collision method check time instead 
-        if (hopTimeRemaining / attackFlightTime < 0.03f)
+        //if (hopTimeRemaining / attackFlightTime < 0.03f)
+        //{
+
+        Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+        bool arrived = (enemyPacketData.position - aim).sqrMagnitude < 0.15f * 0.15f;
+
+        if (hopTimeRemaining <= 0f && (arrived || hopTimeRemaining < -0.1f))
         {
             PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
             int playerNewHealth = playerHp.GetHealth() - damage;
@@ -558,7 +601,34 @@ public class AntEnemy : ServerEnemy
             playerHp.SetHealth(playerNewHealth);
 
             enemyPacketData.health = 0;
+
+            Vector3 hitTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+            Vector3 err = enemyPacketData.position - hitTarget;
+
+            //Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+            Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
+            Debug.Log($"err {err}  carVel {carAutoDriveRef.GetMeasuredVelocity()}  realVel {(mainTargetBody.position - lastCarPos) / Time.deltaTime}");
+            lastCarPos = mainTargetBody.position;
         }
+
+        //if (hopTimeRemaining <= 0f)
+        //{
+        //    PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
+        //    int playerNewHealth = playerHp.GetHealth() - damage;
+
+        //    //Since it calls the specific player, it deals damage accurately 
+        //    playerHp.SetHealth(playerNewHealth);
+
+        //    enemyPacketData.health = 0;
+
+        //    Vector3 hitTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+        //    Vector3 err = enemyPacketData.position - hitTarget;
+
+        //    Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+        //    Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
+        //    Debug.Log($"err {err}  carVel {carAutoDriveRef.GetMeasuredVelocity()}  realVel {(mainTargetBody.position - lastCarPos) / Time.deltaTime}");
+        //    lastCarPos = mainTargetBody.position;
+        //}
     }
 
     private Vector3 PickPlayerLocationToAttack()
@@ -575,14 +645,27 @@ public class AntEnemy : ServerEnemy
             attackingClientType = CLIENT_TYPE.CLIENT;
 
         //Vector3 refPosition = endTarget.localPosition;
-        Vector3 refPosition = mainTargetBody.InverseTransformPoint(endTarget.position);
+        //Vector3 refPosition = mainTargetBody.InverseTransformPoint(endTarget.position);
+
+        Vector3 refPosition = Vector3.zero; 
 
         GameObject playerRef = GameManager.Instance.GetPlayer(attackingClientType);
+
+        //if (playerRef != null)
+        //{
+        //    targetPlayerRef = playerRef;
+        //    refPosition.x = mainTargetBody.InverseTransformPoint(playerRef.transform.position).x;
+        //    finalTargetLocalOffset = refPosition;
+        //}
 
         if (playerRef != null)
         {
             targetPlayerRef = playerRef;
-            refPosition.x = mainTargetBody.InverseTransformPoint(playerRef.transform.position).x;
+            Vector3 localPosition = playerRef.transform.position + playerRef.transform.forward * 0.5f;
+            refPosition = mainTargetBody.InverseTransformPoint(localPosition);
+            //refPosition = mainTargetBody.InverseTransformPoint(playerRef.transform.position);
+
+            //refPosition.y += 1.0f; // chest height, tune to your player's pivot
             finalTargetLocalOffset = refPosition;
         }
 
@@ -632,6 +715,15 @@ public class AntEnemy : ServerEnemy
         {
             //call leap 
             isAttacking = true;
+
+            PickPlayerLocationToAttack();
+            currentState = STATE.LEAP;
+            hopTimeRemaining = attackFlightTime;
+            stateTimer = 0f;
+
+            Vector3 launchTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset)
+                                   + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
+            currentVelocity = CalculateJumpVelocity(enemyPacketData.position, launchTarget, hopTimeRemaining);
         }
 
     }
@@ -965,6 +1057,7 @@ public class AntEnemy : ServerEnemy
 
     //}
 
+    float finalTargetYOffset = 0f;
 
     public override void DrawDebug()
     {
@@ -980,9 +1073,9 @@ public class AntEnemy : ServerEnemy
 
         //Gizmos.DrawLine(currentPosition, currentPosition + -transformRight * raycastDistance);
 
-        Gizmos.color = Color.green;
+        //Gizmos.color = Color.green;
 
-        Gizmos.DrawLine(currentPosition, wallFollowPoint);
+        //Gizmos.DrawLine(currentPosition, wallFollowPoint);
 
 
         if (isAttacking)
@@ -990,9 +1083,16 @@ public class AntEnemy : ServerEnemy
             Gizmos.color = Color.red;
             Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
             Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
+            futureTarget.y += finalTargetYOffset;
+            //Gizmos.DrawLine(currentPosition, futureTarget);
+
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawWireSphere(liveTarget, 0.15f);   // aim point right now, no lead
+            Gizmos.color = Color.red;
             Gizmos.DrawLine(currentPosition, futureTarget);
         }
 
+       
 
         //Gizmos.color = Color.red;
 
