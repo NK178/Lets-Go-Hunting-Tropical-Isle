@@ -198,10 +198,8 @@ public class EnemyManager : MonoBehaviour
             enemyTemplate.enemyPacketData = packetData;
 
             GameObject carReference = GameManager.Instance.carReference;
-            if (carReference == null)
-                Debug.Log("NULL BLYAT");
-
-
+            //if (carReference == null)
+            //    Debug.Log("NULL BLYAT");
             enemyTemplate.Init(carReference.gameObject.transform, enemyTargetOffset);
             activeEnemies.Add(enemyTemplate);
         }
@@ -214,21 +212,22 @@ public class EnemyManager : MonoBehaviour
     /// 
     //gonna put some random values for now 
 
-    ////GOOD ENOUGH FOR ANTS FOR NOW
-    //float boidRadius = 3f;
-    //float weightSeperation = 0.7f;
-    //float weightAlignment = 0.4f;
-    //float weightCohesion = 0.3f;
+    //GOOD ENOUGH FOR ANTS FOR NOW
+    float boidRadius = 3f;
+    float weightSeperation = 0.7f;
+    float weightAlignment = 0.4f;
+    float weightCohesion = 0.3f;
 
-
-    //GRASSHOPPER TESTING 
-    float boidRadius = 8f;
-    float weightSeperation = 1f;
-    float weightAlignment = 0f;
-    float weightCohesion = 0.1f;
+    ////GRASSHOPPER TESTING 
+    //float boidRadius = 8f;
+    //float weightSeperation = 1f;
+    //float weightAlignment = 0f;
+    //float weightCohesion = 0.1f;
 
     private void CalculateBoids()
     {
+        //30/11 NOT WRITING ANY CONFIG, FOR NOW, I JUST DO THIS 
+
         for (int i = 0; i < activeEnemies.Count; i++)
         {
             ServerEnemy e = activeEnemies[i];
@@ -239,7 +238,6 @@ public class EnemyManager : MonoBehaviour
             e.boidSteer = Vector3.ClampMagnitude(steer, 1f);
         }
     }
-
 
     public void OnWaveActive(bool isWaveActive)
     {

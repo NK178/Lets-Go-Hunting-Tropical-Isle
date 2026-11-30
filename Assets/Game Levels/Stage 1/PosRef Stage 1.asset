@@ -14,10 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CombatPositionReference
   list:
   - signal: {fileID: 11400000, guid: 91ababbe0d9727b43aec7f42b11082ab, type: 2}
-    position: 0
+    combatPos: 0
+    yawRotation: 0
   - signal: {fileID: 11400000, guid: 3eefacddf89cf5d4b8d368763a32b3b2, type: 2}
-    position: 2
+    combatPos: 2
+    yawRotation: 0
   - signal: {fileID: 11400000, guid: 1e2ce8b456a5c244b941794ed16b81d4, type: 2}
-    position: 1
+    combatPos: 1
+    yawRotation: -15
   - signal: {fileID: 11400000, guid: f235831542b290749a65c254fd8aecf3, type: 2}
-    position: 2
+    combatPos: 2
+    yawRotation: -15

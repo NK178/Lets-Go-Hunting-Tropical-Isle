@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
+// 30/11 Gonna leave this here for now, see if i move this else where 
 
 ///// TRYNA NEW METHOD 7PM 30/11
 

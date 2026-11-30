@@ -24500,7 +24500,7 @@ MonoBehaviour:
   IsSoloToggle: {fileID: 1996696918}
   m_StartHostButton: {fileID: 1041565030}
   m_StartClientButton: {fileID: 1140116713}
-  debugVehicleLocation: {x: 0, y: 3, z: 0}
+  debugVehicleLocation: {x: 205.28, y: 3, z: 291}
   debugRotation: {x: 0, y: 0, z: 0}
   networkManager: {fileID: 340887232}
   persistentClientDataHandler: {fileID: 1571914874}

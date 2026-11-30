@@ -9,7 +9,6 @@ public class GrasshopperEnemy : ServerEnemy
 
     public override bool ShouldUseBoids => true;
 
-
     //stats 
     private static int damage = 10;
     

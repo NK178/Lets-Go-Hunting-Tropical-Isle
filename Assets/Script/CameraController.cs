@@ -174,6 +174,7 @@ public class CameraController : MonoBehaviour
         }
 
         activeCameraCat.camera.Target.TrackingTarget = pos.transform; 
+        
 
         //activeCameraCat.camera.Follow = pos.transform; 
 
