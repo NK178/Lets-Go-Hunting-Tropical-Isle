@@ -17,6 +17,10 @@ public class AntEnemy : ServerEnemy
     //[SerializeField] private float cruiseMoveSpeed;
     //[SerializeField] private float triggerAttackDistance;
 
+
+    public override bool ShouldUseBoids => true;
+
+
     [Header("Targetting")]
     [SerializeField] private string shipStarboardName;
     [SerializeField] private string shipPortName;
@@ -518,6 +522,8 @@ public class AntEnemy : ServerEnemy
     //    );
     //}
 
+    private static float boidStrength = 1f;
+
     private Vector3 HandleWallMovement()
     {
         Vector3 currentPosition = enemyPacketData.position; 
@@ -533,6 +539,9 @@ public class AntEnemy : ServerEnemy
         //Varience 
         wallFollowPoint += wallUpVector * targetPositionVarience;
         Vector3 followPointVector = wallFollowPoint - currentPosition;
+        Vector3 wallBoid = Vector3.ProjectOnPlane(boidSteer, wallNormal);
+
+        Vector3 desired = (followPointVector.normalized + wallBoid * boidStrength).normalized;
 
         float distance = followPointVector.magnitude;
         float currentMoveSpeed = 0f;
@@ -546,7 +555,7 @@ public class AntEnemy : ServerEnemy
         else
             currentMoveSpeed = cruiseMoveSpeed;
 
-        resultingVelocity = followPointVector.normalized * currentMoveSpeed;
+        resultingVelocity = desired * currentMoveSpeed;
 
         //Debug.Log("RESVEL: " + resultingVelocity);
 

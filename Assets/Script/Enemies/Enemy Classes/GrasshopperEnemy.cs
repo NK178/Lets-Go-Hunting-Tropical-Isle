@@ -1,4 +1,3 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 /// <summary>
@@ -6,6 +5,11 @@ using UnityEngine;
 /// </summary>
 public class GrasshopperEnemy : ServerEnemy
 {
+
+
+    public override bool ShouldUseBoids => true;
+
+
     //stats 
     private static int damage = 10;
     
@@ -25,8 +29,6 @@ public class GrasshopperEnemy : ServerEnemy
     private static float sphereCastRadius = 1.5f;
 
     private static float movingDirectionOffset = 5f;
-
-
 
     private int numOfHops;
     private int currentNumHops;
@@ -283,8 +285,6 @@ public class GrasshopperEnemy : ServerEnemy
 
         if (hopTimeRemaining > 0f)
             return;
-
-
 
         Vector3 currentPosition = enemyPacketData.position;
         float maxDist = 1f;

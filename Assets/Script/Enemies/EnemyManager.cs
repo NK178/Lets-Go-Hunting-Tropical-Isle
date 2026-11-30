@@ -1,9 +1,8 @@
 
-
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-
+using UnityEngine.UIElements;
 
 [System.Serializable]
 public enum ENEMYARCHETYPE
@@ -13,8 +12,9 @@ public enum ENEMYARCHETYPE
     NUMTYPES
 }
 
-
 /// <summary>
+/// 
+/// 30//11 CURR VERSION ADDING BOID BEHAVIOURS 
 /// 
 /// Main manager for enemies 
 /// Basically big boi is handled by the server, then all the data is being sent to the clients 
@@ -31,8 +31,6 @@ public class EnemyManager : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool enableDebugDraw;
 
-    //private List<EnemyPacketData> activeEnemies;
-
     private List<ServerEnemy> activeEnemies;
 
     private List<ServerEnemy> enemiesToDelete = new List<ServerEnemy>();
@@ -48,13 +46,6 @@ public class EnemyManager : MonoBehaviour
     //Tracking the tick count for packet identificatio 
     private ushort tickCount = 0;
 
-
-
-
-    ////ok idk how to get the position direclty 
-    //private CarCombatManager carReference;
-
-
     private void OnEnable()
     {
         SectionManager.onWaveActive += OnWaveActive;
@@ -66,26 +57,6 @@ public class EnemyManager : MonoBehaviour
 
     }
 
-    //private IEnumerator SearchForCarCoroutine()
-    //{
-    //    float ticks = 10f;
-    //    float tick = 0f;
-    //    while (tick < ticks)
-    //    {
-    //        tick += Time.deltaTime;
-    //        GameObject targetObject = GameObject.FindGameObjectWithTag("Vehicle");
-    //        if (targetObject != null)
-    //        {
-    //            if (targetObject.TryGetComponent<CarCombatManager>(out CarCombatManager value))
-    //            {
-    //                carReference = value;
-    //                yield break;
-    //            }
-    //        }
-    //        yield return null;
-    //    }
-    //}
-
     private void Awake()
     {
         //activeEnemies = new List<EnemyPacketData>();
@@ -95,10 +66,6 @@ public class EnemyManager : MonoBehaviour
             Instance = this;
         else
             Destroy(Instance);
-
-
-        //StartCoroutine(SearchForCarCoroutine());
-
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -160,7 +127,7 @@ public class EnemyManager : MonoBehaviour
 
     private void UpdateAllEnemies(float dt)
     {
-
+        CalculateBoids();
         for (int i = 0; i < activeEnemies.Count; i++)
         {
             if (activeEnemies[i].enemyPacketData.health <= 0)
@@ -186,18 +153,6 @@ public class EnemyManager : MonoBehaviour
             if (activeEnemies[i].enemyPacketData.id == id)
             {
                 activeEnemies[i].enemyPacketData.health -= damage;
-
-
-
-                ////TODO: DEATH CLEAN UP SOMEWHERE; 
-
-
-                //Debug.Log($"ENEMY HP: { activeEnemies[i].enemyPacketData.health }" );
-
-                //if (activeEnemies[i].enemyPacketData.health < 0)
-                //{
-                //    enemiesToDelete.Add(activeEnemies[i]);
-                //}
             }
         }
     }
@@ -253,13 +208,33 @@ public class EnemyManager : MonoBehaviour
     }
 
 
+    //gonna put some random values for now 
+    float boidRadius = 10f;
+    float weightSeperation = 1.0f;
+    float weightAlignment = 0.3f;
+    float weightCohesion = 0.3f;
+
+    private void CalculateBoids()
+    {
+        for (int i = 0; i < activeEnemies.Count; i++)
+        {
+            ServerEnemy e = activeEnemies[i];
+            if (!e.ShouldUseBoids) continue;
+
+           Vector3 steer = EnemyBoidUtils.Steer(e, activeEnemies, boidRadius, weightSeperation, weightAlignment, weightCohesion);
+
+            e.boidSteer = Vector3.ClampMagnitude(steer, 1f);
+        }
+    }
+
+
     public void OnWaveActive(bool isWaveActive)
     {
         isActive = isWaveActive;
 
         if (!isActive)
         {
-            ClearUpEnemies(); 
+            ClearUpEnemies();
         }
     }
 
@@ -312,9 +287,6 @@ public class EnemyManager : MonoBehaviour
         }
     }
 
-
-
-
 }
 
 
@@ -330,13 +302,6 @@ public class EnemyManager : MonoBehaviour
 
 
 
-
-
-
-
-
-
-//using System.Collections;
 //using System.Collections.Generic;
 //using Unity.Netcode;
 //using UnityEngine;
@@ -345,7 +310,8 @@ public class EnemyManager : MonoBehaviour
 //[System.Serializable]
 //public enum ENEMYARCHETYPE
 //{
-//    GRASSHOPPER = 0, 
+//    GRASSHOPPER = 0,
+//    ANT,
 //    NUMTYPES
 //}
 
@@ -367,16 +333,14 @@ public class EnemyManager : MonoBehaviour
 //    [Header("Debug")]
 //    [SerializeField] private bool enableDebugDraw;
 
-
-
 //    //private List<EnemyPacketData> activeEnemies;
 
 //    private List<ServerEnemy> activeEnemies;
 
-//    private List<ServerEnemy> enemiesToDelete = new List<ServerEnemy>(); 
+//    private List<ServerEnemy> enemiesToDelete = new List<ServerEnemy>();
 
-//    private float timer = 0f; 
-//    private bool isActive = false; 
+//    private float timer = 0f;
+//    private bool isActive = false;
 
 //    public static EnemyManager Instance { get; private set; }
 
@@ -387,11 +351,8 @@ public class EnemyManager : MonoBehaviour
 //    private ushort tickCount = 0;
 
 
-
-
-//    //ok idk how to get the position direclty 
-//    private CarCombatManager carReference; 
-
+//    ////ok idk how to get the position direclty 
+//    //private CarCombatManager carReference;
 
 //    private void OnEnable()
 //    {
@@ -404,25 +365,25 @@ public class EnemyManager : MonoBehaviour
 
 //    }
 
-//    private IEnumerator SearchForCarCoroutine()
-//    {
-//        float ticks = 10f;
-//        float tick = 0f; 
-//        while (tick < ticks)
-//        {
-//            tick += Time.deltaTime;
-//            GameObject targetObject = GameObject.FindGameObjectWithTag("Vehicle");
-//            if (targetObject != null)
-//            {
-//                if (targetObject.TryGetComponent<CarCombatManager>(out CarCombatManager value))
-//                {
-//                    carReference = value;
-//                    yield break; 
-//                }
-//            }
-//            yield return null; 
-//        }
-//    }
+//    //private IEnumerator SearchForCarCoroutine()
+//    //{
+//    //    float ticks = 10f;
+//    //    float tick = 0f;
+//    //    while (tick < ticks)
+//    //    {
+//    //        tick += Time.deltaTime;
+//    //        GameObject targetObject = GameObject.FindGameObjectWithTag("Vehicle");
+//    //        if (targetObject != null)
+//    //        {
+//    //            if (targetObject.TryGetComponent<CarCombatManager>(out CarCombatManager value))
+//    //            {
+//    //                carReference = value;
+//    //                yield break;
+//    //            }
+//    //        }
+//    //        yield return null;
+//    //    }
+//    //}
 
 //    private void Awake()
 //    {
@@ -435,7 +396,7 @@ public class EnemyManager : MonoBehaviour
 //            Destroy(Instance);
 
 
-//        StartCoroutine(SearchForCarCoroutine());        
+//        //StartCoroutine(SearchForCarCoroutine());
 
 //    }
 
@@ -465,25 +426,6 @@ public class EnemyManager : MonoBehaviour
 
 //    }
 
-
-//    //// Update is called once per frame
-//    //void Update()
-//    //{
-//    //    if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer || !isActive)
-//    //        return;
-
-//    //    timer += Time.deltaTime;
-
-//    //    while (timer >= tickRate)
-//    //    {
-//    //        UpdateAllEnemies(tickRate);
-//    //        SendEnemyDataToClients();
-//    //        timer -= tickRate;
-//    //        tickCount++;
-//    //    }
-
-//    //}
-
 //    private void SendEnemyDataToClients()
 //    {
 
@@ -505,7 +447,6 @@ public class EnemyManager : MonoBehaviour
 
 //    }
 
-
 //    //25/10 SOMETHING TO CONSIDER NEXT TIME FOR BETTER CODE
 //    //FOR NOW I WILL JUST GET REFERENCE DIRECLTY 
 //    //public class EnemyWorldContext
@@ -516,7 +457,6 @@ public class EnemyManager : MonoBehaviour
 //    //    public float waterHeight;
 //    //}
 
-
 //    private void UpdateAllEnemies(float dt)
 //    {
 
@@ -525,7 +465,7 @@ public class EnemyManager : MonoBehaviour
 //            if (activeEnemies[i].enemyPacketData.health <= 0)
 //            {
 //                enemiesToDelete.Add(activeEnemies[i]);
-//                continue; 
+//                continue;
 //            }
 //            activeEnemies[i].Tick(dt);
 
@@ -540,11 +480,11 @@ public class EnemyManager : MonoBehaviour
 
 //    public void DealDamageToEnemy(ushort id, int damage)
 //    {
-//        for(int i = 0; i < activeEnemies.Count; i++)
+//        for (int i = 0; i < activeEnemies.Count; i++)
 //        {
 //            if (activeEnemies[i].enemyPacketData.id == id)
 //            {
-//                activeEnemies[i].enemyPacketData.health -= damage; 
+//                activeEnemies[i].enemyPacketData.health -= damage;
 
 
 
@@ -577,17 +517,18 @@ public class EnemyManager : MonoBehaviour
 //            activeEnemies.RemoveAt(activeEnemies.Count - 1);
 //        }
 
-//        enemiesToDelete.Clear(); 
+//        enemiesToDelete.Clear();
 //    }
 
 
-//    public void RequestSpawnEnemy(ENEMYARCHETYPE type, Vector3 enemyTargetOffset,  Vector3 position, Quaternion rotation)
+//    public void RequestSpawnEnemy(ENEMYARCHETYPE type, Vector3 enemyTargetOffset, Vector3 position, Quaternion rotation)
 //    {
 //        //Since i spawning from new, dont need to worry about hp and anim states for now 
 //        EnemyPacketData packetData = new EnemyPacketData(
 //            enemyIdCount,
 //            (byte)type,
 //            position,
+//            Vector3.zero,
 //            rotation.eulerAngles,
 //            0,
 //            10);
@@ -600,6 +541,7 @@ public class EnemyManager : MonoBehaviour
 //        {
 //            enemyTemplate.enemyPacketData = packetData;
 
+//            GameObject carReference = GameManager.Instance.carReference;
 //            if (carReference == null)
 //                Debug.Log("NULL BLYAT");
 
@@ -610,107 +552,37 @@ public class EnemyManager : MonoBehaviour
 //    }
 
 
+//    public void OnWaveActive(bool isWaveActive)
+//    {
+//        isActive = isWaveActive;
 
+//        if (!isActive)
+//        {
+//            ClearUpEnemies(); 
+//        }
+//    }
 
+//    //FOR NOW, I WILL HAVE TO DO IT LIKE THIS UNTIL I CREATE A OBJECT POOL SYSTEM 
+//    private void ClearUpEnemies()
+//    {
+//        ////Incase some got stuck in the process
+//        //List<ServerEnemy> enemiesToCleanUp = new List<ServerEnemy>();
 
+//        //enemiesToCleanUp = activeEnemies;
 
-//    //private void HandleDeathCleanUp(ServerEnemy enemy)
-//    //{
+//        //for (int i = 0; i < enemiesToDelete.Count; i++)
+//        //{
+//        //    if (!enemiesToCleanUp.Contains(enemiesToDelete[i]))
+//        //    {
+//        //        enemiesToCleanUp.Add(enemiesToDelete[i]);
+//        //    }
+//        //}
+//        //Debug.Log("CLEAR UP");
+//        NetworkEnemyHandler.Instance.CleanUpEnemiesRpc();
 
-
-//    //}
-
-
-//    //private void SendEnemyDataToClients()
-//    //{
-
-//    //    byte[] headerPacket = PacketManager.PackHeader(tickCount); 
-//    //    byte[] compressedPacket = PacketManager.PackEnemies(headerPacket, activeEnemies);
-
-//    //    if (compressedPacket != null)
-//    //    {
-//    //        NetworkEnemyHandler.Instance.UpdateClientEnemyRpc(compressedPacket);
-//    //    }
-
-
-//    //}
-
-
-
-
-//    //for (int i = 0; i < activeEnemies.Count; i++)
-//    //{
-
-//    //    EnemyPacketData enemyData = activeEnemies[i].enemyPacketData;
-//    //    ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyData.typeId;
-
-//    //    switch (enemyType)
-//    //    {
-
-//    //        case ENEMYARCHETYPE.GRASSHOPPER:
-//    //            //GrasshopperBehaviour.Debug_DoSomething(ref enemyData, time);
-//    //            break;
-
-//    //    }
-
-
-
-//    //    //cos its struct, needa add it back 
-//    //    activeEnemies[i].enemyPacketData = enemyData;
-//    //}
-
-//    //private void UpdateAllEnemies(float time)
-//    //{
-//    //    for (int i = 0; i < activeEnemies.Count; i++)
-//    //    {
-
-//    //        EnemyPacketData enemyData = activeEnemies[i];
-//    //        ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyData.typeId;
-
-//    //        switch (enemyType)
-//    //        {
-
-//    //            case ENEMYARCHETYPE.GRASSHOPPER:
-//    //                GrasshopperBehaviour.Debug_DoSomething(ref enemyData, time);
-//    //                break; 
-
-//    //        }
-
-
-
-//    //        //cos its struct, needa add it back 
-//    //        activeEnemies[i] = enemyData; 
-//    //    }
-//    //}
-
-
-//    //public void RequestSpawnEnemy(ENEMYARCHETYPE type, Vector3 position, Quaternion rotation)
-//    //{
-//    //    //Since i spawning from new, dont need to worry about hp and anim states for now 
-//    //    EnemyPacketData packetData = new EnemyPacketData(
-//    //        enemyIdCount,
-//    //        (byte)type,
-//    //        position,
-//    //        rotation.eulerAngles,
-//    //        0,
-//    //        10);
-
-//    //    enemyIdCount++;
-
-//    //    ServerEnemy enemyTemplate = CastIntoEnemyType(type); 
-
-//    //    if (enemyTemplate != null)
-//    //    {
-//    //        enemyTemplate.enemyPacketData = packetData;
-
-//    //        if (carReference == null)
-//    //            Debug.Log("NULL BLYAT");
-
-
-//    //        enemyTemplate.Init(carReference.gameObject.transform);
-//    //        activeEnemies.Add(enemyTemplate);
-//    //    }
-//    //}
+//        activeEnemies.Clear();
+//        enemiesToDelete.Clear();
+//    }
 
 
 //    private ServerEnemy CastIntoEnemyType(ENEMYARCHETYPE type)
@@ -718,17 +590,12 @@ public class EnemyManager : MonoBehaviour
 //        switch (type)
 //        {
 //            case ENEMYARCHETYPE.GRASSHOPPER:
-//                return new GrasshopperEnemy(); 
+//                return new GrasshopperEnemy();
+//            case ENEMYARCHETYPE.ANT:
+//                return new AntEnemy();
 //        }
-//        return null; 
+//        return null;
 //    }
-
-//    public void OnWaveActive(bool isWaveActive)
-//    {
-//        isActive = isWaveActive;
-//    }
-
-
 
 //    private void OnDrawGizmos()
 //    {
@@ -738,13 +605,39 @@ public class EnemyManager : MonoBehaviour
 //        if (!enableDebugDraw)
 //            return;
 
-//        foreach(ServerEnemy enemy in activeEnemies)
+//        foreach (ServerEnemy enemy in activeEnemies)
 //        {
-//            enemy.DrawDebug(); 
+//            enemy.DrawDebug();
 //        }
 //    }
 
-
-
-
 //}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
