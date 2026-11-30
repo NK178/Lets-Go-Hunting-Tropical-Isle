@@ -207,12 +207,25 @@ public class EnemyManager : MonoBehaviour
         }
     }
 
-
+    /// <summary>
+    /// 30/11 TO DO I NEEDA MAKE A CONFIG FOR BOIDS AS WELL BLYAT 
+    /// 
+    /// </summary>
+    /// 
     //gonna put some random values for now 
-    float boidRadius = 10f;
-    float weightSeperation = 1.0f;
-    float weightAlignment = 0.3f;
-    float weightCohesion = 0.3f;
+
+    ////GOOD ENOUGH FOR ANTS FOR NOW
+    //float boidRadius = 3f;
+    //float weightSeperation = 0.7f;
+    //float weightAlignment = 0.4f;
+    //float weightCohesion = 0.3f;
+
+
+    //GRASSHOPPER TESTING 
+    float boidRadius = 8f;
+    float weightSeperation = 1f;
+    float weightAlignment = 0f;
+    float weightCohesion = 0.1f;
 
     private void CalculateBoids()
     {

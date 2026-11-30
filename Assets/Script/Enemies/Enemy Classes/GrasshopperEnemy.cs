@@ -21,9 +21,12 @@ public class GrasshopperEnemy : ServerEnemy
     private static float gravityY = -9.8f;
 
     //Follow Settings 
-    // 25/11 SHLD FIGURE OUT WHAT TO DO WITH TS 
     private static float followPointYOffset = 2f;
-    private static float targetXDevitation = 0f;
+
+
+    //TODO: 30/11 
+    //Make dynamic deviation or smth 
+    private static float targetXDevitation = 2f;
 
     //Attackin
     private static float sphereCastRadius = 1.5f;
@@ -53,6 +56,9 @@ public class GrasshopperEnemy : ServerEnemy
 
     private Vector3 movingDirection = Vector3.zero; 
     private Vector3 finalTargetLocalOffset = Vector3.zero;
+
+    private CLIENT_TYPE attackingClientType = CLIENT_TYPE.HOST;
+    private GameObject targetPlayerRef = null;
 
     //Very important guy
     private Vector3 targetOffset = Vector3.zero;
@@ -146,8 +152,6 @@ public class GrasshopperEnemy : ServerEnemy
     }
 
 
-    private CLIENT_TYPE attackingClientType = CLIENT_TYPE.HOST;
-    private GameObject targetPlayerRef = null;
 
     private void HandleAttackPlayer()
     {
@@ -165,7 +169,9 @@ public class GrasshopperEnemy : ServerEnemy
     }
 
 
+    private static float boidStrength = 1f;
 
+    private static float maxBoidNudge = 10f;
 
     public void LaunchNextHop()
     {
@@ -176,6 +182,7 @@ public class GrasshopperEnemy : ServerEnemy
 
         Vector3 futureCarPos = carAutoDriveRef.PredictPosition(desiredFlightTime);
         futureCarPos.y += followPointYOffset;
+
         Vector3 targetPos = endTarget.position;
 
         //jump to player
@@ -191,33 +198,55 @@ public class GrasshopperEnemy : ServerEnemy
         }
         else
         {
-            // 23/11 CURRENT METHOD I WILL USE, MAY OR MAY NOT BE GUD ENUFF ILL SEE HOW 
+            //// 23/11 CURRENT METHOD I WILL USE, MAY OR MAY NOT BE GUD ENUFF ILL SEE HOW 
+            //Transform car = carAutoDriveRef.transform;
+
+            //int hopsLeft = numOfHops - currentNumHops;
+            //float t = 1f / Mathf.Max(hopsLeft, 1);
+
+            ////calcualte in local space then convert to world
+            //Vector3 localNow = car.InverseTransformPoint(currentPosition);
+            //Vector3 localGoal = targetOffset;
+            //Vector3 localTarget = Vector3.Lerp(localNow, localGoal, t);
+            //targetPos = futureCarPos + car.TransformDirection(localTarget);
+            //targetPos.y = followPoint.y;
+            //targetPosRef = targetPos;
+
+
+
             Transform car = carAutoDriveRef.transform;
 
             int hopsLeft = numOfHops - currentNumHops;
             float t = 1f / Mathf.Max(hopsLeft, 1);
+            float xDeviation = UnityEngine.Random.Range(-targetXDevitation, targetXDevitation);
 
-            //calcualte in local space then convert to world
             Vector3 localNow = car.InverseTransformPoint(currentPosition);
             Vector3 localGoal = targetOffset;
             Vector3 localTarget = Vector3.Lerp(localNow, localGoal, t);
-            targetPos = futureCarPos + car.TransformDirection(localTarget);
-            targetPos.y = followPoint.y;
-            targetPosRef = targetPos;
 
-            //OLD METHOD WITH THE OFFSET TOGETHER 
-            //Vector3 worldOffset = carAutoDriveRef.transform.TransformDirection(targetOffset);
-            //Vector3 adjustedCarPos = futureCarPos + worldOffset;
-            //targetPos = Vector3.Lerp(currentPosition, futureCarPos, percentageJumpDistTarget);
-            //targetPos.y = followPoint.y;
-            //targetPosRef = targetPos;
+            localTarget.x += xDeviation;
+            targetPos = futureCarPos + car.TransformDirection(localTarget);
+
+            // boid nudge on the landing point (flattened so it can't change height)
+            Vector3 boidNudge = new Vector3(boidSteer.x, 0f, boidSteer.z) * boidStrength;
+            boidNudge = Vector3.ClampMagnitude(boidNudge, maxBoidNudge);
+            Debug.Log("BOID NUGDE: " + boidNudge);
+
+            debugRawTarget = targetPos; 
+            targetPos += boidNudge;
+
+            targetPos.y = followPoint.y;
+            targetPos.x += xDeviation; 
+
+            targetPosRef = targetPos;
         }
 
-        // velocity already accounted for, so pass zero
+        // Vector3 desired = (followPointVector.normalized + wallBoid * boidStrength).normalized;
+        //Vector3 jumpVelocity = CalculateJumpVelocity(currentPosition, targetPos, desiredFlightTime);
+        //currentVelocity = jumpVelocity + (jumpVelocity.normalized + boidSteer * boidStrength);
+
         currentVelocity = CalculateJumpVelocity(currentPosition, targetPos, desiredFlightTime);
         hopTimeRemaining = desiredFlightTime;
-
-
 
         debugFutureCarPos = futureCarPos;
 
@@ -297,6 +326,9 @@ public class GrasshopperEnemy : ServerEnemy
         }
     }
 
+
+    private Vector3 debugRawTarget = Vector3.zero;
+
     public override void DrawDebug()
     {
         Vector3 currentPosition = enemyPacketData.position;
@@ -306,12 +338,19 @@ public class GrasshopperEnemy : ServerEnemy
         Gizmos.DrawLine(currentPosition, predictedLandingPos);
 
 
-        Gizmos.color = Color.green;
-        Gizmos.DrawLine(currentPosition, mainTargetBody.position);
+        //Gizmos.color = Color.green;
+        //Gizmos.DrawLine(currentPosition, mainTargetBody.position);
 
 
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(currentPosition, sphereCastRadius);
+        //Gizmos.color = Color.red;
+        //Gizmos.DrawWireSphere(currentPosition, sphereCastRadius);
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(debugRawTarget, 0.5f);
+
+        // the nudge itself
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawLine(debugRawTarget, predictedLandingPos);
     }
 
 }
