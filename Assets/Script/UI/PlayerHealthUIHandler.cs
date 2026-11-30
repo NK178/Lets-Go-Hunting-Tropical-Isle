@@ -80,7 +80,8 @@ public class PlayerHealthUIHandler : MonoBehaviour
     //private IEnumerator TemporarySyncClientsCoroutine(float time)
     //{
     //    float timer = 0f;
-    //    int neededPlayerCounts = TEMPORARY_GetPlayerRef.TotalClientsRequired;
+    //    int neededPlayerCounts =
+    //    .TotalClientsRequired;
     //    bool isPlayersConnected = false; 
 
     //    while (timer < time)

@@ -19319,7 +19319,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 10306, guid: 0000000000000000f000000000000000, type: 0}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24500,7 +24500,7 @@ MonoBehaviour:
   IsSoloToggle: {fileID: 1996696918}
   m_StartHostButton: {fileID: 1041565030}
   m_StartClientButton: {fileID: 1140116713}
-  debugVehicleLocation: {x: 205.28, y: 3, z: 291}
+  debugVehicleLocation: {x: 71.4, y: 3, z: 311.8}
   debugRotation: {x: 0, y: 0, z: 0}
   networkManager: {fileID: 340887232}
   persistentClientDataHandler: {fileID: 1571914874}

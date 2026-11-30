@@ -19,27 +19,30 @@ public struct EnemyPacketData
     public ushort id;
     public byte typeId;
     public Vector3 position;
-    //public float yawRotation;
+    public Vector3 velocity;
     public Vector3 eulerAngles;
     public byte animState;
     public int health;
 
 
-    public EnemyPacketData(ushort code, byte type, Vector3 pos, Vector3 angles, byte anim, int hp)
+    public EnemyPacketData(ushort code, byte type, Vector3 pos, Vector3 vel, Vector3 angles, byte anim, int hp)
     {
         id = code;
         typeId = type;
         position = pos;
-        eulerAngles = angles; 
+        velocity = vel; 
+        eulerAngles = angles;
         animState = anim;
         health = hp;
     }
 
     public void PrintData()
     {
-        Debug.Log($"ID:{0} TYPE:{typeId} POS:{position} ROT:{eulerAngles} ANIM:{animState} HP:{health}");
+        Debug.Log($"ID:{id} TYPE:{typeId} POS:{position} VEL:{velocity} ROT:{eulerAngles} ANIM:{animState} HP:{health}");
     }
 }
+
+
 
 
 
@@ -48,24 +51,25 @@ public struct EnemyPacketData
 //    public ushort id;
 //    public byte typeId;
 //    public Vector3 position;
-//    public float yawRotation;  
-//    public byte animState;     
+//    //public float yawRotation;
+//    public Vector3 eulerAngles;
+//    public byte animState;
 //    public int health;
 
 
-//    public EnemyPacketData(ushort code, byte type, Vector3 pos, float yawRot, byte anim, int hp)
+//    public EnemyPacketData(ushort code, byte type, Vector3 pos, Vector3 angles, byte anim, int hp)
 //    {
 //        id = code;
-//        typeId = type; 
+//        typeId = type;
 //        position = pos;
-//        yawRotation = yawRot;
+//        eulerAngles = angles; 
 //        animState = anim;
 //        health = hp;
 //    }
 
 //    public void PrintData()
 //    {
-//        Debug.Log($"ID:{0} TYPE:{typeId} POS:{position} YAW:{yawRotation} ANIM:{animState} HP:{health}");
+//        Debug.Log($"ID:{0} TYPE:{typeId} POS:{position} ROT:{eulerAngles} ANIM:{animState} HP:{health}");
 //    }
 //}
 

@@ -229,6 +229,7 @@ public class EnemyManager : MonoBehaviour
             enemyIdCount,
             (byte)type,
             position,
+            Vector3.zero,
             rotation.eulerAngles,
             0,
             10);

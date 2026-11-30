@@ -255,7 +255,7 @@ public class AntEnemy : ServerEnemy
         Vector3 currentPosition = enemyPacketData.position;
         Vector3 currentEulerAngle = enemyPacketData.eulerAngles;
         Quaternion rotation = Quaternion.Euler(currentEulerAngle);
-        Vector3 transformRight = rotation * Vector3.right;  
+        Vector3 transformRight = rotation * Vector3.right;
         Vector3 transformUp = rotation * Vector3.up;
 
 
@@ -293,12 +293,12 @@ public class AntEnemy : ServerEnemy
 
 
 
-            if (currentState == STATE.LEAP && hopTimeRemaining < 0.25f)
-            {
-                Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset); // the sphere
-                float pull = 1f - Mathf.Exp(-30f * dt);
-                currentPosition = Vector3.Lerp(currentPosition, aim, pull);
-            }
+            //if (currentState == STATE.LEAP && hopTimeRemaining < 0.25f)
+            //{
+            //    Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset); // the sphere
+            //    float pull = 1f - Mathf.Exp(-30f * dt);
+            //    currentPosition = Vector3.Lerp(currentPosition, aim, pull);
+            //}
 
             Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
             currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-40f * dt));
@@ -370,49 +370,21 @@ public class AntEnemy : ServerEnemy
         currentEulerAngle = rotation.eulerAngles;
 
         enemyPacketData.position = currentPosition;
+        enemyPacketData.velocity = currentVelocity;
         enemyPacketData.eulerAngles = currentEulerAngle;
 
+        //Calculation in attack after position gets updated 
         if (currentState == STATE.LEAP)
         {
             HandleAttackPlayer();
         }
 
-            //Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-            //Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
-            //if (hasReachedTheEdge())
-            //    isAlive = false;
+        //Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+        //Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
+        //if (hasReachedTheEdge())
+        //    isAlive = false;
 
-}
-
-    //            if (isFinalHop)
-    //        {
-    //            //// live position of the combat point, it already rotates with the car
-    //            //Vector3 liveTarget = endTarget.position;
-
-        //            //// lead it by the car's velocity over the time left
-        //            //Vector3 carVel = carAutoDriveRef.GetMeasuredVelocity();
-        //            //Vector3 futureTarget = liveTarget + carVel * hopTimeRemaining;
-        //            //futureTarget.y -= finalTargetYOffset;
-
-        //            //Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
-        //            //currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
-
-        //            //HandleAttackPlayer();
-        //            float finalTargetYOffset = 1.2f;
-
-        //    Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-        //    Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
-        //    futureTarget.y -= finalTargetYOffset;
-        //            futureTarget.z -= 0.5f;
-
-        //            Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
-        //    currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
-
-        //            Vector3 adjustedTargetPos = futureTarget + futureTarget.normalized * movingDirectionOffset;
-        //    movingDirection = adjustedTargetPos - currentPosition;
-        //            movingDirection.y = 0;
-        //            HandleAttackPlayer();
-        //}
+    }
 
 
     private Vector3 finalTargetLocalOffset = Vector3.zero;

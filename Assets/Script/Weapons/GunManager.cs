@@ -186,7 +186,8 @@ public class GunManager : MonoBehaviour
     //{
     //    float pollingCount = 10;
     //    float pollTimer = 0;
-    //    int requiredClient = TEMPORARY_GetPlayerRef.TotalClientsRequired;
+    //    int requiredClient =
+    //    .TotalClientsRequired;
 
 
     //    while (pollTimer < pollingCount) 

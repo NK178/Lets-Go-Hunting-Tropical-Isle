@@ -53,7 +53,7 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     }
 
     [SerializeField] private float maxExtrapolate = 0.12f;
-    [SerializeField] private float smoothK = 25f;
+    [SerializeField] private float smoothK = 12f;
 
     // Update is called once per frame
     void Update()
@@ -78,12 +78,19 @@ public class EnemyVisual : MonoBehaviour, IPoolable
         ////Debug.Log("transform: " + transform.eulerAngles);
 
 
+        //WITH PREDICT VEL INSIDE 
         float age = Mathf.Min(Time.time - lastRecvTime, maxExtrapolate);
         Vector3 predicted = targetPos + targetVel * age;
 
         float t = 1f - Mathf.Exp(-smoothK * Time.deltaTime);
         transform.position = Vector3.Lerp(transform.position, predicted, t);
         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(targetEulerAngle), t);
+
+        //WITHOUT PREDICT VEL 
+
+        //transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
+        //Quaternion target = Quaternion.Euler(targetEulerAngle);
+        //transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
 
 
         //if ((transform.position - targetPos).sqrMagnitude > teleportDistance * teleportDistance)
@@ -143,8 +150,9 @@ public class EnemyVisual : MonoBehaviour, IPoolable
             return;
 
         float dtRecv = Time.time - lastRecvTime;
-        if (hasTarget && dtRecv > 0.001f)
-            targetVel = (data.position - targetPos) / dtRecv;
+        targetVel = data.velocity; 
+        //if (hasTarget && dtRecv > 0.001f)
+        //    targetVel = (data.position - targetPos) / dtRecv;
 
         targetPos = data.position;
         lastRecvTime = Time.time;
@@ -158,7 +166,7 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
         HandleAnimation(data.animState);
 
-        Debug.Log($"{name} dtRecv {dtRecv:F3}  estVel {targetVel}  speed {targetVel.magnitude:F1}");
+        //Debug.Log($"{name} dtRecv {dtRecv:F3}  estVel {targetVel}  speed {targetVel.magnitude:F1}");
     }
 
 

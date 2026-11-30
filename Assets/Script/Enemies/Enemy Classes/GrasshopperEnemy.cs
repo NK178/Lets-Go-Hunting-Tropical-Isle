@@ -128,11 +128,10 @@ public class GrasshopperEnemy : ServerEnemy
         currentPosition += currentVelocity * dt + 0.5f * new Vector3(0f, gravityY, 0f) * dt * dt;
         currentVelocity.y += gravityY * dt;
 
-        enemyPacketData.position = currentPosition;
-        //enemyPacketData.yawRotation = mockRotation.eulerAngles.y;
-
         Quaternion targetRotation = Quaternion.LookRotation(movingDirection, Vector3.up);
 
+        enemyPacketData.position = currentPosition;
+        enemyPacketData.velocity = currentVelocity; 
         enemyPacketData.eulerAngles = targetRotation.eulerAngles;
         enemyPacketData.animState = (byte)EnemyAnimState.MOVE;
 
