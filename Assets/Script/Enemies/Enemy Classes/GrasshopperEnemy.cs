@@ -32,6 +32,10 @@ public class GrasshopperEnemy : ServerEnemy
 
     private static float movingDirectionOffset = 5f;
 
+
+    private static float boidStrength = 1f;
+    private static float maxBoidNudge = 10f;
+
     private int numOfHops;
     private int currentNumHops;
     private bool isFinalHop = false;
@@ -58,6 +62,8 @@ public class GrasshopperEnemy : ServerEnemy
 
     private CLIENT_TYPE attackingClientType = CLIENT_TYPE.HOST;
     private GameObject targetPlayerRef = null;
+
+    private Vector3 finalTargetOffset = new Vector3(0, 0.5f, 1f);
 
     //Very important guy
     private Vector3 targetOffset = Vector3.zero;
@@ -117,7 +123,7 @@ public class GrasshopperEnemy : ServerEnemy
             Vector3 adjustedTargetPos = futureTarget + futureTarget.normalized * movingDirectionOffset;
             movingDirection = adjustedTargetPos - currentPosition;
             movingDirection.y = 0;
-            HandleAttackPlayer();
+
         }
         else
         {
@@ -142,6 +148,8 @@ public class GrasshopperEnemy : ServerEnemy
         enemyPacketData.eulerAngles = targetRotation.eulerAngles;
         enemyPacketData.animState = (byte)EnemyAnimState.MOVE;
 
+        if (isFinalHop)
+            HandleAttackPlayer();
 
         if (hopTimeRemaining / desiredFlightTime < 0.9f)
             isHopping = false;
@@ -154,8 +162,9 @@ public class GrasshopperEnemy : ServerEnemy
 
     private void HandleAttackPlayer()
     {
+
         //wont do the collision method check time instead 
-        if (hopTimeRemaining / desiredFlightTime < 0.03f)
+        if (hopTimeRemaining <= 0f)
         {
             PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
             int playerNewHealth = playerHp.GetHealth() - damage;
@@ -165,12 +174,21 @@ public class GrasshopperEnemy : ServerEnemy
 
             enemyPacketData.health = 0;
         }
+
+
+        ////wont do the collision method check time instead 
+        //if (hopTimeRemaining / desiredFlightTime < 0.03f)
+        //{
+        //    PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
+        //    int playerNewHealth = playerHp.GetHealth() - damage;
+
+        //    //Since it calls the specific player, it deals damage accurately 
+        //    playerHp.SetHealth(playerNewHealth);
+
+        //    enemyPacketData.health = 0;
+        //}
     }
 
-
-    private static float boidStrength = 1f;
-
-    private static float maxBoidNudge = 10f;
 
     public void LaunchNextHop()
     {
@@ -270,14 +288,22 @@ public class GrasshopperEnemy : ServerEnemy
         //Vector3 refPosition = endTarget.localPosition;
         Vector3 refPosition = mainTargetBody.InverseTransformPoint(endTarget.position);
 
-
-
         GameObject playerRef = GameManager.Instance.GetPlayer(attackingClientType);
 
         if (playerRef != null)
         {
+            //targetPlayerRef = playerRef;
+            //finalTargetOffset
+            //refPosition.x = mainTargetBody.InverseTransformPoint(playerRef.transform.position).x;
+
+
             targetPlayerRef = playerRef;
-            refPosition.x = mainTargetBody.InverseTransformPoint(playerRef.transform.position).x;
+
+            Vector3 fowardOffset = playerRef.transform.forward * finalTargetOffset.z;
+            Vector3 upwardsOffset = playerRef.transform.up * finalTargetOffset.y;
+
+            Vector3 localPosition = playerRef.transform.position + fowardOffset + upwardsOffset;
+            refPosition = mainTargetBody.InverseTransformPoint(localPosition);
 
             //Vector3 playerPosLocalToParent = endTarget.InverseTransformPoint(playerRef.transform.position);
             //refPosition = new Vector3(
@@ -332,17 +358,9 @@ public class GrasshopperEnemy : ServerEnemy
     {
         Vector3 currentPosition = enemyPacketData.position;
 
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(predictedLandingPos, 0.5f);
-        Gizmos.DrawLine(currentPosition, predictedLandingPos);
-
-
-        //Gizmos.color = Color.green;
-        //Gizmos.DrawLine(currentPosition, mainTargetBody.position);
-
-
         //Gizmos.color = Color.red;
-        //Gizmos.DrawWireSphere(currentPosition, sphereCastRadius);
+        //Gizmos.DrawWireSphere(predictedLandingPos, 0.5f);
+        //Gizmos.DrawLine(currentPosition, predictedLandingPos);
 
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(debugRawTarget, 0.5f);
@@ -350,6 +368,14 @@ public class GrasshopperEnemy : ServerEnemy
         // the nudge itself
         Gizmos.color = Color.cyan;
         Gizmos.DrawLine(debugRawTarget, predictedLandingPos);
+
+        if (isFinalHop)
+        {
+            Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawWireSphere(liveTarget, 0.15f);
+        }
+
     }
 
 }

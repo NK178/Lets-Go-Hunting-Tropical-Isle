@@ -27622,6 +27622,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyManager
   tickRate: 0.05
+  statList:
+  - type: 0
+    stat: {fileID: 11400000, guid: 018ff01fa18beeb4e84f5bf6322c5c1b, type: 2}
+  - type: 1
+    stat: {fileID: 11400000, guid: eee42a2f51850144c8b23e7c8b0022b3, type: 2}
   enableDebugDraw: 1
 --- !u!43 &1891247725
 Mesh:

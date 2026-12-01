@@ -47,6 +47,8 @@ public class AntEnemy : ServerEnemy
     private Vector3 wallNormal;
     private Vector3 wallHitPoint;
 
+    private Vector3 lastCarPos = Vector3.zero;
+
     private bool shouldAttack;
     private bool hasAttacked;
 
@@ -72,11 +74,10 @@ public class AntEnemy : ServerEnemy
     private Transform mainTargetBody = null;
     private Transform endTarget = null;
 
-
     private Vector3 followPoint = Vector3.zero;
     private Vector3 currentVelocity = Vector3.zero;
-    private Vector3 predictedLandingPos = Vector3.zero;
-    private Vector3 debugFutureCarPos = Vector3.zero;
+
+    private Vector3 finalTargetOffset = new Vector3(0, 0.5f, 0.5f);
 
     private float stateTimer = 0f;
     private float hopTimeRemaining = 0f;
@@ -84,14 +85,15 @@ public class AntEnemy : ServerEnemy
     private CLIENT_TYPE attackingClientType = CLIENT_TYPE.HOST;
     private GameObject targetPlayerRef = null;
 
-    private Vector3 targetPosRef = Vector3.zero;
-    private bool isAlive = true;
     private bool isAttacking = false;
-
 
 
     //////////////////////////////////////////////////////////
 
+    //private Vector3 predictedLandingPos = Vector3.zero;
+    //private Vector3 debugFutureCarPos = Vector3.zero;
+    //private Vector3 targetPosRef = Vector3.zero;
+    //private bool isAlive = true;
 
     public override void Init(Transform target, Vector3 enemyTargetOffset)
     {
@@ -99,7 +101,7 @@ public class AntEnemy : ServerEnemy
         carCombatRef = target.gameObject.GetComponent<CarCombatManager>();
         carAutoDriveRef = target.gameObject.GetComponent<CarAutoDriveManager>();
         endTarget = carCombatRef.GetCurrentCombatPosition().transform;
-        targetPosRef = endTarget.position;
+        //targetPosRef = endTarget.position;
 
         targetOffset = enemyTargetOffset;
         followPoint = mainTargetBody.position;
@@ -405,7 +407,7 @@ public class AntEnemy : ServerEnemy
         flightTime = Mathf.Max(flightTime, 0.01f);
 
         Vector3 delta = predicted - from;
-        predictedLandingPos = predicted;
+        //predictedLandingPos = predicted;
 
         Vector3 velocity = new Vector3(delta.x, 0f, delta.z) / flightTime;
         velocity.y = (delta.y - 0.5f * gravityY * flightTime * flightTime) / flightTime;
@@ -485,23 +487,65 @@ public class AntEnemy : ServerEnemy
         return resultingVelocity;
     }
 
-    private Vector3 lastCarPos = Vector3.zero;
+
+    //private void HandleAttackPlayer()
+    //{
+    //    //wont do the collision method check time instead 
+    //    //if (hopTimeRemaining / attackFlightTime < 0.03f)
+    //    //{
+
+    //    Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+    //    bool arrived = (enemyPacketData.position - aim).sqrMagnitude < 0.15f * 0.15f;
+
+    //    if (hopTimeRemaining <= 0f && (arrived || hopTimeRemaining < -0.1f))
+    //    {
+    //        PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
+    //        int playerNewHealth = playerHp.GetHealth() - damage;
+
+    //        //Since it calls the specific player, it deals damage accurately 
+    //        playerHp.SetHealth(playerNewHealth);
+
+    //        enemyPacketData.health = 0;
+
+    //        Vector3 hitTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+    //        Vector3 err = enemyPacketData.position - hitTarget;
+
+    //        //Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+    //        Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
+    //        Debug.Log($"err {err}  carVel {carAutoDriveRef.GetMeasuredVelocity()}  realVel {(mainTargetBody.position - lastCarPos) / Time.deltaTime}");
+    //        lastCarPos = mainTargetBody.position;
+    //    }
+
+    //    //if (hopTimeRemaining <= 0f)
+    //    //{
+    //    //    PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
+    //    //    int playerNewHealth = playerHp.GetHealth() - damage;
+
+    //    //    //Since it calls the specific player, it deals damage accurately 
+    //    //    playerHp.SetHealth(playerNewHealth);
+
+    //    //    enemyPacketData.health = 0;
+
+    //    //    Vector3 hitTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+    //    //    Vector3 err = enemyPacketData.position - hitTarget;
+
+    //    //    Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+    //    //    Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
+    //    //    Debug.Log($"err {err}  carVel {carAutoDriveRef.GetMeasuredVelocity()}  realVel {(mainTargetBody.position - lastCarPos) / Time.deltaTime}");
+    //    //    lastCarPos = mainTargetBody.position;
+    //    //}
+    //}
+
+
+
 
     private void HandleAttackPlayer()
     {
-        //wont do the collision method check time instead 
-        //if (hopTimeRemaining / attackFlightTime < 0.03f)
-        //{
-
-        Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-        bool arrived = (enemyPacketData.position - aim).sqrMagnitude < 0.15f * 0.15f;
-
-        if (hopTimeRemaining <= 0f && (arrived || hopTimeRemaining < -0.1f))
+        if (hopTimeRemaining <= 0f)
         {
             PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
             int playerNewHealth = playerHp.GetHealth() - damage;
 
-            //Since it calls the specific player, it deals damage accurately 
             playerHp.SetHealth(playerNewHealth);
 
             enemyPacketData.health = 0;
@@ -509,31 +553,10 @@ public class AntEnemy : ServerEnemy
             Vector3 hitTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
             Vector3 err = enemyPacketData.position - hitTarget;
 
-            //Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-            Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
-            Debug.Log($"err {err}  carVel {carAutoDriveRef.GetMeasuredVelocity()}  realVel {(mainTargetBody.position - lastCarPos) / Time.deltaTime}");
             lastCarPos = mainTargetBody.position;
         }
-
-        //if (hopTimeRemaining <= 0f)
-        //{
-        //    PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
-        //    int playerNewHealth = playerHp.GetHealth() - damage;
-
-        //    //Since it calls the specific player, it deals damage accurately 
-        //    playerHp.SetHealth(playerNewHealth);
-
-        //    enemyPacketData.health = 0;
-
-        //    Vector3 hitTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-        //    Vector3 err = enemyPacketData.position - hitTarget;
-
-        //    Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-        //    Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
-        //    Debug.Log($"err {err}  carVel {carAutoDriveRef.GetMeasuredVelocity()}  realVel {(mainTargetBody.position - lastCarPos) / Time.deltaTime}");
-        //    lastCarPos = mainTargetBody.position;
-        //}
     }
+
 
     private Vector3 PickPlayerLocationToAttack()
     {
@@ -548,24 +571,17 @@ public class AntEnemy : ServerEnemy
         else if (randomIndex == 1)
             attackingClientType = CLIENT_TYPE.CLIENT;
 
-        //Vector3 refPosition = endTarget.localPosition;
-        //Vector3 refPosition = mainTargetBody.InverseTransformPoint(endTarget.position);
-
         Vector3 refPosition = Vector3.zero;
-
         GameObject playerRef = GameManager.Instance.GetPlayer(attackingClientType);
-
-        //if (playerRef != null)
-        //{
-        //    targetPlayerRef = playerRef;
-        //    refPosition.x = mainTargetBody.InverseTransformPoint(playerRef.transform.position).x;
-        //    finalTargetLocalOffset = refPosition;
-        //}
 
         if (playerRef != null)
         {
             targetPlayerRef = playerRef;
-            Vector3 localPosition = playerRef.transform.position + playerRef.transform.forward * 0.5f;
+
+            Vector3 fowardOffset = playerRef.transform.forward * finalTargetOffset.z; 
+            Vector3 upwardsOffset = playerRef.transform.up * finalTargetOffset.y; 
+
+            Vector3 localPosition = playerRef.transform.position + fowardOffset + upwardsOffset;
             refPosition = mainTargetBody.InverseTransformPoint(localPosition);
             //refPosition = mainTargetBody.InverseTransformPoint(playerRef.transform.position);
 
@@ -661,7 +677,7 @@ public class AntEnemy : ServerEnemy
             //Gizmos.DrawLine(currentPosition, futureTarget);
 
             Gizmos.color = Color.cyan;
-            Gizmos.DrawWireSphere(liveTarget, 0.15f);   // aim point right now, no lead
+            Gizmos.DrawWireSphere(liveTarget, 0.15f);   
             Gizmos.color = Color.red;
             Gizmos.DrawLine(currentPosition, futureTarget);
         }
@@ -686,6 +702,53 @@ public class AntEnemy : ServerEnemy
 
 
 
+//private void HandleAttackPlayer()
+//{
+//    //wont do the collision method check time instead 
+//    //if (hopTimeRemaining / attackFlightTime < 0.03f)
+//    //{
+
+//    Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+//    bool arrived = (enemyPacketData.position - aim).sqrMagnitude < 0.15f * 0.15f;
+
+//    if (hopTimeRemaining <= 0f && (arrived || hopTimeRemaining < -0.1f))
+//    {
+//        PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
+//        int playerNewHealth = playerHp.GetHealth() - damage;
+
+//        //Since it calls the specific player, it deals damage accurately 
+//        playerHp.SetHealth(playerNewHealth);
+
+//        enemyPacketData.health = 0;
+
+//        Vector3 hitTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+//        Vector3 err = enemyPacketData.position - hitTarget;
+
+//        //Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+//        Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
+//        Debug.Log($"err {err}  carVel {carAutoDriveRef.GetMeasuredVelocity()}  realVel {(mainTargetBody.position - lastCarPos) / Time.deltaTime}");
+//        lastCarPos = mainTargetBody.position;
+//    }
+
+//    //if (hopTimeRemaining <= 0f)
+//    //{
+//    //    PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
+//    //    int playerNewHealth = playerHp.GetHealth() - damage;
+
+//    //    //Since it calls the specific player, it deals damage accurately 
+//    //    playerHp.SetHealth(playerNewHealth);
+
+//    //    enemyPacketData.health = 0;
+
+//    //    Vector3 hitTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+//    //    Vector3 err = enemyPacketData.position - hitTarget;
+
+//    //    Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+//    //    Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
+//    //    Debug.Log($"err {err}  carVel {carAutoDriveRef.GetMeasuredVelocity()}  realVel {(mainTargetBody.position - lastCarPos) / Time.deltaTime}");
+//    //    lastCarPos = mainTargetBody.position;
+//    //}
+//}
 
 
 
@@ -693,6 +756,47 @@ public class AntEnemy : ServerEnemy
 
 
 
+
+//private Vector3 PickPlayerLocationToAttack()
+//{
+//    //hmm for now i will do a randomiser on picking which player to jump to 
+//    //however, i def coudl do some weight in on distance as well 
+
+//    int randomIndex = UnityEngine.Random.Range(0, 2);
+
+//    attackingClientType = CLIENT_TYPE.HOST;
+//    if (randomIndex == 0)
+//        attackingClientType = CLIENT_TYPE.HOST;
+//    else if (randomIndex == 1)
+//        attackingClientType = CLIENT_TYPE.CLIENT;
+
+//    //Vector3 refPosition = endTarget.localPosition;
+//    //Vector3 refPosition = mainTargetBody.InverseTransformPoint(endTarget.position);
+
+//    Vector3 refPosition = Vector3.zero;
+
+//    GameObject playerRef = GameManager.Instance.GetPlayer(attackingClientType);
+
+//    //if (playerRef != null)
+//    //{
+//    //    targetPlayerRef = playerRef;
+//    //    refPosition.x = mainTargetBody.InverseTransformPoint(playerRef.transform.position).x;
+//    //    finalTargetLocalOffset = refPosition;
+//    //}
+
+//    if (playerRef != null)
+//    {
+//        targetPlayerRef = playerRef;
+//        Vector3 localPosition = playerRef.transform.position + playerRef.transform.forward * 0.5f;
+//        refPosition = mainTargetBody.InverseTransformPoint(localPosition);
+//        //refPosition = mainTargetBody.InverseTransformPoint(playerRef.transform.position);
+
+//        //refPosition.y += 1.0f; // chest height, tune to your player's pivot
+//        finalTargetLocalOffset = refPosition;
+//    }
+
+//    return refPosition;
+//}
 
 
 

@@ -6,7 +6,7 @@ using UnityEngine;
 /// 
 /// will expand on more later 
 /// </summary>
-[CreateAssetMenu(fileName = "EnemyStats", menuName = "Scriptable Objects/EnemyStats")]
+[CreateAssetMenu(fileName = "EnemyStats", menuName = "Enemy/EnemyStats")]
 public class EnemyStats : ScriptableObject
 {
 

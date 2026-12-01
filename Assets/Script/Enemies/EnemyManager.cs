@@ -2,7 +2,8 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.UIElements;
+
+
 
 [System.Serializable]
 public enum ENEMYARCHETYPE
@@ -10,6 +11,15 @@ public enum ENEMYARCHETYPE
     GRASSHOPPER = 0,
     ANT,
     NUMTYPES
+}
+
+
+// 1/12 CURRENTLY THIS SYSTEM IS NOT LINKED TO THE ENEMY DAMAGE, SO MAYBE SHOULD LINK IT SOMEHOW IN THE FUTURE
+[System.Serializable]
+public class EnemyStatContainer
+{
+    public ENEMYARCHETYPE type;
+    public EnemyStats stat; 
 }
 
 /// <summary>
@@ -28,6 +38,9 @@ public class EnemyManager : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private float tickRate = 0.05f; //20 times per second 
 
+    [Header("Data")]
+    [SerializeField] private List<EnemyStatContainer> statList; 
+
     [Header("Debug")]
     [SerializeField] private bool enableDebugDraw;
 
@@ -39,6 +52,8 @@ public class EnemyManager : MonoBehaviour
     private bool isActive = false;
 
     public static EnemyManager Instance { get; private set; }
+
+    private Dictionary<ENEMYARCHETYPE, EnemyStats> statDictionary = new Dictionary<ENEMYARCHETYPE, EnemyStats>(); 
 
     //not too sure how to track this but for now i will store it here 
     private ushort enemyIdCount = 0;
@@ -66,6 +81,11 @@ public class EnemyManager : MonoBehaviour
             Instance = this;
         else
             Destroy(Instance);
+
+        foreach (EnemyStatContainer container in statList)
+        {
+            statDictionary.Add(container.type, container.stat);
+        }
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -179,6 +199,9 @@ public class EnemyManager : MonoBehaviour
 
     public void RequestSpawnEnemy(ENEMYARCHETYPE type, Vector3 enemyTargetOffset, Vector3 position, Quaternion rotation)
     {
+
+        int health = statDictionary[type].health; 
+
         //Since i spawning from new, dont need to worry about hp and anim states for now 
         EnemyPacketData packetData = new EnemyPacketData(
             enemyIdCount,
@@ -187,7 +210,7 @@ public class EnemyManager : MonoBehaviour
             Vector3.zero,
             rotation.eulerAngles,
             0,
-            10);
+            health);
 
         enemyIdCount++;
 
