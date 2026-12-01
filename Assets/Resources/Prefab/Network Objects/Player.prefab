@@ -529,6 +529,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NetworkPlayerShootingHandler
   ShowTopMostFoldoutHeaderGroup: 1
   muzzleFlashConfig: {fileID: 11400000, guid: ca257102d7448d048a7a1147ba3f292c, type: 2}
+  hitFlashConfig: {fileID: 11400000, guid: 347a5246693594344a029be19c2ca3cb, type: 2}
   weaponContainer: {fileID: 7625276150128981412}
   trailRenderer: {fileID: 6731324645718166528, guid: 9511c9c2e85e05344a5e27683b4eac84, type: 3}
   muzzleFlash: {fileID: 1849383955377327187, guid: 745d1dcd4266f424996dddd8e9e17d43, type: 3}

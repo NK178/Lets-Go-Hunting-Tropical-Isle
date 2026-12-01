@@ -13,6 +13,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
 
     //// 1/12 PUT THIS HERE FOR NOW 
     [SerializeField] private VFXPoolConfig muzzleFlashConfig;
+    [SerializeField] private VFXPoolConfig hitFlashConfig;
 
     //ig for now i will put this trail thingy here but see how ig 
     [Header("References")]
@@ -253,8 +254,6 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         instance.transform.parent = targetFirePoint.transform;
     }
 
-
-
     ////ig in the futurue ill object pool this 
     //private void HandleMuzzleFlash(Transform targetFirePoint)
     //{
@@ -277,17 +276,21 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
 
         if (Physics.Raycast(origin, direction.normalized, out hit, shootRaycastDistance, shootableLayerMask))
         {
-            Debug.Log("Hit: " + hit.collider.name);
-
-            //TODO: DAMAGE CALCS HERE 
-            //CalculateGunDamage();
-
             int gunDamage = 0;
             if (currentGunType != GUNTYPE.NUM_TYPE)
                 gunDamage = weaponContainer.GetGunContainer(gunType).gunData.damage;
 
             NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(hit.collider.gameObject.GetComponent<EnemyVisual>(), gunDamage);
+            HandleHitEffectRpc(hit.point, hit.normal);
         }
+    }
+
+    [Rpc(SendTo.Everyone)]
+    private void HandleHitEffectRpc(Vector3 hitPoint, Vector3 normal)
+    {
+        GameObject instance = VFXHandler.Instance.PlayEffect(hitFlashConfig);
+
+        instance.transform.position = hitPoint;
     }
 
     // 30/10 TODO..
