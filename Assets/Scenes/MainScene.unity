@@ -285,8 +285,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunShootingManager
   ShowTopMostFoldoutHeaderGroup: 1
-  muzzleFlashConfig: {fileID: 0}
-  hitFlashConfig: {fileID: 0}
   weaponContainer: {fileID: 0}
   trailRenderer: {fileID: 6731324645718166528, guid: 9511c9c2e85e05344a5e27683b4eac84, type: 3}
   muzzleFlash: {fileID: 1849383955377327187, guid: 745d1dcd4266f424996dddd8e9e17d43, type: 3}
@@ -299,6 +297,9 @@ MonoBehaviour:
     m_Bits: 128
   firepointTag: FirePoint
   pivotPointTag: GunPivotPoint
+  muzzleFlashConfig: {fileID: 0}
+  hitFlashConfig: {fileID: 0}
+  hitBasicEnemyImpProfile: {fileID: 0}
 --- !u!114 &12291939
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24502,7 +24503,7 @@ MonoBehaviour:
   IsSoloToggle: {fileID: 1996696918}
   m_StartHostButton: {fileID: 1041565030}
   m_StartClientButton: {fileID: 1140116713}
-  debugVehicleLocation: {x: 205.28, y: 3, z: 291}
+  debugVehicleLocation: {x: 0, y: 3, z: 0}
   debugRotation: {x: 0, y: 0, z: 0}
   networkManager: {fileID: 340887232}
   persistentClientDataHandler: {fileID: 1571914874}
@@ -26143,6 +26144,7 @@ GameObject:
   - component: {fileID: 1693336416}
   - component: {fileID: 1693336417}
   - component: {fileID: 1693336418}
+  - component: {fileID: 1693336419}
   m_Layer: 0
   m_Name: CarCamera
   m_TagString: Untagged
@@ -26240,6 +26242,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineRotateWithFollowTarget
   Damping: 0
+--- !u!114 &1693336419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1693336414}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00b2d199b96b516448144ab30fb26aed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseListener
+  ApplyAfter: 2
+  ChannelMask: 1
+  Gain: 1
+  Use2DDistance: 0
+  UseCameraSpace: 1
+  SignalCombinationMode: 0
+  ReactionSettings:
+    m_SecondaryNoise: {fileID: 0}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    Duration: 1
+    m_NoiseOffsets: {x: 0, y: 0, z: 0}
 --- !u!1 &1712760164
 GameObject:
   m_ObjectHideFlags: 0
@@ -31504,6 +31530,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2135612021}
   - component: {fileID: 2135612022}
+  - component: {fileID: 2135612023}
   m_Layer: 0
   m_Name: VFX Handler
   m_TagString: Untagged
@@ -31541,6 +31568,59 @@ MonoBehaviour:
   vfxConfigs:
   - {fileID: 11400000, guid: ca257102d7448d048a7a1147ba3f292c, type: 2}
   - {fileID: 11400000, guid: 347a5246693594344a029be19c2ca3cb, type: 2}
+--- !u!114 &2135612023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2135612020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 180ecf9b41d478f468eb3e9083753217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
+  ImpulseDefinition:
+    ImpulseChannel: 1
+    ImpulseShape: 2
+    CustomImpulseShape:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    ImpulseDuration: 0.2
+    ImpulseType: 0
+    DissipationRate: 0.25
+    RawSignal: {fileID: 0}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    RepeatMode: 0
+    Randomize: 1
+    TimeEnvelope:
+      AttackShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      DecayShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      AttackTime: 0
+      SustainTime: 0.2
+      DecayTime: 0.7
+      ScaleWithImpact: 1
+      HoldForever: 0
+    ImpactRadius: 100
+    DirectionMode: 0
+    DissipationMode: 2
+    DissipationDistance: 100
+    PropagationSpeed: 343
+  DefaultVelocity: {x: 0, y: -1, z: 0}
 --- !u!1 &2138014106
 GameObject:
   m_ObjectHideFlags: 0

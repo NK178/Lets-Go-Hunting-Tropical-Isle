@@ -1,10 +1,11 @@
 using System;
 using Unity.Netcode;
-using UnityEngine;
+using UnityEngine; 
 
 public class PlayerHealth : NetworkBehaviour
 {
 
+    [SerializeField] private ImpulseProfile hitImpulse; 
     [SerializeField] private int maxHealth; 
 
     private NetworkVariable<int> health = new NetworkVariable<int>(100);
@@ -41,15 +42,14 @@ public class PlayerHealth : NetworkBehaviour
             return;
 
         health.Value = hp;
+        ImpulseHandler.Play(hitImpulse, Vector3.zero, 1.5f); 
     }
 
     //due ot network callback, this guy will call to all healths 
     public void HandleHealthChanged(int prevValue, int newValue)
     {
         OnHealthChanged?.Invoke(GetClientType(), health.Value);
-
     }
-
 
     private CLIENT_TYPE GetClientType()
     {

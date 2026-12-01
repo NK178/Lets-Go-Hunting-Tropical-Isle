@@ -12,8 +12,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
 {
 
     //// 1/12 PUT THIS HERE FOR NOW 
-    [SerializeField] private VFXPoolConfig muzzleFlashConfig;
-    [SerializeField] private VFXPoolConfig hitFlashConfig;
+
 
     //ig for now i will put this trail thingy here but see how ig 
     [Header("References")]
@@ -33,6 +32,11 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     [SerializeField] private LayerMask shootableLayerMask;
     [SerializeField] private string firepointTag;
     [SerializeField] private string pivotPointTag;
+
+    [Header("FX")]
+    [SerializeField] private VFXPoolConfig muzzleFlashConfig;
+    [SerializeField] private VFXPoolConfig hitFlashConfig;
+    [SerializeField] private ImpulseProfile hitBasicEnemyImpProfile;
 
     //TEMP 
     private float gunRecoilStrength = 0.6f;
@@ -281,22 +285,17 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
                 gunDamage = weaponContainer.GetGunContainer(gunType).gunData.damage;
 
             NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(hit.collider.gameObject.GetComponent<EnemyVisual>(), gunDamage);
-            HandleHitEffectRpc(hit.point, hit.normal);
+            HandleHitFXRpc(hit.point, hit.normal);
         }
     }
 
     [Rpc(SendTo.Everyone)]
-    private void HandleHitEffectRpc(Vector3 hitPoint, Vector3 normal)
+    private void HandleHitFXRpc(Vector3 hitPoint, Vector3 normal)
     {
         GameObject instance = VFXHandler.Instance.PlayEffect(hitFlashConfig);
-
         instance.transform.position = hitPoint;
-    }
 
-    // 30/10 TODO..
-    private int CalculateGunDamage(int baseDamage)
-    {
-        return 0; 
+        ImpulseHandler.Play(hitBasicEnemyImpProfile, Vector3.zero, 1f);
     }
 
 
