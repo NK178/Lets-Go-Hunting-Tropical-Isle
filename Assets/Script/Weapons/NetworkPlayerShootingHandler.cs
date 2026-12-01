@@ -11,6 +11,9 @@ using UnityEngine;
 public class NetworkPlayerShootingHandler : NetworkBehaviour
 {
 
+    //// 1/12 PUT THIS HERE FOR NOW 
+    //[SerializeField] private ScriptableObject effectsConfig; 
+
     //ig for now i will put this trail thingy here but see how ig 
     [Header("References")]
     [SerializeField] private NetworkWeaponContainer weaponContainer; 
@@ -235,9 +238,17 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     //ig in the futurue ill object pool this 
     private void HandleMuzzleFlash(Transform targetFirePoint)
     {
+        
         GameObject instance = Instantiate(muzzleFlash, targetFirePoint);
         instance.transform.parent = targetFirePoint.transform;
     }
+
+    ////ig in the futurue ill object pool this 
+    //private void HandleMuzzleFlash(Transform targetFirePoint)
+    //{
+    //    GameObject instance = Instantiate(muzzleFlash, targetFirePoint);
+    //    instance.transform.parent = targetFirePoint.transform;
+    //}
 
     private void HandleBulletTrail(Transform targetFirePoint)
     {

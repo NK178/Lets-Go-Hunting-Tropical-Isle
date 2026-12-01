@@ -1,8 +1,6 @@
 using UnityEngine;
 
-
-//[CreateAssetMenu(fileName = "EnemyPoolConfig", menuName = "Scriptable Objects/EnemyPoolConfig")]
-
+// 1/12 SHOULD MAKE THIS INTO A STRUCT BASICALY COMPOSITION
 
 /// <summary>
 /// 
@@ -10,6 +8,8 @@ using UnityEngine;
 /// any unique data will be kept in the respective classes' config
 /// 
 /// </summary>
+/// 
+
 
 public class BasePoolConfig : ScriptableObject
 {

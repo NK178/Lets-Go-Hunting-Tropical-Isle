@@ -173,8 +173,9 @@ public class CameraController : MonoBehaviour
             yield return null; 
         }
 
-        activeCameraCat.camera.Target.TrackingTarget = pos.transform; 
-        
+        activeCameraCat.camera.Target.TrackingTarget = pos.transform;
+
+        //Debug.Log("ROT: " + pos.transform.rotation.eulerAngles.z);
 
         //activeCameraCat.camera.Follow = pos.transform; 
 

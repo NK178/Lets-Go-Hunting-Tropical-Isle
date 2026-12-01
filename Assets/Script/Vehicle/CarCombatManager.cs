@@ -142,7 +142,7 @@ public class CarCombatManager : NetworkBehaviour
             //if (combatData.yawRotation != 0f)
             //{
             //    rotation *= Quaternion.Euler(combatData.yawRotation, 0f, 0f);
-            //}
+            //}ww
 
             //Debug.Log("ROT: " + combatData.yawRotation);
 
@@ -156,7 +156,7 @@ public class CarCombatManager : NetworkBehaviour
 
 
             //set locally for camera 
-            OnCombatPositionSet?.Invoke(currentCombatPosition);
+            OnCombatPositionSet?.Invoke(cameraRefTransform);
 
         }
 
