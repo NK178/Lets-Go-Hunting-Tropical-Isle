@@ -110,41 +110,13 @@ public class CarCombatManager : NetworkBehaviour
         {
             Vector3 finalPosition = targetPosition.transform.localPosition;
 
-            if (GameManager.Instance.IsGameSinglePlayer())
+            if (!GameManager.Instance.IsGameSinglePlayer())
             {
                 finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * playerSideBySideOffset;
 
                 if (IsServer)
                     finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * -playerSideBySideOffset;
             }
-
-            //Quaternion targetLocalRotation = targetPosition.transform.localRotation;
-
-            //if (combatPos.yawRotation != 0f)
-            //    targetLocalRotation = targetLocalRotation * Quaternion.Euler(0f, combatPos.yawRotation, 0f);
-
-            //targetPosition.transform.localRotation = targetLocalRotation;
-
-            //Quaternion worldYaw = Quaternion.Euler(0f, combatPos.yawRotation, 0f);
-            //Transform parent = targetPosition.transform.parent;
-
-            //Quaternion targetLocalRotation = Quaternion.Inverse(parent.rotation) * worldYaw;
-
-            //= parent != null
-            //? Quaternion.Inverse(parent.rotation) * worldYaw
-            //: worldYaw;
-
-            
-            
-
-            //Quaternion rotation = targetPosition.transform.localRotation;
-
-            //if (combatData.yawRotation != 0f)
-            //{
-            //    rotation *= Quaternion.Euler(combatData.yawRotation, 0f, 0f);
-            //}ww
-
-            //Debug.Log("ROT: " + combatData.yawRotation);
 
 
             netTransform.Teleport(finalPosition, targetPosition.transform.localRotation, playerReference.transform.localScale);

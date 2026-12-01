@@ -19,7 +19,7 @@ public class EnemyVisualRegistry : ScriptableObject
     {
         public ENEMYARCHETYPE type;
         public EnemyVisual prefab;
-        public BasePoolConfig config;
+        public EnemyPoolConfig config;
     }
 
     [SerializeField] private List<EnemyVisualData> dataList;
@@ -65,7 +65,7 @@ public class EnemyVisualRegistry : ScriptableObject
     //}
 
 
-    public BasePoolConfig GetConfig(ENEMYARCHETYPE type)
+    public EnemyPoolConfig GetConfig(ENEMYARCHETYPE type)
     {
         if (dictionary.TryGetValue(type, out EnemyVisualData data))
         {

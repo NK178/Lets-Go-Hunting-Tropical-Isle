@@ -54,11 +54,11 @@ public class NetworkEnemyHandler : NetworkBehaviour
             //    Debug.Log("??");
 
             GameObject refPrefab = visualRegistry.GetPrefab(type).gameObject;
-            BasePoolConfig config = visualRegistry.GetConfig(type);
+            EnemyPoolConfig config = visualRegistry.GetConfig(type);
 
             if (refPrefab != null && config != null)
             {
-                PoolRegistry.CreateNewPool(refPrefab, config.poolSettings.prewarm, config.poolSettings.maxSize);
+                PoolRegistry.CreateNewPool(refPrefab, config.settings.prewarm, config.settings.maxSize);
             }
         }
 

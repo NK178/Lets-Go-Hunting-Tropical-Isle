@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 001a0801432019b4ca5b7ab0f1502d65, type: 3}
-  m_Name: AntPoolConfig
+  m_Name: GrasshopperPoolConfig
   m_EditorClassIdentifier: Assembly-CSharp::EnemyPoolConfig
-  poolSettings:
-    prewarm: 20
-    maxSize: 50
-  prefab: {fileID: 1780523553995310112, guid: e0ee3c578c9334540b6efbb52813c4a9, type: 3}
+  prefab: {fileID: 1780523553995310112, guid: 088a3cb614a359249a0bda0797476f4d, type: 3}
+  settings:
+    prewarm: 10
+    maxSize: 30

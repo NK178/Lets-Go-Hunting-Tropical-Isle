@@ -31,6 +31,13 @@ public class PooledTag : MonoBehaviour
     public void ReturnToPool() => owner.Release(gameObject);
 }
 
+[System.Serializable]
+public struct PoolSettings
+{
+    public int prewarm;
+    public int maxSize;
+}
+
 
 public static class PoolRegistry
 {

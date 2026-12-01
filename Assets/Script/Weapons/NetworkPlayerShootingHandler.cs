@@ -12,7 +12,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
 {
 
     //// 1/12 PUT THIS HERE FOR NOW 
-    //[SerializeField] private ScriptableObject effectsConfig; 
+    [SerializeField] private VFXPoolConfig muzzleFlashConfig;
 
     //ig for now i will put this trail thingy here but see how ig 
     [Header("References")]
@@ -83,7 +83,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-
+        PoolRegistry.CreateNewPool(muzzleFlash, muzzleFlashConfig.settings.prewarm, muzzleFlashConfig.settings.maxSize);
     }
 
     void Update()
@@ -238,10 +238,22 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     //ig in the futurue ill object pool this 
     private void HandleMuzzleFlash(Transform targetFirePoint)
     {
-        
-        GameObject instance = Instantiate(muzzleFlash, targetFirePoint);
+        //GameObject instance = PoolRegistry.Get(muzzleFlash);
+        //instance.transform.position = targetFirePoint.transform.position; 
+        //instance.transform.rotation = targetFirePoint.transform.rotation;
+        //instance.transform.parent = targetFirePoint.transform;
+
+        if (VFXHandler.Instance == null)
+            return;
+
+        GameObject instance = VFXHandler.Instance.PlayEffect(muzzleFlashConfig);
+
+        instance.transform.position = targetFirePoint.transform.position;
+        instance.transform.rotation = targetFirePoint.transform.rotation;
         instance.transform.parent = targetFirePoint.transform;
     }
+
+
 
     ////ig in the futurue ill object pool this 
     //private void HandleMuzzleFlash(Transform targetFirePoint)

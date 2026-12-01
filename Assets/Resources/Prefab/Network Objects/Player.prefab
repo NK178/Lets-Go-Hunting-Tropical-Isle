@@ -418,7 +418,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 661812508
+  GlobalObjectIdHash: 3100757062
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 1
   DeferredDespawnTick: 0
@@ -528,6 +528,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkPlayerShootingHandler
   ShowTopMostFoldoutHeaderGroup: 1
+  muzzleFlashConfig: {fileID: 11400000, guid: ca257102d7448d048a7a1147ba3f292c, type: 2}
   weaponContainer: {fileID: 7625276150128981412}
   trailRenderer: {fileID: 6731324645718166528, guid: 9511c9c2e85e05344a5e27683b4eac84, type: 3}
   muzzleFlash: {fileID: 1849383955377327187, guid: 745d1dcd4266f424996dddd8e9e17d43, type: 3}

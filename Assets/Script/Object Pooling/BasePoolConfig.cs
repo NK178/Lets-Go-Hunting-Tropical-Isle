@@ -11,15 +11,8 @@ using UnityEngine;
 /// 
 
 
-public class BasePoolConfig : ScriptableObject
-{
-    public PoolSettings poolSettings; 
-}
+//public class BasePoolConfig : ScriptableObject
+//{
+//    public PoolSettings poolSettings; 
+//}
 
-
-[System.Serializable]
-public struct PoolSettings
-{
-    public int prewarm;
-    public int maxSize;
-}
