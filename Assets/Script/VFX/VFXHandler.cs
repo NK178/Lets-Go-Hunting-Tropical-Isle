@@ -46,6 +46,8 @@ public class VFXHandler : MonoBehaviour
         return instance;
     }
 
+
+
     private IEnumerator ReturnAfter(GameObject go, float seconds)
     {
         yield return new WaitForSeconds(seconds);

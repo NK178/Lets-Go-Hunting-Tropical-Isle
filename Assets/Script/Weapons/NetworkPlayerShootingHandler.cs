@@ -27,6 +27,8 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     [SerializeField] private float shootRaycastDistance = 80f;
     [SerializeField] private float autoReloadTime = 0.3f;
     [SerializeField] private float trailSpeed = 15;
+    [SerializeField] private float gunRecoilStrength = 0.2f;
+    [SerializeField] private float recoilRecoverySpeed = 20f; 
 
     [Header("Other Settings")]
     [SerializeField] private LayerMask shootableLayerMask;
@@ -38,9 +40,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     [SerializeField] private VFXPoolConfig hitFlashConfig;
     [SerializeField] private ImpulseProfile hitBasicEnemyImpProfile;
 
-    //TEMP 
-    private float gunRecoilStrength = 0.6f;
-    private float recoilRecoverySpeed = 20f;
+
 
     private GunReferenceContainer gunContainer;
     private bool isWeaponFiring = false;
@@ -55,7 +55,9 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     private Vector2 smoothedAim;
     private Vector2 lastSent;
 
-    private GUNTYPE currentGunType = GUNTYPE.NUM_TYPE; 
+    private GUNTYPE currentGunType = GUNTYPE.NUM_TYPE;
+
+    private Camera cameraReference;
 
     /// <summary>
     /// CONSIDER MOVING THIS GUN SMOOTHING THING ELSEWHERE
@@ -89,6 +91,8 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     void Start()
     {
         PoolRegistry.CreateNewPool(muzzleFlash, muzzleFlashConfig.settings.prewarm, muzzleFlashConfig.settings.maxSize);
+
+        cameraReference = Camera.main; 
     }
 
     void Update()
@@ -100,12 +104,12 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         if (IsOwner)
         {
             Vector3 newRotation = Vector3.zero;
-            Vector3 cameraForward = Camera.main.transform.forward;
-            Vector3 camPosition = Camera.main.transform.position;
+            Vector3 cameraForward = cameraReference.transform.forward;
+            Vector3 camPosition = cameraReference.transform.position;
             Vector3 planePos = camPosition + cameraForward * 20;
 
             Plane plane = new Plane(cameraForward, planePos);
-            Ray ray = Camera.main.ScreenPointToRay(InputManager.currentMousePosition);
+            Ray ray = cameraReference.ScreenPointToRay(InputManager.currentMousePosition);
             if (plane.Raycast(ray, out float distance))
             {
                 Vector3 worldMousePos = ray.GetPoint(distance);
@@ -113,7 +117,6 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
             }
 
             currentGunPivotPoint.transform.rotation = Quaternion.LookRotation(newRotation);
-            currentGunPivotPoint.transform.localPosition = Vector3.Lerp(currentGunPivotPoint.transform.localPosition, Vector3.zero, Time.deltaTime * recoilRecoverySpeed);
 
             Vector2 localPivotAngle = currentGunPivotPoint.transform.localEulerAngles;
             Vector2 aim = new Vector2 (
@@ -133,6 +136,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
             currentGunPivotPoint.transform.localRotation = Quaternion.Euler(smoothedAim.y, smoothedAim.x, 0f);
         }
 
+        currentGunPivotPoint.transform.localPosition = Vector3.Lerp(currentGunPivotPoint.transform.localPosition, Vector3.zero, Time.deltaTime * recoilRecoverySpeed);
 
         //to make nicer 
 
@@ -205,6 +209,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         HandleRaycastCheckRpc(ray.origin, ray.direction, currentGunType); 
         HandleVisualEffectsRpc();
 
+        HandleRecoilRpc();
         //HandleMuzzleFlashRpc();
         //HandleBulletTrailRpc();
 
@@ -238,6 +243,19 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
             }
         }
     }
+
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void HandleRecoilRpc()
+    {
+
+        Vector3 localBackwards = -currentGunPivotPoint.transform.forward;
+        Vector3 parentLocalBackward = gunContainer.gunObject.transform.InverseTransformDirection(localBackwards);
+        Vector3 kickbackPosition = currentGunPivotPoint.transform.localPosition + parentLocalBackward * gunRecoilStrength;
+        currentGunPivotPoint.transform.localPosition = kickbackPosition;
+    }
+
+
 
 
     //ig in the futurue ill object pool this 
@@ -306,6 +324,8 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         else
             return null;
     }
+
+
 
 
     ////ig in the futurue ill object pool this 
@@ -434,16 +454,6 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     //}
 
 
-
-
-    private void HandleRecoil()
-    {
-
-        Vector3 localBackwards = -currentGunPivotPoint.transform.forward;
-        Vector3 parentLocalBackward = gunContainer.gunObject.transform.InverseTransformDirection(localBackwards);
-        Vector3 kickbackPosition = currentGunPivotPoint.transform.localPosition + parentLocalBackward * gunRecoilStrength;
-        currentGunPivotPoint.transform.localPosition = kickbackPosition;
-    }
 
     //private void HandleMouseRaycastShoot()
     //{
