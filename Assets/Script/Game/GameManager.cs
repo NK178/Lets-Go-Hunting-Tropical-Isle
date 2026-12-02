@@ -25,6 +25,13 @@ public enum CLIENT_TYPE
 //}
 
 
+// 12/2 FUTURE TO USE INTERFACE!! USE WITH SECTIONS AND ALL THAT 
+//public interface ISection
+//{
+//    event System.Action<ISection> Completed;
+//    void Begin();
+//}
+
 public class GameManager : MonoBehaviour 
 {
 

@@ -62,12 +62,14 @@ public class CarPlayerDriveManager : NetworkBehaviour
     //private IEnumerator searchForPlayerCoroutine;
 
 
+
+
     private void OnEnable()
     {
         InputManager.onMove += OnMove;
         CarManager.onCarModeChanged += OnCarModeChanged;
         ReadyCoordinator.onEveryoneReady += GetPlayerReference;
-        UIEventBus.onUserToggleUpgradeUI += OnUpgradeUIStatusChanged; 
+        UIEventBus.onUserToggleUpgradeUI += OnUpgradeUIStatusChanged;
     }
 
     private void OnDisable()
@@ -406,6 +408,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
             netTransform.Teleport(seat.localPosition, seat.localRotation, player.transform.localScale);
         }
     }
+
 }
 
 

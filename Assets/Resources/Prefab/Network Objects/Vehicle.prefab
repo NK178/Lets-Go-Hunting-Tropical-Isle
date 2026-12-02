@@ -454,7 +454,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1553896576326904928}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.000000014901159, y: 4.8270676e-11, z: 4.631526e-10, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.05, z: 0}
   m_LocalScale: {x: 0.01, y: 0.12, z: 0.01}
   m_ConstrainProportionsScale: 0
@@ -494,7 +494,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 3249151e80d4ce7419dfbe3286aafa87, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -864,14 +864,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2381129473488740004}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: -1, z: 0, w: 0}
   m_LocalPosition: {x: -0, y: 0, z: -0.028}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3040288273754888291}
   m_Father: {fileID: 6556206599280751082}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
 --- !u!1 &2812740948891411122
 GameObject:
   m_ObjectHideFlags: 0
@@ -1807,7 +1807,7 @@ MeshCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 5
-  m_Convex: 0
+  m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &6093475331602890422
@@ -2039,6 +2039,7 @@ GameObject:
   - component: {fileID: 359677488345569104}
   - component: {fileID: 2870356539105450819}
   - component: {fileID: 7973672588869125675}
+  - component: {fileID: 307259994760397666}
   m_Layer: 0
   m_Name: Vehicle
   m_TagString: Vehicle
@@ -2271,6 +2272,21 @@ MonoBehaviour:
     position: {fileID: 2922473177285726554}
   - type: 2
     position: {fileID: 7702031694239756995}
+--- !u!114 &307259994760397666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7460416278643570625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0579aacafba2f684387422e063e2671f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarDriveHeatingHandler
+  arrow: {fileID: 2381129473488740004}
+  minRotation: -120
+  maxRotation: 160
 --- !u!1 &7702031694239756995
 GameObject:
   m_ObjectHideFlags: 0
