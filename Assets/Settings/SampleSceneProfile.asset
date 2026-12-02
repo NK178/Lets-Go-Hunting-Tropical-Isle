@@ -94,6 +94,25 @@ MonoBehaviour:
   rounded:
     m_OverrideState: 0
     m_Value: 0
+--- !u!114 &-3354444935427959240
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a4e99497beb34b44852d262cdb1e5b9, type: 3}
+  m_Name: BlackAndWhiteVolume
+  m_EditorClassIdentifier: Assembly-CSharp::BlackAndWhiteVolume
+  active: 1
+  intensity:
+    m_OverrideState: 1
+    m_Value: 0.546
+  shouldActive:
+    m_OverrideState: 1
+    m_Value: 0
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112,6 +131,7 @@ MonoBehaviour:
   - {fileID: 7391319092446245454}
   - {fileID: -3357603926938260329}
   - {fileID: -9127131790683143383}
+  - {fileID: -3354444935427959240}
 --- !u!114 &849379129802519247
 MonoBehaviour:
   m_ObjectHideFlags: 3
