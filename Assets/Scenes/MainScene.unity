@@ -292,6 +292,8 @@ MonoBehaviour:
   shootRaycastDistance: 80
   autoReloadTime: 0.3
   trailSpeed: 15
+  gunRecoilStrength: 0.6
+  recoilRecoverySpeed: 20
   shootableLayerMask:
     serializedVersion: 2
     m_Bits: 128
