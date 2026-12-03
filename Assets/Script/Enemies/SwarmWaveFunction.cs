@@ -32,6 +32,7 @@ public class SwarmWaveFunction : BaseWaveFunction
     [SerializeField] private Vector3 spawnDeviationAxisMax;
     [SerializeField] private Vector3 axisSpawnOffset;
 
+    //12/3 WHAT IS THIS VARIABLE FOR?
     [Header("Enemy Targetting")]
     [SerializeField] private Vector3 enemyTargetOffset; 
 

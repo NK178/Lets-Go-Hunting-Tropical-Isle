@@ -33,27 +33,31 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     [SerializeField] private Animator animator;
 
 
-    [Header("Networking")]
-    [SerializeField] private float teleportDistance;
-    [SerializeField] private float lerpSpeed = 100f;
+    [Header("Network Lerp")]
+    [SerializeField] private float maxExtrapolate = 0.12f;
+    [SerializeField] private float smoothK = 12f;
+
+
+    //[Header("Networking")]
+    //[SerializeField] private float teleportDistance;
+    //[SerializeField] private float lerpSpeed = 100f;
 
     private Vector3 targetPos = Vector3.zero;
     private Vector3 targetEulerAngle = Vector3.zero;
 
     private bool hasTarget = false;
-
     private int currentAnimIndex = -1;
-
     private bool isDeathAnimActive = false;
+    private Vector3 targetVel;
+    private float lastRecvTime;
+
+    public Action OnDeathAnimComplete;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
 
     }
-
-    [SerializeField] private float maxExtrapolate = 0.12f;
-    [SerializeField] private float smoothK = 12f;
 
     // Update is called once per frame
     void Update()
@@ -141,8 +145,7 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     }
 
 
-    private Vector3 targetVel;
-    private float lastRecvTime;
+
 
     public void RecieveData(EnemyPacketData data)
     {
@@ -191,10 +194,12 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     //    HandleAnimation(data.animState);
     //}
 
-    public Action OnDeathAnimComplete;
 
     private IEnumerator DeathCleanUpCoroutine()
     {
+        //pause for animation to update 
+        yield return null;
+
         float pauseTime = 2f;
         float tick = 0f;
         while (tick < 10f)
@@ -210,6 +215,8 @@ public class EnemyVisual : MonoBehaviour, IPoolable
             }
             yield return null;
         }
+        OnDeathAnimComplete?.Invoke();
+
     }
 
 
@@ -231,6 +238,8 @@ public class EnemyVisual : MonoBehaviour, IPoolable
         isDeathAnimActive = false;
         transform.position = Vector3.zero; 
         transform.rotation = Quaternion.identity;
+        lastRecvTime = Time.time;
+        animator.Rebind();
 
         targetVel = Vector3.zero;
     }

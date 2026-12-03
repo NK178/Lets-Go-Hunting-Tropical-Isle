@@ -148,6 +148,7 @@ public class AntEnemy : ServerEnemy
         if (!wallFound)
         {
             Debug.Log("WALL NOT FOUND");
+            enemyPacketData.health = 0;
             //Destroy(gameObject);
             return;
         }

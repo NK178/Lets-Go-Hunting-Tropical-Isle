@@ -1,13 +1,13 @@
 using UnityEngine;
 
 /// <summary>
-/// prev sprite size : s1.85
+/// 
+/// 
 /// </summary>
+
+
 public class GrasshopperEnemy : ServerEnemy
 {
-
-
-    public override bool ShouldUseBoids => true;
 
     //stats 
     private static int damage = 10;
@@ -16,22 +16,13 @@ public class GrasshopperEnemy : ServerEnemy
     private static int numOfHopsMin = 3;
     private static int numOfHopsMax = 5;
     private static float desiredFlightTime = 2f;
-    private static float percentageJumpDistTarget = 0.7f;
     private static float gravityY = -9.8f;
 
     //Follow Settings 
     private static float followPointYOffset = 2f;
-
-
-    //TODO: 30/11 
-    //Make dynamic deviation or smth 
     private static float targetXDevitation = 2f;
 
-    //Attackin
-    private static float sphereCastRadius = 1.5f;
-
     private static float movingDirectionOffset = 5f;
-
 
     private static float boidStrength = 1f;
     private static float maxBoidNudge = 10f;
@@ -39,6 +30,7 @@ public class GrasshopperEnemy : ServerEnemy
     private int numOfHops;
     private int currentNumHops;
     private bool isFinalHop = false;
+    private float hopTimeRemaining = 0f;
 
     private Transform mainTargetBody = null;
     private Transform endTarget = null;
@@ -46,14 +38,9 @@ public class GrasshopperEnemy : ServerEnemy
     private Vector3 followPoint = Vector3.zero;
     private Vector3 currentVelocity = Vector3.zero;
     private Vector3 predictedLandingPos = Vector3.zero;
-    private Vector3 debugFutureCarPos = Vector3.zero;
 
-    private float hopTimeRemaining = 0f;
 
-    private bool isAlive = true;
-    private bool isHopping = false;
-
-    //FOR NOW I WILL DO REF LIKE THIS 
+    // 31/11 (AT SOME POINT SHLD CHANGE NGL) FOR NOW I WILL DO REF LIKE THIS 
     private CarCombatManager carCombatRef;
     private CarAutoDriveManager carAutoDriveRef;
 
@@ -66,8 +53,13 @@ public class GrasshopperEnemy : ServerEnemy
     private Vector3 finalTargetOffset = new Vector3(0, 0.5f, 1f);
 
     //Very important guy
-    private Vector3 targetOffset = Vector3.zero;
+    //private Vector3 targetOffset = Vector3.zero;
     private Vector3 targetPosRef = Vector3.zero;
+
+    public override bool ShouldUseBoids => true;
+    private bool isAlive = true;
+    private bool isHopping = false;
+
 
     public override void Init(Transform target, Vector3 enemyTargetOffset)
     {
@@ -265,7 +257,7 @@ public class GrasshopperEnemy : ServerEnemy
         currentVelocity = CalculateJumpVelocity(currentPosition, targetPos, desiredFlightTime);
         hopTimeRemaining = desiredFlightTime;
 
-        debugFutureCarPos = futureCarPos;
+        //debugFutureCarPos = futureCarPos;
 
         if (currentNumHops == numOfHops)
             isAlive = false;
