@@ -52,6 +52,8 @@ public class AntEnemy : ServerEnemy
     private bool shouldAttack;
     private bool hasAttacked;
 
+    private Vector3 finalTargetLocalOffset = Vector3.zero;
+
     //Sectioning system for ants 
     //hopefully by pure random chance a group of ants will follow a section 
     //Split into 5 sections?? count from the spawner's position not in the middle 
@@ -60,6 +62,14 @@ public class AntEnemy : ServerEnemy
     private static float sectionOffsetIncrement = 2.5f;
     private int randomWallSectionIndex = 0;
 
+    //Because i dont really got a good way of doing this, i will hardcoded and see how for now 
+    private static int[] groupUpWallSectionsIndex = {1,4};
+
+    private static float chanceToMovePercent = 0.7f;
+    private static float minChangeWaitTime = 2f; 
+    private static float maxChangeWaitTime = 3f; 
+
+    //ONE INTERESTING THING I CAN DO IS TO CHANGE THE PERCENTAGE CHANCE TO ATTACK!!!!
 
     private enum STATE
     {
@@ -86,7 +96,6 @@ public class AntEnemy : ServerEnemy
     private GameObject targetPlayerRef = null;
 
     private bool isAttacking = false;
-
 
     //////////////////////////////////////////////////////////
 
@@ -198,6 +207,7 @@ public class AntEnemy : ServerEnemy
         //    currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-40f * dt)); // k 15 -> 40+
         //}
 
+
         if (currentState == STATE.LEAP)
         {
 
@@ -240,6 +250,25 @@ public class AntEnemy : ServerEnemy
         }
         else
         {
+
+            //FOR CHANGIN SECTIONS 
+            if ((currentState == STATE.APPROACH || currentState == STATE.STALK) && hasChangedSection)
+            {
+                //ROLL RNG TO DECIDE WHETHER TO SHIFT POS AND CONTINUE STALKING 
+                bool shldMoveSection = false;
+                float random = UnityEngine.Random.Range(0f, 1f);
+                if (random <= chanceToMovePercent) 
+                    shldMoveSection = true;
+
+                if (shldMoveSection)
+                {
+                    Debug.Log("MOVING");
+                    int randomIndex = UnityEngine.Random.Range(0, 2);
+                    randomWallSectionIndex = groupUpWallSectionsIndex[randomIndex];
+                    hasChangedSection = true; 
+                }
+
+            }
 
             ////Start from the largest distance which should be the 
             //RaycastHit[] hitTargets = Physics.SphereCastAll(currentPosition, cohesionDistance, transformUp);
@@ -312,95 +341,6 @@ public class AntEnemy : ServerEnemy
     }
 
 
-    private Vector3 finalTargetLocalOffset = Vector3.zero;
-
-
-    //private void HandleLeapAttack(float dt)
-    //{
-    //    //Vector3 resultingVector = Vector3.zero;
-    //    //Vector3 shipVelocity = shipRef.GetCurrentVelocity();
-
-    //    //Vector3 currentPosition = enemyPacketData.position;
-    //    //Vector3 liveTarget = endTarget.position;
-    //    //float finalTargetYOffset = 1.2f;
-
-    //    //// lead it by the car's velocity over the time left
-    //    //Vector3 carVel = carAutoDriveRef.GetMeasuredVelocity();
-    //    //Vector3 futureTarget = liveTarget + carVel * hopTimeRemaining;
-    //    //futureTarget.y -= finalTargetYOffset;
-
-    //    //Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
-    //    //currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
-
-    //    //HandleAttackPlayer();
-
-
-    //    Vector3 currentPosition = enemyPacketData.position;
-    //    float finalTargetYOffset = 1.2f;
-
-    //    Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-    //    Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
-    //    futureTarget.y -= finalTargetYOffset;
-    //    futureTarget.z -= 0.5f;
-
-    //    Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
-    //    currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
-
-    //    // 28/11 This is look direction, i will handle it later
-    //    //Vector3 adjustedTargetPos = futureTarget + futureTarget.normalized * movingDirectionOffset;
-    //    //movingDirection = adjustedTargetPos - currentPosition;
-    //    //movingDirection.y = 0;
-    //    HandleAttackPlayer();
-
-
-    //    //float randomZAxisVarience = Random.Range(-zAxisShipTargetVarienceRange, zAxisShipTargetVarienceRange);
-    //    //Vector3 zAxisVarienceVector = endTarget.transform.forward * randomZAxisVarience;
-    //    //Vector3 targetOffset = targettingOffset + zAxisVarienceVector;
-    //    //Vector3 targetPosition = endTarget.transform.position + targetOffset;
-
-
-    //    ////maybe at some point, I can make this relative to the height of the insect
-    //    //float randomZAxisVarience = Random.Range(-zAxisShipTargetVarienceRange, zAxisShipTargetVarienceRange);
-    //    //Vector3 zAxisVarienceVector = endTarget.transform.forward * randomZAxisVarience;
-    //    //Vector3 targetOffset = targettingOffset + zAxisVarienceVector;
-    //    //Vector3 targetPosition = endTarget.transform.position + targetOffset;
-
-    //    //resultingVector = CalculateForce(targetPosition, shipVelocity);
-    //    //hasAttacked = true;
-    //    //return resultingVector;
-
-    //    //            if (isFinalHop)
-    //    //        {
-    //    //            //// live position of the combat point, it already rotates with the car
-    //    //            //Vector3 liveTarget = endTarget.position;
-
-    //    //            //// lead it by the car's velocity over the time left
-    //    //            //Vector3 carVel = carAutoDriveRef.GetMeasuredVelocity();
-    //    //            //Vector3 futureTarget = liveTarget + carVel * hopTimeRemaining;
-    //    //            //futureTarget.y -= finalTargetYOffset;
-
-    //    //            //Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
-    //    //            //currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
-
-    //    //            //HandleAttackPlayer();
-    //    //            float finalTargetYOffset = 1.2f;
-
-    //    //    Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-    //    //    Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
-    //    //    futureTarget.y -= finalTargetYOffset;
-    //    //            futureTarget.z -= 0.5f;
-
-    //    //            Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
-    //    //    currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
-
-    //    //            Vector3 adjustedTargetPos = futureTarget + futureTarget.normalized * movingDirectionOffset;
-    //    //    movingDirection = adjustedTargetPos - currentPosition;
-    //    //            movingDirection.y = 0;
-    //    //            HandleAttackPlayer();
-    //    //}
-
-    //}
-
 
 
     private Vector3 CalculateJumpVelocity(Vector3 from, Vector3 predicted, float flightTime)
@@ -415,33 +355,6 @@ public class AntEnemy : ServerEnemy
 
         return velocity;
     }
-
-
-
-
-    //public Vector3 CalculateForce(Vector3 targetPos, Vector3 targetVelocity)
-    //{
-    //    Vector3 predictedPos = targetPos + (targetVelocity * attackLeapFlightTime);
-
-    //    Vector3 directionToTarget = (predictedPos - transform.position);
-    //    float horizontalDistance = new Vector3(directionToTarget.x, 0, directionToTarget.z).magnitude;
-
-    //    float horizontalSpeed = horizontalDistance / attackLeapFlightTime;
-
-    //    float deltaY = predictedPos.y - transform.position.y;
-    //    float gravity = Mathf.Abs(leapGravity);
-
-    //    // Standard projectile motion formula for initial vertical velocity
-    //    float verticalSpeed = (deltaY + 0.5f * gravity * attackLeapFlightTime * attackLeapFlightTime) / attackLeapFlightTime;
-
-    //    Vector3 normalizeHorizontal = new Vector3(directionToTarget.x, 0, directionToTarget.z).normalized;
-
-    //    return new Vector3(
-    //        normalizeHorizontal.x * horizontalSpeed,
-    //        verticalSpeed,
-    //        normalizeHorizontal.z * horizontalSpeed
-    //    );
-    //}
 
     private static float boidStrength = 0.6f;
 
@@ -487,58 +400,6 @@ public class AntEnemy : ServerEnemy
 
         return resultingVelocity;
     }
-
-
-    //private void HandleAttackPlayer()
-    //{
-    //    //wont do the collision method check time instead 
-    //    //if (hopTimeRemaining / attackFlightTime < 0.03f)
-    //    //{
-
-    //    Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-    //    bool arrived = (enemyPacketData.position - aim).sqrMagnitude < 0.15f * 0.15f;
-
-    //    if (hopTimeRemaining <= 0f && (arrived || hopTimeRemaining < -0.1f))
-    //    {
-    //        PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
-    //        int playerNewHealth = playerHp.GetHealth() - damage;
-
-    //        //Since it calls the specific player, it deals damage accurately 
-    //        playerHp.SetHealth(playerNewHealth);
-
-    //        enemyPacketData.health = 0;
-
-    //        Vector3 hitTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-    //        Vector3 err = enemyPacketData.position - hitTarget;
-
-    //        //Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-    //        Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
-    //        Debug.Log($"err {err}  carVel {carAutoDriveRef.GetMeasuredVelocity()}  realVel {(mainTargetBody.position - lastCarPos) / Time.deltaTime}");
-    //        lastCarPos = mainTargetBody.position;
-    //    }
-
-    //    //if (hopTimeRemaining <= 0f)
-    //    //{
-    //    //    PlayerHealth playerHp = targetPlayerRef.gameObject.GetComponent<PlayerHealth>();
-    //    //    int playerNewHealth = playerHp.GetHealth() - damage;
-
-    //    //    //Since it calls the specific player, it deals damage accurately 
-    //    //    playerHp.SetHealth(playerNewHealth);
-
-    //    //    enemyPacketData.health = 0;
-
-    //    //    Vector3 hitTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-    //    //    Vector3 err = enemyPacketData.position - hitTarget;
-
-    //    //    Vector3 aim = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-    //    //    Debug.Log($"miss {(enemyPacketData.position - aim).magnitude:F2}");
-    //    //    Debug.Log($"err {err}  carVel {carAutoDriveRef.GetMeasuredVelocity()}  realVel {(mainTargetBody.position - lastCarPos) / Time.deltaTime}");
-    //    //    lastCarPos = mainTargetBody.position;
-    //    //}
-    //}
-
-
-
 
     private void HandleAttackPlayer()
     {
@@ -593,6 +454,10 @@ public class AntEnemy : ServerEnemy
         return refPosition;
     }
 
+    //Prevent changing too much, but not neccesary a bad thing 
+    private bool hasChangedSection = false;
+    //private static float minChangeWaitTime = 2f;
+    //private static float maxChangeWaitTime = 3f;
 
     private void HandleStates(float dt)
     {
@@ -610,6 +475,8 @@ public class AntEnemy : ServerEnemy
             {
                 currentState = STATE.STALK;
             }
+
+
         }
         else if (currentState == STATE.STALK)
         {
@@ -619,6 +486,27 @@ public class AntEnemy : ServerEnemy
                 currentState = STATE.WINDUP;
                 stateTimer = 0f;
             }
+
+            ////ROLL RNG TO DECIDE WHETHER TO SHIFT POS AND CONTINUE STALKING 
+            //bool shldMoveSection = false; 
+            //float random = UnityEngine.Random.Range(0f, 1f);
+            //if (random <= chanceToMovePercent)
+            //    shldMoveSection = true; 
+
+            //if (shldMoveSection)
+            //{
+            //    Debug.Log("MOVING");
+            //    int randomIndex = UnityEngine.Random.Range(0, 2);
+            //    randomWallSectionIndex = groupUpWallSectionsIndex[randomIndex];
+
+            //    currentState = STATE.STALK;
+            //    stateTimer = 0f;
+            //}
+            //else
+            //{
+            //    currentState = STATE.WINDUP;
+            //    stateTimer = 0f;
+            //}
         }
         else if (currentState == STATE.WINDUP)
         {
