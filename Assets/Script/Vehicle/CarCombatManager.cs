@@ -112,6 +112,7 @@ public class CarCombatManager : NetworkBehaviour
 
             if (!GameManager.Instance.IsGameSinglePlayer())
             {
+                Debug.Log($"IS SERVER: {IsServer}");
                 finalPosition = targetPosition.transform.localPosition + targetPosition.transform.right * playerSideBySideOffset;
 
                 if (IsServer)
