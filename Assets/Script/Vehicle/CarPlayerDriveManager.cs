@@ -303,8 +303,9 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
             Debug.Log("OWNERSWITCHVEL: " + switchVelocity.Value);
             //carPartReference.rb.linearVelocity = switchVelocity.Value;
+            carPartReference.rb.linearVelocity = switchVelocity.Value;
 
-            StartCoroutine(ApplySwitchVelocityWhenReady());
+            //StartCoroutine(ApplySwitchVelocityWhenReady());
 
 
             AssignPlayerSeatsRpc();

@@ -1,5 +1,6 @@
 using System;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 
 /// <summary>
@@ -26,6 +27,7 @@ public class CarDataReference : NetworkBehaviour
 {
 
     [Header("Car Components")]
+    [SerializeField] private NetworkRigidbody networkRb;
     public Rigidbody rb;
     public GameObject steeringWheel;
     [SerializeField] private Transform centerOfMass;
@@ -183,6 +185,8 @@ public class CarDataReference : NetworkBehaviour
     //For auto drive 
     public void ToggleKinematicMode(bool isKinematic)
     {
+        networkRb.SetIsKinematic(isKinematic);
+
         if (!rb.isKinematic)
             rb.linearVelocity = Vector3.zero;
 
