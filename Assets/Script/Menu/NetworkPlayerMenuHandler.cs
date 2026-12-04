@@ -14,7 +14,7 @@ public class NetworkPlayerMenuHandler : MonoBehaviour
     [SerializeField] private string mainSceneName; 
 
     public event Action<string> onJoinCodeCreated;
-    public event Action onClientJoinedLobby;
+    //public event Action onClientJoinedLobby;
 
     //Since the game is only 2, there will be only 2
     private static int maxPlayersInALobby = 2; 
@@ -75,7 +75,8 @@ public class NetworkPlayerMenuHandler : MonoBehaviour
 
             JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(inputCode);
 
-            onClientJoinedLobby?.Invoke();
+            //Trash
+            //onClientJoinedLobby?.Invoke();
 
             var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
             var relayServerData = joinAllocation.ToRelayServerData("dtls");

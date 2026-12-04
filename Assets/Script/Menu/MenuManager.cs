@@ -1,3 +1,4 @@
+using NUnit.Framework.Interfaces;
 using System.Runtime.CompilerServices;
 using TMPro;
 using Unity.Netcode;
@@ -33,6 +34,11 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private GameObject lobbyLoadingPanel;
     [SerializeField] private TMP_Text lobbyCodeText; 
     [SerializeField] private Button startGameButton;
+    [SerializeField] private GameObject hostPanel;
+    [SerializeField] private GameObject clientPanel;
+    [SerializeField] private TMP_Text hostText;
+    [SerializeField] private TMP_Text clientText;
+
 
     private bool isGoingToBeHost = false;
 
@@ -57,8 +63,11 @@ public class MenuManager : MonoBehaviour
         enterLobbyCodeButton.onClick.AddListener(OnEnterLobbyCode);
         startGameButton.onClick.AddListener(OnStartGame);
 
-        playerMenuHandler.onJoinCodeCreated += OnLobbyCreated; 
-        playerMenuHandler.onClientJoinedLobby += OnClientJoinedLobby; 
+        playerMenuHandler.onJoinCodeCreated += OnLobbyCreated;
+        //playerMenuHandler.onClientJoinedLobby += OnClientJoinedLobby; 
+
+
+
     }
 
     private void OnDisable()
@@ -73,15 +82,30 @@ public class MenuManager : MonoBehaviour
         startGameButton.onClick.RemoveListener(OnStartGame);
 
         playerMenuHandler.onJoinCodeCreated -= OnLobbyCreated;
-        playerMenuHandler.onClientJoinedLobby -= OnClientJoinedLobby;
+        //playerMenuHandler.onClientJoinedLobby -= OnClientJoinedLobby;
+
+        NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnected;
+
 
     }
+
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         //currentState = MENUSTATE.MAIN_MENU;
         ChangeMenuState(MENUSTATE.MAIN_MENU);
+
+        hostPanel.gameObject.SetActive(false); 
+        clientPanel.gameObject.SetActive(false);
+
+        if (NetworkManager.Singleton == null)
+        {
+            Debug.Log("WHY U NULL");
+        }
+        NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
+
     }
 
     // Update is called once per frame
@@ -212,6 +236,43 @@ public class MenuManager : MonoBehaviour
             return; 
         Debug.Log("START GAME");
         StartGame();
+    }
+
+
+    private void OnClientConnected(ulong clientId)
+    {
+        bool isHost = false; 
+        if (clientId == NetworkManager.ServerClientId)
+        {
+            Debug.Log("The Host has started and connected!");
+            isHost = true;
+        }
+        else
+        {
+            Debug.Log($"Remote client {clientId} connected!");
+        }
+
+        UpdatePlayerDisplayUI(clientId, isHost);
+    }
+
+
+    private void UpdatePlayerDisplayUI(ulong clientId, bool isHost)
+    {
+        //Since callback calls on client too, client side shld open both
+        if (isHost)
+        {
+            hostPanel.gameObject.SetActive(true);
+            hostText.text = clientId.ToString();
+
+        }
+        else
+        {
+            hostPanel.gameObject.SetActive(true);
+            clientPanel.gameObject.SetActive(true);
+            hostText.text = NetworkManager.ServerClientId.ToString();
+            clientText.text = clientId.ToString();
+        }
+
     }
 
 
