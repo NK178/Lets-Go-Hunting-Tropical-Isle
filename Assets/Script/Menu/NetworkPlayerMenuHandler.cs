@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 
-public class NetworkPlayerMenuHandler : MonoBehaviour
+public class NetworkPlayerMenuHandler : NetworkBehaviour
 {
     //[SerializeField] private NetworkLobbySyncPlayer networkLobbySync; 
     [SerializeField] private string mainSceneName; 
@@ -17,7 +17,10 @@ public class NetworkPlayerMenuHandler : MonoBehaviour
     //public event Action onClientJoinedLobby;
 
     //Since the game is only 2, there will be only 2
-    private static int maxPlayersInALobby = 2; 
+    private static int maxPlayersInALobby = 2;
+
+
+    public Action onClientReady; 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     async void Start()
@@ -107,5 +110,12 @@ public class NetworkPlayerMenuHandler : MonoBehaviour
 
         Debug.Log("STARTING GAME");
         NetworkManager.Singleton.SceneManager.LoadScene(mainSceneName, LoadSceneMode.Single);
+    }
+
+
+    [Rpc(SendTo.Server)]
+    public void UpdateReadyStatusRpc(RpcParams rpcParams = default)
+    {
+        onClientReady?.Invoke();
     }
 }

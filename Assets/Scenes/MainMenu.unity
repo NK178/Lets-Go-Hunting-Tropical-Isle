@@ -1985,6 +1985,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 655199832}
+  - component: {fileID: 655199834}
   - component: {fileID: 655199833}
   m_Layer: 0
   m_Name: NetworkPlayerHandler
@@ -2020,7 +2021,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ccfb9c813e68be498287f497ecc486d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkPlayerMenuHandler
+  ShowTopMostFoldoutHeaderGroup: 1
   mainSceneName: MainScene
+--- !u!114 &655199834
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 655199831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 601733949
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  m_InScenePlaced: 1
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 0
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
 --- !u!1 &675860736
 GameObject:
   m_ObjectHideFlags: 0
@@ -2079,11 +2108,13 @@ MonoBehaviour:
   enterLobbyCodeButton: {fileID: 1531574367}
   lobbyLoadingPanel: {fileID: 1088654682}
   lobbyCodeText: {fileID: 231943054}
-  startGameButton: {fileID: 2003616771}
+  actionButton: {fileID: 2003616771}
+  actionButtonText: {fileID: 1614734050}
   hostPanel: {fileID: 1548799520}
   clientPanel: {fileID: 1799614488}
   hostText: {fileID: 1542281711}
   clientText: {fileID: 907840229}
+  clientTick: {fileID: 1027057878}
 --- !u!1 &688761610
 GameObject:
   m_ObjectHideFlags: 0

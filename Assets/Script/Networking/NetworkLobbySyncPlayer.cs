@@ -3,6 +3,7 @@ using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
+//THIS GUY IS ABIT WERID, SHLD FIND WAYS TO REPLACE HIM, PROB SHLD HANDLE HIKM IN MENU ACTUALLY
 
 public class NetworkLobbySyncPlayer : NetworkBehaviour
 {

@@ -1,5 +1,4 @@
-using NUnit.Framework.Interfaces;
-using System.Runtime.CompilerServices;
+
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
@@ -33,11 +32,14 @@ public class MenuManager : MonoBehaviour
     [Header("Lobby Loading")]
     [SerializeField] private GameObject lobbyLoadingPanel;
     [SerializeField] private TMP_Text lobbyCodeText; 
-    [SerializeField] private Button startGameButton;
+    //[SerializeField] private Button startGameButton;
+    [SerializeField] private Button actionButton;
+    [SerializeField] private TMP_Text actionButtonText;
     [SerializeField] private GameObject hostPanel;
     [SerializeField] private GameObject clientPanel;
     [SerializeField] private TMP_Text hostText;
     [SerializeField] private TMP_Text clientText;
+    [SerializeField] private GameObject clientTick;
 
 
     private bool isGoingToBeHost = false;
@@ -61,12 +63,13 @@ public class MenuManager : MonoBehaviour
         createLobbyButton.onClick.AddListener(OnCreateLobby);
         //randomizeCodeButton.onClick.AddListener(OnRandomizeLobbyCode);
         enterLobbyCodeButton.onClick.AddListener(OnEnterLobbyCode);
-        startGameButton.onClick.AddListener(OnStartGame);
+        //startGameButton.onClick.AddListener(OnStartGame);
+        actionButton.onClick.AddListener(OnUserAction);
 
         playerMenuHandler.onJoinCodeCreated += OnLobbyCreated;
         //playerMenuHandler.onClientJoinedLobby += OnClientJoinedLobby; 
 
-
+        playerMenuHandler.onClientReady += OnClientReady; 
 
     }
 
@@ -79,13 +82,15 @@ public class MenuManager : MonoBehaviour
         createLobbyButton.onClick.RemoveListener(OnCreateLobby);
         //randomizeCodeButton.onClick.RemoveListener(OnRandomizeLobbyCode);
         enterLobbyCodeButton.onClick.RemoveListener(OnEnterLobbyCode);
-        startGameButton.onClick.RemoveListener(OnStartGame);
+        //startGameButton.onClick.RemoveListener(OnStartGame);
+        actionButton.onClick.RemoveListener(OnUserAction);
 
         playerMenuHandler.onJoinCodeCreated -= OnLobbyCreated;
         //playerMenuHandler.onClientJoinedLobby -= OnClientJoinedLobby;
 
         NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnected;
 
+        playerMenuHandler.onClientReady -= OnClientReady;
 
     }
 
@@ -97,8 +102,10 @@ public class MenuManager : MonoBehaviour
         //currentState = MENUSTATE.MAIN_MENU;
         ChangeMenuState(MENUSTATE.MAIN_MENU);
 
+        //Disable allthat
         hostPanel.gameObject.SetActive(false); 
         clientPanel.gameObject.SetActive(false);
+        clientTick.gameObject.SetActive(false);
 
         if (NetworkManager.Singleton == null)
         {
@@ -264,6 +271,7 @@ public class MenuManager : MonoBehaviour
             hostPanel.gameObject.SetActive(true);
             hostText.text = clientId.ToString();
 
+
         }
         else
         {
@@ -282,7 +290,51 @@ public class MenuManager : MonoBehaviour
             }
         }
 
+        SetActionButtonText();
     }
 
+    private void UpdateReadyStatusUI(bool isReady)
+    {
+        clientTick.gameObject.SetActive(isReady);   
+
+    }
+
+    private void SetActionButtonText()
+    {
+        if (NetworkManager.Singleton.IsServer)
+        {
+            actionButtonText.text = "Start Game";
+        }
+        else
+        {
+            actionButtonText.text = "Ready Up";
+        }
+    }
+
+    private bool isClientReady = false; 
+
+    private void OnClientReady()
+    {
+        isClientReady = true;
+        UpdateReadyStatusUI(true);
+    }
+
+    private void OnUserAction()
+    {
+        if (NetworkManager.Singleton.IsHost)
+        {
+            if (isClientReady)
+            {
+                //Start game 
+                Debug.Log("START GAME");
+                StartGame();
+            }
+        }
+        else
+        {
+            playerMenuHandler.UpdateReadyStatusRpc();
+            UpdateReadyStatusUI(true);
+        }
+    }
 
 }
