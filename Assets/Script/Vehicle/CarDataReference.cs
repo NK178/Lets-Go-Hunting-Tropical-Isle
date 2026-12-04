@@ -183,7 +183,9 @@ public class CarDataReference : NetworkBehaviour
     //For auto drive 
     public void ToggleKinematicMode(bool isKinematic)
     {
-        rb.linearVelocity = Vector3.zero;
+        if (!rb.isKinematic)
+            rb.linearVelocity = Vector3.zero;
+
         //rb.isKinematic = isKinematic;
         for (int i = 0; i < wheelColliders.Length; i++)
         {

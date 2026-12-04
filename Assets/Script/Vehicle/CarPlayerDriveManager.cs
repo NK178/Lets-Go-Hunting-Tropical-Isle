@@ -302,11 +302,28 @@ public class CarPlayerDriveManager : NetworkBehaviour
             carPartReference.ResetCarWheels();
 
             Debug.Log("OWNERSWITCHVEL: " + switchVelocity.Value);
-            carPartReference.rb.linearVelocity = switchVelocity.Value;
+            //carPartReference.rb.linearVelocity = switchVelocity.Value;
+
+            StartCoroutine(ApplySwitchVelocityWhenReady());
 
 
             AssignPlayerSeatsRpc();
             StartFatigue();
+        }
+    }
+
+    private IEnumerator ApplySwitchVelocityWhenReady()
+    {
+        float timeout = 1f;
+        while (carPartReference.rb.isKinematic && timeout > 0f)
+        {
+            timeout -= Time.deltaTime;
+            yield return null;
+        }
+
+        if (!carPartReference.rb.isKinematic)
+        {
+            carPartReference.rb.linearVelocity = switchVelocity.Value;
         }
     }
 
