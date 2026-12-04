@@ -267,6 +267,16 @@ public class MenuManager : MonoBehaviour
         }
         else
         {
+            //Active UI cos havent yet 
+
+            if (currentState != MENUSTATE.LOBBY_CODE)
+                return;
+
+            string inputCode = lobbyCodeInputField.text;
+            inputCode = inputCode.Trim();
+            lobbyCodeText.text = $"Lobby Code: {inputCode}";
+            ChangeMenuState(MENUSTATE.LOBBY_LOADING);
+
             hostPanel.gameObject.SetActive(true);
             clientPanel.gameObject.SetActive(true);
             hostText.text = NetworkManager.ServerClientId.ToString();
