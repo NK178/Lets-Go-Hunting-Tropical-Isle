@@ -2208,7 +2208,7 @@ MonoBehaviour:
   playerPassengerPosition: {fileID: 8009283692003560847}
   transitionDuration: 10
   forwardStiffness: 3
-  shouldHostBeDriverFirst: 0
+  shouldHostBeDriverFirst: 1
   steerRate: 90
   maxSpeedForSteering: 22
   maxFatigue: 100
