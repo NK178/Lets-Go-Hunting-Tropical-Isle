@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -77,8 +78,27 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
         float age = Mathf.Clamp(Time.time - snapTime, 0f, maxExtrapolate);
         Vector3 predicted = targetPos + targetVel * age;
-        if (ballistic)
+        //if (ballistic)
+        //    predicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
+
+        if (isMovementBalilistics)
+        {
+            Debug.Log("CALLING");
             predicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
+
+        }
+        //else
+        //{
+        //    if (.animState == (byte)EnemyAnimState.ATTACK)
+        //}
+
+        //private bool isBallisticNow;
+
+        //    // in RecieveData:
+        //    isBallisticNow = ballistic || data.animState == (byte) EnemyAnimState.ATTACK;
+
+        //// in Update and in RecieveData's newPredicted, replace `if (ballistic)` with:
+        //if (isBallisticNow)
 
         // fade the correction out, the prediction keeps the motion
         errorOffset = Vector3.Lerp(errorOffset, Vector3.zero, 1f - Mathf.Exp(-errorDecayK * Time.deltaTime));
@@ -115,6 +135,12 @@ public class EnemyVisual : MonoBehaviour, IPoolable
             transform.position = targetPos;
             errorOffset = Vector3.zero;
             hasTarget = true;
+        }
+
+        if (ballistic)
+            isMovementBalilistics = true;
+        else if (data.animState == (byte)EnemyAnimState.ATTACK){
+            isMovementBalilistics = true; 
         }
 
         HandleAnimation(data.animState);
@@ -202,6 +228,7 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
         targetVel = Vector3.zero;
         errorOffset = Vector3.zero;
+        isMovementBalilistics = false; 
     }
 
     public void OnDespawn()
