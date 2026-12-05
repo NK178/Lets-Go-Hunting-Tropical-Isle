@@ -61,6 +61,8 @@ public class EnemyManager : MonoBehaviour
     //Tracking the tick count for packet identificatio 
     private ushort tickCount = 0;
 
+    public float TickRate => tickRate;
+
     private void OnEnable()
     {
         SectionManager.onWaveActive += OnWaveActive;

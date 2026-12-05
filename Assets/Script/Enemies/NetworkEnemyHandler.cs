@@ -24,6 +24,27 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
     //private List<EnemyVisual> internalTrackingList;
 
+    private int lastTick = -1;
+    private int tickWraps = 0;
+    private float clockOffset;
+    private bool hasOffset;
+
+    private float ToSnapTime(ushort tick)
+    {
+        if (lastTick >= 0 && tick < lastTick - 30000) tickWraps++;   // ushort wrapped
+        lastTick = tick;
+
+        float serverTime = (tickWraps * 65536 + tick) * EnemyManager.Instance.TickRate;
+        float sample = Time.time - serverTime;
+
+        if (!hasOffset) { clockOffset = sample; hasOffset = true; }
+        else clockOffset = Mathf.Lerp(clockOffset, sample, 0.02f);   // smooths out arrival jitter
+
+        return serverTime + clockOffset;
+    }
+
+
+
     private void Awake()
     {
         if (Instance == null)
@@ -108,9 +129,9 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
             if (internalTrackingList.TryGetValue(targetId, out EnemyVisual enemyVisual))
             {
+                float snapTime = ToSnapTime(currentTick);
 
-                enemyVisual.RecieveData(newEnemyData);
-
+                enemyVisual.RecieveData(newEnemyData, snapTime);
 
 
 
@@ -202,6 +223,9 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
         }
         internalTrackingList.Clear();
+
+
+        hasOffset = false; lastTick = -1; tickWraps = 0;
     }
 
     [Rpc(SendTo.Everyone)]
