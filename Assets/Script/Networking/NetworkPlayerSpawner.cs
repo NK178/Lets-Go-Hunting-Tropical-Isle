@@ -31,6 +31,8 @@ public class NetworkPlayerSpawner : NetworkBehaviour
     [SerializeField] private bool debugShouldDisable;
 
 
+    public static Action<GameObject> onVehicleSpawned;
+
     private void OnEnable()
     {
         //NetworkManager.Singleton.OnServerStarted += OnHostJoined;
@@ -64,6 +66,8 @@ public class NetworkPlayerSpawner : NetworkBehaviour
         GameObject vehicleInstance = Instantiate(vehicle, vehicleLocation, Quaternion.identity);
         NetworkObject netObj = vehicleInstance.GetComponent<NetworkObject>();
         netObj.Spawn();
+
+        onVehicleSpawned?.Invoke(vehicleInstance);
 
         foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
         {
