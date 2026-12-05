@@ -31,7 +31,7 @@ public class NetworkPlayerSpawner : NetworkBehaviour
     [SerializeField] private bool debugShouldDisable;
 
 
-    public static Action<GameObject> onVehicleSpawned;
+
 
     private void OnEnable()
     {
@@ -67,7 +67,6 @@ public class NetworkPlayerSpawner : NetworkBehaviour
         NetworkObject netObj = vehicleInstance.GetComponent<NetworkObject>();
         netObj.Spawn();
 
-        onVehicleSpawned?.Invoke(vehicleInstance);
 
         foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
         {

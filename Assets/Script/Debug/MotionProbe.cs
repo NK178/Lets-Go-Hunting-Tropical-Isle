@@ -10,12 +10,12 @@ public class MotionProbe : MonoBehaviour
 
     private void OnEnable()
     {
-        NetworkPlayerSpawner.onVehicleSpawned += GetCarReference; 
+        TempNetworkSpawner.onVehicleSpawned += GetCarReference; 
     }
 
     private void OnDisable()
     {
-        NetworkPlayerSpawner.onVehicleSpawned += GetCarReference;
+        TempNetworkSpawner.onVehicleSpawned -= GetCarReference;
     }
 
     void LateUpdate()
@@ -34,6 +34,7 @@ public class MotionProbe : MonoBehaviour
 
     private void GetCarReference(GameObject carObject)
     {
+        Debug.Log("ARE U CALLING");
         car = carObject.transform;
     }
 }

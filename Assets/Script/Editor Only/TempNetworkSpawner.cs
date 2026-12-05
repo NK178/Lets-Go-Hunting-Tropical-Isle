@@ -1,4 +1,5 @@
 
+using System;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,6 +30,7 @@ public class TempNetworkSpawner : MonoBehaviour
     //[SerializeField] private DebugNetworkPlayerCountSyncer debugCountSyncer; 
     [SerializeField] private PersistentClientDataHandler persistentClientDataHandler;
 
+    public static Action<GameObject> onVehicleSpawned;
     //private NetworkVariable<bool> IsSolo = new NetworkVariable<bool>();
     //[SerializeField] private NetworkPlayerSpawner playerSpawner; 
 
@@ -121,6 +123,8 @@ public class TempNetworkSpawner : MonoBehaviour
 
         NetworkObject netObj = instance.GetComponent<NetworkObject>();
         netObj.Spawn();
+
+        onVehicleSpawned?.Invoke(instance);
     }
 
 
