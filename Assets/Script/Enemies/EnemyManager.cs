@@ -26,9 +26,9 @@ public class EnemyStatContainer
 /// 
 /// 30//11 CURR VERSION ADDING BOID BEHAVIOURS 
 /// 
-/// Main manager for enemies 
-/// Basically big boi is handled by the server, then all the data is being sent to the clients 
-/// They will manage the visuals and wtver by the locals themselves 
+/// Main manager for enemies l the data is being sent to the clients 
+/// They will manage the visuals and wtver by the local
+/// Basically big boi is handled by the server, then als themselves 
 /// 
 /// </summary>
 /// 
@@ -36,7 +36,7 @@ public class EnemyStatContainer
 public class EnemyManager : MonoBehaviour
 {
     [Header("Settings")]
-    [SerializeField] private float tickRate = 0.05f; //20 times per second 
+    [SerializeField] private float tickRate = 0.04f;
 
     [Header("Data")]
     [SerializeField] private List<EnemyStatContainer> statList; 

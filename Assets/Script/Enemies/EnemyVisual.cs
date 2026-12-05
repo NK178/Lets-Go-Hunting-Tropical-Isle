@@ -38,6 +38,9 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     [SerializeField] private float smoothK = 12f;
 
 
+    [Header("Debug")]
+    [SerializeField] private bool ballistic;
+
     //[Header("Networking")]
     //[SerializeField] private float teleportDistance;
     //[SerializeField] private float lerpSpeed = 100f;
@@ -50,6 +53,7 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     private bool isDeathAnimActive = false;
     private Vector3 targetVel;
     private float lastRecvTime;
+    private bool isMovementBalilistics = false; 
 
     public Action OnDeathAnimComplete;
 
@@ -59,56 +63,127 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
     }
 
-    // Update is called once per frame
+
+    [SerializeField] private float errorDecayK = 10f;
+    private Vector3 errorOffset = Vector3.zero;
+
+
+
     void Update()
     {
-
-        if (!hasTarget)
+        if (!hasTarget || isDeathAnimActive)
             return;
 
+        float age = Mathf.Min(Time.time - lastRecvTime, maxExtrapolate);
+        Vector3 predicted = targetPos + targetVel * age;
+        if (ballistic)
+            predicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
+
+        // fade the correction out, the prediction keeps the motion
+        errorOffset = Vector3.Lerp(errorOffset, Vector3.zero, 1f - Mathf.Exp(-errorDecayK * Time.deltaTime));
+        transform.position = predicted + errorOffset;
+
+        float t = 1f - Mathf.Exp(-smoothK * Time.deltaTime);
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(targetEulerAngle), t);
+    }
+
+    public void RecieveData(EnemyPacketData data)
+    {
         if (isDeathAnimActive)
             return;
 
-        ////if ((transform.position - targetPos).sqrMagnitude > teleportDistance * teleportDistance)
-        ////{
-        ////    Debug.Log("TP COS OF LAG");
-        ////}
+        if (hasTarget)
+        {
+            // where we are now minus where the new packet says we should be (age 0)
+            errorOffset = transform.position - data.position;
 
+            // real teleport (respawn, big desync): don't smooth it
+            if (errorOffset.sqrMagnitude > 25f)
+                errorOffset = Vector3.zero;
+        }
 
-        //transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
-        //Quaternion target = Quaternion.Euler(targetEulerAngle);
-        //transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
-        ////transform.rotation = target;
-        ////Debug.Log("transform: " + transform.eulerAngles);
+        targetVel = data.velocity;
+        targetPos = data.position;
+        lastRecvTime = Time.time;
+        targetEulerAngle = data.eulerAngles;
 
+        if (!hasTarget)
+        {
+            transform.position = targetPos;
+            errorOffset = Vector3.zero;
+            hasTarget = true;
+        }
 
-        //WITH PREDICT VEL INSIDE 
-        float age = Mathf.Min(Time.time - lastRecvTime, maxExtrapolate);
-        Vector3 predicted = targetPos + targetVel * age;
-
-        float t = 1f - Mathf.Exp(-smoothK * Time.deltaTime);
-        transform.position = Vector3.Lerp(transform.position, predicted, t);
-        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(targetEulerAngle), t);
-
-        //WITHOUT PREDICT VEL 
-
-        //transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
-        //Quaternion target = Quaternion.Euler(targetEulerAngle);
-        //transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
-
-
-        //if ((transform.position - targetPos).sqrMagnitude > teleportDistance * teleportDistance)
-        //{
-        //    Debug.Log("TP COS OF LAG");
-        //}
-
-
-        //transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
-        //Quaternion target = Quaternion.Euler(targetEulerAngle);
-        //transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
-        //transform.rotation = target;
-        //Debug.Log("transform: " + transform.eulerAngles);
+        HandleAnimation(data.animState);
     }
+
+
+
+
+    //// Update is called once per frame
+    //void Update()
+    //{
+
+    //    if (!hasTarget)
+    //        return;
+
+    //    if (isDeathAnimActive)
+    //        return;
+
+    //    ////if ((transform.position - targetPos).sqrMagnitude > teleportDistance * teleportDistance)
+    //    ////{
+    //    ////    Debug.Log("TP COS OF LAG");
+    //    ////}
+
+
+    //    //transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
+    //    //Quaternion target = Quaternion.Euler(targetEulerAngle);
+    //    //transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
+    //    ////transform.rotation = target;
+    //    ////Debug.Log("transform: " + transform.eulerAngles);
+
+
+    //    //WITH PREDICT VEL INSIDE 
+    //    //float age = Mathf.Min(Time.time - lastRecvTime, maxExtrapolate);
+    //    //Vector3 predicted = targetPos + targetVel * age;
+
+    //    float age = Mathf.Min(Time.time - lastRecvTime, maxExtrapolate);
+    //    Vector3 predicted = targetPos + targetVel * age;
+
+    //    if (ballistic)
+    //        predicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
+
+
+    //    //if (isMovementBalilistics)
+    //    //    predicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
+
+
+    //    float t = 1f - Mathf.Exp(-smoothK * Time.deltaTime);
+
+    //    //transform.position = predicted;
+
+    //    transform.position = Vector3.Lerp(transform.position, predicted, t);
+    //    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(targetEulerAngle), t);
+
+    //    //WITHOUT PREDICT VEL 
+
+    //    //transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
+    //    //Quaternion target = Quaternion.Euler(targetEulerAngle);
+    //    //transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
+
+
+    //    //if ((transform.position - targetPos).sqrMagnitude > teleportDistance * teleportDistance)
+    //    //{
+    //    //    Debug.Log("TP COS OF LAG");
+    //    //}
+
+
+    //    //transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * lerpSpeed);
+    //    //Quaternion target = Quaternion.Euler(targetEulerAngle);
+    //    //transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.deltaTime * lerpSpeed);
+    //    //transform.rotation = target;
+    //    //Debug.Log("transform: " + transform.eulerAngles);
+    //}
 
 
     private void HandleAnimation(byte animId)
@@ -147,30 +222,30 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
 
 
-    public void RecieveData(EnemyPacketData data)
-    {
-        if (isDeathAnimActive)
-            return;
+    //public void RecieveData(EnemyPacketData data)
+    //{
+    //    if (isDeathAnimActive)
+    //        return;
 
-        float dtRecv = Time.time - lastRecvTime;
-        targetVel = data.velocity; 
-        //if (hasTarget && dtRecv > 0.001f)
-        //    targetVel = (data.position - targetPos) / dtRecv;
+    //    float dtRecv = Time.time - lastRecvTime;
+    //    targetVel = data.velocity; 
+    //    //if (hasTarget && dtRecv > 0.001f)
+    //    //    targetVel = (data.position - targetPos) / dtRecv;
 
-        targetPos = data.position;
-        lastRecvTime = Time.time;
-        targetEulerAngle = data.eulerAngles;
+    //    targetPos = data.position;
+    //    lastRecvTime = Time.time;
+    //    targetEulerAngle = data.eulerAngles;
 
-        if (!hasTarget)
-        {
-            transform.position = targetPos;
-            hasTarget = true;
-            }
+    //    if (!hasTarget)
+    //    {
+    //        transform.position = targetPos;
+    //        hasTarget = true;
+    //        }
 
-        HandleAnimation(data.animState);
+    //    HandleAnimation(data.animState);
 
-        //Debug.Log($"{name} dtRecv {dtRecv:F3}  estVel {targetVel}  speed {targetVel.magnitude:F1}");
-    }
+    //    //Debug.Log($"{name} dtRecv {dtRecv:F3}  estVel {targetVel}  speed {targetVel.magnitude:F1}");
+    //}
 
 
 
@@ -242,6 +317,7 @@ public class EnemyVisual : MonoBehaviour, IPoolable
         animator.Rebind();
 
         targetVel = Vector3.zero;
+        errorOffset = Vector3.zero;
     }
 
     public void OnDespawn()
@@ -250,6 +326,11 @@ public class EnemyVisual : MonoBehaviour, IPoolable
         OnDeathAnimComplete = null;
     }
 }
+
+
+
+
+
 
 
 

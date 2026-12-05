@@ -15,7 +15,8 @@ public abstract class ServerEnemy
 
     public abstract void Init(Transform target, Vector3 enemyTargetOffset); 
     public abstract void Tick(float dt);
-    public virtual bool ShouldUseBoids => false; 
+    public virtual bool ShouldUseBoids => false;
+    //public bool ballistic = false;
 
     //For server side debug 
     public abstract void DrawDebug(); 
