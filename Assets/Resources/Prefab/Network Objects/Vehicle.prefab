@@ -2232,7 +2232,7 @@ MonoBehaviour:
   carDataReference: {fileID: 3799842783165086555}
   carMoveSpeedAcceleration: 0
   carTurnSpeedAcceleration: 0
-  forwardCruiseSpeed: 15
+  forwardCruiseSpeed: 0
   turnCruiseSpeed: 0.4
   transitionDuration: 1.5
 --- !u!114 &2870356539105450819

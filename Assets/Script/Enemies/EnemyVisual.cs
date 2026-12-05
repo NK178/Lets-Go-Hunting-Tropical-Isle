@@ -68,7 +68,6 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     private Vector3 errorOffset = Vector3.zero;
 
 
-
     void Update()
     {
         if (!hasTarget || isDeathAnimActive)
