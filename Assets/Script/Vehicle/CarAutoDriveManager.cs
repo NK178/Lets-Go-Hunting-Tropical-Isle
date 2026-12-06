@@ -115,31 +115,67 @@ public class CarAutoDriveManager : NetworkBehaviour
     }
 
 
-    public Vector3 PredictPosition(float t)
+    public void PredictPose(float t, out Vector3 pos, out Quaternion rot)
     {
-        if (currentCheckpoint == null) return carDataReference.rb.position + measuredVelocity * t;
+        pos = carDataReference.rb.position;
+        Vector3 e = carDataReference.rb.rotation.eulerAngles;
+        float yaw = e.y;
+
+        if (currentCheckpoint == null)
+        {
+            pos += measuredVelocity * t;
+            rot = carDataReference.rb.rotation;
+            return;
+        }
 
         const int steps = 10;
         float h = t / steps;
-
-        Vector3 pos = carDataReference.rb.position;
-        float yaw = carDataReference.rb.rotation.eulerAngles.y;
         Vector3 checkpoint = currentCheckpoint.transform.position;
 
         for (int i = 0; i < steps; i++)
         {
             Vector3 fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-
             Vector3 toCheckpoint = checkpoint - pos;
             toCheckpoint.y = 0f;
             float angle = Vector3.SignedAngle(fwd, toCheckpoint.normalized, Vector3.up);
-
-            // same law as the real car: yaw rate = angle * turnCruiseSpeed * fixedDeltaTime
             yaw += angle * turnCruiseSpeed * h;
             pos += fwd * forwardCruiseSpeed * h;
         }
-        return pos;
+        rot = Quaternion.Euler(e.x, yaw, e.z);
     }
+
+    public Vector3 PredictPosition(float t)
+    {
+        PredictPose(t, out Vector3 p, out _);
+        return p;
+    }
+
+
+    //public Vector3 PredictPosition(float t)
+    //{
+    //    if (currentCheckpoint == null) return carDataReference.rb.position + measuredVelocity * t;
+
+    //    const int steps = 10;
+    //    float h = t / steps;
+
+    //    Vector3 pos = carDataReference.rb.position;
+    //    float yaw = carDataReference.rb.rotation.eulerAngles.y;
+    //    Vector3 checkpoint = currentCheckpoint.transform.position;
+
+    //    for (int i = 0; i < steps; i++)
+    //    {
+    //        Vector3 fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+
+    //        Vector3 toCheckpoint = checkpoint - pos;
+    //        toCheckpoint.y = 0f;
+    //        float angle = Vector3.SignedAngle(fwd, toCheckpoint.normalized, Vector3.up);
+
+    //        // same law as the real car: yaw rate = angle * turnCruiseSpeed * fixedDeltaTime
+    //        yaw += angle * turnCruiseSpeed * h;
+    //        pos += fwd * forwardCruiseSpeed * h;
+    //    }
+    //    return pos;
+    //}
 
     private IEnumerator TransitionToAutoDriveCoroutine()
     {

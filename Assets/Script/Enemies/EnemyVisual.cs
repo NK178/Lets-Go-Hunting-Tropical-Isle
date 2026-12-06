@@ -110,24 +110,64 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
     private float snapTime;
 
+    //public void RecieveData(EnemyPacketData data, float snapTime)
+    //{
+    //    if (isDeathAnimActive)
+    //        return;
+    //    this.snapTime = snapTime;
+    //    if (hasTarget)
+    //    {
+    //        // where we are now minus where the new packet says we should be (age 0)
+    //        errorOffset = transform.position - data.position;
+
+    //        // real teleport (respawn, big desync): don't smooth it
+    //        if (errorOffset.sqrMagnitude > 25f)
+    //            errorOffset = Vector3.zero;
+    //    }
+
+    //    targetVel = data.velocity;
+    //    targetPos = data.position;
+    //    lastRecvTime = Time.time;
+    //    targetEulerAngle = data.eulerAngles;
+
+    //    if (!hasTarget)
+    //    {
+    //        transform.position = targetPos;
+    //        transform.rotation = Quaternion.Euler(targetEulerAngle);
+    //        errorOffset = Vector3.zero;
+    //        hasTarget = true;
+    //    }
+
+    //    if (ballistic)
+    //        isMovementBalilistics = true;
+    //    else if (data.animState == (byte)EnemyAnimState.ATTACK){
+    //        isMovementBalilistics = true; 
+    //    }
+
+    //    HandleAnimation(data.animState);
+    //}
+
+
     public void RecieveData(EnemyPacketData data, float snapTime)
     {
-        if (isDeathAnimActive)
-            return;
-        this.snapTime = snapTime;
+        if (isDeathAnimActive) return;
+
+        isMovementBalilistics = ballistic || data.animState == (byte)EnemyAnimState.ATTACK;
+
+        float age = Mathf.Clamp(Time.time - snapTime, 0f, maxExtrapolate);
+        Vector3 newPredicted = data.position + data.velocity * age;
+        if (isMovementBalilistics)
+            newPredicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
+
         if (hasTarget)
         {
-            // where we are now minus where the new packet says we should be (age 0)
-            errorOffset = transform.position - data.position;
-
-            // real teleport (respawn, big desync): don't smooth it
-            if (errorOffset.sqrMagnitude > 25f)
-                errorOffset = Vector3.zero;
+            errorOffset = transform.position - newPredicted;
+            if (errorOffset.sqrMagnitude > 25f) errorOffset = Vector3.zero;
         }
 
+        this.snapTime = snapTime;
         targetVel = data.velocity;
         targetPos = data.position;
-        lastRecvTime = Time.time;
         targetEulerAngle = data.eulerAngles;
 
         if (!hasTarget)
@@ -136,12 +176,6 @@ public class EnemyVisual : MonoBehaviour, IPoolable
             transform.rotation = Quaternion.Euler(targetEulerAngle);
             errorOffset = Vector3.zero;
             hasTarget = true;
-        }
-
-        if (ballistic)
-            isMovementBalilistics = true;
-        else if (data.animState == (byte)EnemyAnimState.ATTACK){
-            isMovementBalilistics = true; 
         }
 
         HandleAnimation(data.animState);
