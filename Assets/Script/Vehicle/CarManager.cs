@@ -36,13 +36,12 @@ public class CarManager : NetworkBehaviour
     {
 
         base.OnNetworkSpawn();
-        if (!IsServer)
-        {
-            return;
-        }
 
         if (GameManager.Instance != null)
             GameManager.Instance.RegisterVehicle(gameObject);
+
+        if (!IsServer)
+            return;
 
         ReadyCoordinator.onEveryoneReady += OnPlayersSpawned; 
     }
