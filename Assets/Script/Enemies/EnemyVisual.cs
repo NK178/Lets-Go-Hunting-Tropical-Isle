@@ -83,7 +83,7 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
         if (isMovementBalilistics)
         {
-            Debug.Log("CALLING");
+            Debug.Log("<color=cyan> CALLING </color>");
             predicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
 
         }
@@ -133,6 +133,7 @@ public class EnemyVisual : MonoBehaviour, IPoolable
         if (!hasTarget)
         {
             transform.position = targetPos;
+            transform.rotation = Quaternion.Euler(targetEulerAngle);
             errorOffset = Vector3.zero;
             hasTarget = true;
         }
