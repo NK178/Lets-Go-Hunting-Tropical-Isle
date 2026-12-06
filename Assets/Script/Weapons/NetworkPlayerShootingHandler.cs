@@ -186,7 +186,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     {
 
         if (!IsOwner)
-            return; 
+            return;
 
         //make this more readable pls, can combine current ammo and weapon fire rate into 1 bool sure 
         if (isWeaponFiring || gunContainer == null || currentGunAmmo == 0 || !isGunActive)
@@ -206,7 +206,17 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         //HandleRaycastCheckRpc(InputManager.currentMousePosition);
 
         Ray ray = Camera.main.ScreenPointToRay(InputManager.currentMousePosition);
-        HandleRaycastCheckRpc(ray.origin, ray.direction, currentGunType); 
+        //HandleRaycastCheckRpc(ray.origin, ray.direction, currentGunType);
+        Physics.SyncTransforms();   // colliders are moved in LateUpdate, so sync before aiming
+
+        if (Physics.Raycast(ray, out RaycastHit hit, shootRaycastDistance, shootableLayerMask))
+        {
+            EnemyVisual ev = hit.collider.GetComponentInParent<EnemyVisual>();
+            if (ev != null && NetworkEnemyHandler.Instance.TryGetId(ev, out ushort id))
+                ReportHitRpc(true, id, hit.point - ev.transform.position, hit.point, currentGunType);
+            else
+                ReportHitRpc(false, 0, Vector3.zero, hit.point, currentGunType);
+        }
         HandleVisualEffectsRpc();
 
         HandleRecoilRpc();
@@ -221,6 +231,18 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         //HandleMuzzleFlashRpc(currentFirePoint.transform.position, currentGunPivotPoint.transform.rotation);
         //HandleRecoil();
     }
+
+    [Rpc(SendTo.Server)]
+    private void ReportHitRpc(bool onEnemy, ushort enemyId, Vector3 offset, Vector3 worldPoint, GUNTYPE gunType)
+    {
+        if (onEnemy && gunType != GUNTYPE.NUM_TYPE)
+        {
+            int dmg = weaponContainer.GetGunContainer(gunType).gunData.damage;
+            EnemyManager.Instance.DealDamageToEnemy(enemyId, dmg);
+        }
+        HandleHitFXRpc(onEnemy, enemyId, offset, worldPoint);
+    }
+
 
     [Rpc(SendTo.Everyone)]
     private void HandleVisualEffectsRpc(RpcParams rpcParams = default)
@@ -345,14 +367,14 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     //    }
     //}
 
-    [Rpc(SendTo.Everyone)]
-    private void HandleHitFXRpc(Vector3 hitPoint, Vector3 normal)
-    {
-        GameObject instance = VFXHandler.Instance.PlayEffect(hitFlashConfig);
-        instance.transform.position = hitPoint;
+    //[Rpc(SendTo.Everyone)]
+    //private void HandleHitFXRpc(Vector3 hitPoint, Vector3 normal)
+    //{
+    //    GameObject instance = VFXHandler.Instance.PlayEffect(hitFlashConfig);
+    //    instance.transform.position = hitPoint;
 
-        ImpulseHandler.Play(hitBasicEnemyImpProfile, Vector3.zero, 1f);
-    }
+    //    ImpulseHandler.Play(hitBasicEnemyImpProfile, Vector3.zero, 1f);
+    //}
 
 
     public Transform GetCurrentFirePoint()
@@ -615,102 +637,6 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
             }
         }
     }
-
-
-
-
-    //private void OnWeaponChanged(GunReferenceContainer newContainer)
-    //{
-    //    if (IsServer)
-    //        HandleWeaponChange(newContainer);
-    //    else 
-    //        OnWeaponChangedClientRpc(newContainer);
-    //}
-
-    //[Rpc(SendTo.ClientsAndHost)]
-    //private void OnWeaponChangedClientRpc(GunReferenceContainer newContainer)
-    //{
-    //    if (!IsServer)
-    //        return;
-
-    //    HandleWeaponChange(newContainer); 
-    //}
-
-    //private void HandleWeaponChange(GunReferenceContainer newContainer)
-    //{
-    //    gunContainer = newContainer;
-    //    currentGunAmmo = gunContainer.gunData.magazineAmmo;
-
-    //    foreach (Transform child in gunContainer.gunObject.transform)
-    //    {
-    //        if (child.tag == pivotPointTag)
-    //        {
-    //            currentGunPivotPoint = child.gameObject;
-    //            break;
-    //        }
-    //    }
-
-    //    if (currentGunPivotPoint != null)
-    //    {
-    //        foreach (Transform child in currentGunPivotPoint.transform)
-    //        {
-    //            if (child.tag == firepointTag)
-    //            {
-    //                currentFirePoint = child.gameObject;
-    //            }
-    //        }
-    //    }
-    //}
-
-
-    //private void OnWeaponChanged(GunReferenceContainer newContainer)
-    //{
-
-    //    if (!IsOwner)
-    //        return; 
-
-    //    gunContainer = newContainer;
-    //    currentGunAmmo = gunContainer.gunData.magazineAmmo;
-
-    //    foreach (Transform child in gunContainer.gunObject.transform)
-    //    {
-    //        if (child.tag == pivotPointTag)
-    //        {
-    //            currentGunPivotPoint = child.gameObject;
-    //            break;
-    //        }
-    //    }
-
-    //    if (currentGunPivotPoint != null)
-    //    {
-    //        foreach (Transform child in currentGunPivotPoint.transform)
-    //        {
-    //            if (child.tag == firepointTag)
-    //            {
-    //                currentFirePoint = child.gameObject;
-    //            }
-    //        }
-    //    }
-    //}
-
-
-    //private void OnWeaponChanged(GunReferenceContainer newContainer)
-    //{
-    //    gunContainer = newContainer;
-    //    currentGunAmmo = gunContainer.gunData.magazineAmmo; 
-
-    //    foreach(Transform child in gunContainer.gunObject.transform)
-    //    {
-    //        if (child.tag == firepointTag)
-    //        {
-    //            currentFirePoint = child.gameObject; 
-    //        }
-    //        else if (child.tag == pivotPointTag)
-    //        {
-    //            currentGunPivotPoint = child.gameObject;
-    //        }
-    //    }
-    //}
 
 }
 
