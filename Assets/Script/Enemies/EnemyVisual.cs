@@ -80,14 +80,19 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     private Vector3 ToMode(Vector3 world) => carRel ? car.InverseTransformPoint(world) : world;
     private Vector3 FromMode(Vector3 v) => carRel ? car.TransformPoint(v) : v;
 
-    private static Transform FindCar()
-    {
-        // confirm carReference is populated on clients; otherwise fall back
-        if (GameManager.Instance != null && GameManager.Instance.carReference != null)
-            return GameManager.Instance.carReference.transform;
-        var c = FindFirstObjectByType<CarAutoDriveManager>();
-        return c != null ? c.transform : null;
-    }
+    //private static Transform FindCar()
+    //{
+
+    //    //// confirm carReference is populated on clients; otherwise fall back
+    //    //if (GameManager.Instance != null && GameManager.Instance.carReference != null)
+    //    //    return GameManager.Instance.carReference.transform;
+
+    //    //// confirm carReference is populated on clients; otherwise fall back
+    //    //if (GameManager.Instance != null && GameManager.Instance.carReference != null)
+    //    //    return GameManager.Instance.carReference.transform;
+    //    //var c = FindFirstObjectByType<CarAutoDriveManager>();
+    //    //return c != null ? c.transform : null;
+    //}
 
     void LateUpdate()
     {
@@ -260,7 +265,8 @@ public class EnemyVisual : MonoBehaviour, IPoolable
         bool wantCarRel = (data.animState & EnemyPacketFlags.CarRelative) != 0;
         byte anim = (byte)(data.animState & EnemyPacketFlags.AnimMask);
 
-        if (wantCarRel && car == null) car = FindCar();
+        if (wantCarRel && car == null) 
+            car = GameManager.Instance.carReference.transform;
         carRel = wantCarRel && car != null;
 
         isMovementBalilistics = ballistic || carRel || anim == (byte)EnemyAnimState.ATTACK;
@@ -293,8 +299,10 @@ public class EnemyVisual : MonoBehaviour, IPoolable
         }
 
         HandleAnimation(anim);   // masked, or the flag breaks the anim lookup
-    }
 
+        if (anim == (byte)EnemyAnimState.ATTACK)
+            Debug.Log($"{name} flag={(data.animState & EnemyPacketFlags.CarRelative) != 0} carRel={carRel} car={(car != null)}");
+    }
 
 
     private void HandleAnimation(byte animId)

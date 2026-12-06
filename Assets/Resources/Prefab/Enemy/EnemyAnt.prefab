@@ -83,6 +83,9 @@ MonoBehaviour:
   animator: {fileID: -9072571218523078603}
   maxExtrapolate: 0.12
   smoothK: 12
+  ballistic: 0
+  renderDelay: -0.01
+  errorDecayK: 10
 --- !u!136 &-5806579775178723991
 CapsuleCollider:
   m_ObjectHideFlags: 0
