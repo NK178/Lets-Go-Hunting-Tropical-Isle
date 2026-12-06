@@ -42,7 +42,7 @@ public class PlayerHealth : NetworkBehaviour
             return;
 
         health.Value = hp;
-        ImpulseHandler.Play(hitImpulse, Vector3.zero, 1.5f); 
+        //ImpulseHandler.Play(hitImpulse, Vector3.zero, 1.5f); 
     }
 
     //due ot network callback, this guy will call to all healths 

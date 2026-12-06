@@ -83,7 +83,7 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
         if (isMovementBalilistics)
         {
-            Debug.Log("<color=cyan> CALLING </color>");
+            //Debug.Log("<color=cyan> CALLING </color>");
             predicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
 
         }
@@ -159,11 +159,28 @@ public class EnemyVisual : MonoBehaviour, IPoolable
         if (isMovementBalilistics)
             newPredicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
 
+        //if (hasTarget)
+        //{
+        //    errorOffset = transform.position - newPredicted;
+        //    if (errorOffset.sqrMagnitude > 25f) errorOffset = Vector3.zero;
+        //}
+
         if (hasTarget)
         {
+            float dtS = EnemyManager.Instance.TickRate;   // needs: public float TickRate => tickRate;
+            Vector3 g = isMovementBalilistics ? Vector3.down * 9.8f : Vector3.zero;
+            Vector3 expPos = targetPos + targetVel * dtS + 0.5f * g * dtS * dtS;
+            Vector3 expVel = targetVel + g * dtS;
+            float pe = (data.position - expPos).magnitude;
+            float ve = (data.velocity - expVel).magnitude;
+            if (pe > 0.03f || ve > 0.3f)
+                Debug.Log($"{name} posErr={pe:F3} velErr={ve:F2} speed={data.velocity.magnitude:F1}");
+
             errorOffset = transform.position - newPredicted;
             if (errorOffset.sqrMagnitude > 25f) errorOffset = Vector3.zero;
         }
+
+
 
         this.snapTime = snapTime;
         targetVel = data.velocity;
