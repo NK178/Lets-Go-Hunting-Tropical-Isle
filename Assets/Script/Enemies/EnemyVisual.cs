@@ -72,52 +72,95 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     private Vector3 errorOffset = Vector3.zero;
 
 
-    void Update()
+
+    private bool carRel;
+    private Transform car;
+    private Vector3 lastModePos;
+
+    private Vector3 ToMode(Vector3 world) => carRel ? car.InverseTransformPoint(world) : world;
+    private Vector3 FromMode(Vector3 v) => carRel ? car.TransformPoint(v) : v;
+
+    private static Transform FindCar()
     {
-        if (!hasTarget || isDeathAnimActive)
-            return;
+        // confirm carReference is populated on clients; otherwise fall back
+        if (GameManager.Instance != null && GameManager.Instance.carReference != null)
+            return GameManager.Instance.carReference.transform;
+        var c = FindFirstObjectByType<CarAutoDriveManager>();
+        return c != null ? c.transform : null;
+    }
 
-        //float age = Mathf.Min(Time.time - lastRecvTime, maxExtrapolate);
+    void LateUpdate()
+    {
+        if (!hasTarget) return;
 
-        //float age = Mathf.Clamp(Time.time - snapTime, 0f, maxExtrapolate);
-
-        float age = Mathf.Clamp(Time.time - snapTime - renderDelay, -0.05f, maxExtrapolate);
-
-        Vector3 predicted = targetPos + targetVel * age;
-        //if (ballistic)
-        //    predicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
-
-        if (isMovementBalilistics)
+        if (isDeathAnimActive)
         {
-            //Debug.Log("<color=cyan> CALLING </color>");
+            // keep riding the car during the death animation
+            if (carRel && car != null) transform.position = car.TransformPoint(lastModePos);
+            return;
+        }
+
+        float delay = carRel ? 0f : renderDelay;
+        float age = Mathf.Clamp(Time.time - snapTime - delay, -0.05f, maxExtrapolate);
+        Vector3 predicted = targetPos + targetVel * age;
+        if (isMovementBalilistics)
             predicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
 
-        }
-        //else
-        //{
-        //    if (.animState == (byte)EnemyAnimState.ATTACK)
-        //}
-
-        //private bool isBallisticNow;
-
-        //    // in RecieveData:
-        //    isBallisticNow = ballistic || data.animState == (byte) EnemyAnimState.ATTACK;
-
-        //// in Update and in RecieveData's newPredicted, replace `if (ballistic)` with:
-        //if (isBallisticNow)
-
-        // fade the correction out, the prediction keeps the motion
         errorOffset = Vector3.Lerp(errorOffset, Vector3.zero, 1f - Mathf.Exp(-errorDecayK * Time.deltaTime));
-        transform.position = predicted + errorOffset;
+        lastModePos = predicted + errorOffset;
+        transform.position = FromMode(lastModePos);
 
         float t = 1f - Mathf.Exp(-smoothK * Time.deltaTime);
         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(targetEulerAngle), t);
-
-        // in EnemyVisual.Update, temporary, final-hop enemies only
-        //if (isMovementBalilistics && Camera.main != null)
-        //    Debug.Log($"camDist={(transform.position - Camera.main.transform.position).magnitude:F2}");
-
     }
+
+
+    //void Update()
+    //{
+    //    if (!hasTarget || isDeathAnimActive)
+    //        return;
+
+    //    //float age = Mathf.Min(Time.time - lastRecvTime, maxExtrapolate);
+
+    //    //float age = Mathf.Clamp(Time.time - snapTime, 0f, maxExtrapolate);
+
+    //    float age = Mathf.Clamp(Time.time - snapTime - renderDelay, -0.05f, maxExtrapolate);
+
+    //    Vector3 predicted = targetPos + targetVel * age;
+    //    //if (ballistic)
+    //    //    predicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
+
+    //    if (isMovementBalilistics)
+    //    {
+    //        //Debug.Log("<color=cyan> CALLING </color>");
+    //        predicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
+
+    //    }
+    //    //else
+    //    //{
+    //    //    if (.animState == (byte)EnemyAnimState.ATTACK)
+    //    //}
+
+    //    //private bool isBallisticNow;
+
+    //    //    // in RecieveData:
+    //    //    isBallisticNow = ballistic || data.animState == (byte) EnemyAnimState.ATTACK;
+
+    //    //// in Update and in RecieveData's newPredicted, replace `if (ballistic)` with:
+    //    //if (isBallisticNow)
+
+    //    // fade the correction out, the prediction keeps the motion
+    //    errorOffset = Vector3.Lerp(errorOffset, Vector3.zero, 1f - Mathf.Exp(-errorDecayK * Time.deltaTime));
+    //    transform.position = predicted + errorOffset;
+
+    //    float t = 1f - Mathf.Exp(-smoothK * Time.deltaTime);
+    //    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(targetEulerAngle), t);
+
+    //    // in EnemyVisual.Update, temporary, final-hop enemies only
+    //    //if (isMovementBalilistics && Camera.main != null)
+    //    //    Debug.Log($"camDist={(transform.position - Camera.main.transform.position).magnitude:F2}");
+
+    //}
 
     private float snapTime;
 
@@ -159,39 +202,82 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     //}
 
 
+    //public void RecieveData(EnemyPacketData data, float snapTime)
+    //{
+    //    if (isDeathAnimActive) return;
+
+    //    isMovementBalilistics = ballistic || data.animState == (byte)EnemyAnimState.ATTACK;
+
+    //    float age = Mathf.Clamp(Time.time - snapTime, 0f, maxExtrapolate);
+    //    Vector3 newPredicted = data.position + data.velocity * age;
+    //    if (isMovementBalilistics)
+    //        newPredicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
+
+    //    //if (hasTarget)
+    //    //{
+    //    //    errorOffset = transform.position - newPredicted;
+    //    //    if (errorOffset.sqrMagnitude > 25f) errorOffset = Vector3.zero;
+    //    //}
+
+    //    if (hasTarget)
+    //    {
+    //        float dtS = EnemyManager.Instance.TickRate;   // needs: public float TickRate => tickRate;
+    //        Vector3 g = isMovementBalilistics ? Vector3.down * 9.8f : Vector3.zero;
+    //        Vector3 expPos = targetPos + targetVel * dtS + 0.5f * g * dtS * dtS;
+    //        Vector3 expVel = targetVel + g * dtS;
+    //        float pe = (data.position - expPos).magnitude;
+    //        float ve = (data.velocity - expVel).magnitude;
+    //        if (pe > 0.03f || ve > 0.3f)
+    //            Debug.Log($"{name} posErr={pe:F3} velErr={ve:F2} speed={data.velocity.magnitude:F1}");
+
+    //        errorOffset = transform.position - newPredicted;
+    //        if (errorOffset.sqrMagnitude > 25f) errorOffset = Vector3.zero;
+    //    }
+
+
+
+    //    this.snapTime = snapTime;
+    //    targetVel = data.velocity;
+    //    targetPos = data.position;
+    //    targetEulerAngle = data.eulerAngles;
+
+    //    if (!hasTarget)
+    //    {
+    //        transform.position = targetPos;
+    //        transform.rotation = Quaternion.Euler(targetEulerAngle);
+    //        errorOffset = Vector3.zero;
+    //        hasTarget = true;
+    //    }
+
+    //    HandleAnimation(data.animState);
+    //}
+
+
     public void RecieveData(EnemyPacketData data, float snapTime)
     {
         if (isDeathAnimActive) return;
 
-        isMovementBalilistics = ballistic || data.animState == (byte)EnemyAnimState.ATTACK;
+        bool wantCarRel = (data.animState & EnemyPacketFlags.CarRelative) != 0;
+        byte anim = (byte)(data.animState & EnemyPacketFlags.AnimMask);
 
-        float age = Mathf.Clamp(Time.time - snapTime, 0f, maxExtrapolate);
+        if (wantCarRel && car == null) car = FindCar();
+        carRel = wantCarRel && car != null;
+
+        isMovementBalilistics = ballistic || carRel || anim == (byte)EnemyAnimState.ATTACK;
+
+        float delay = carRel ? 0f : renderDelay;
+        float age = Mathf.Clamp(Time.time - snapTime - delay, -0.05f, maxExtrapolate);
         Vector3 newPredicted = data.position + data.velocity * age;
         if (isMovementBalilistics)
             newPredicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
 
-        //if (hasTarget)
-        //{
-        //    errorOffset = transform.position - newPredicted;
-        //    if (errorOffset.sqrMagnitude > 25f) errorOffset = Vector3.zero;
-        //}
-
         if (hasTarget)
         {
-            float dtS = EnemyManager.Instance.TickRate;   // needs: public float TickRate => tickRate;
-            Vector3 g = isMovementBalilistics ? Vector3.down * 9.8f : Vector3.zero;
-            Vector3 expPos = targetPos + targetVel * dtS + 0.5f * g * dtS * dtS;
-            Vector3 expVel = targetVel + g * dtS;
-            float pe = (data.position - expPos).magnitude;
-            float ve = (data.velocity - expVel).magnitude;
-            if (pe > 0.03f || ve > 0.3f)
-                Debug.Log($"{name} posErr={pe:F3} velErr={ve:F2} speed={data.velocity.magnitude:F1}");
-
-            errorOffset = transform.position - newPredicted;
+            // converts the CURRENT drawn world position into the new space,
+            // so the world -> car-relative switch has no pop
+            errorOffset = ToMode(transform.position) - newPredicted;
             if (errorOffset.sqrMagnitude > 25f) errorOffset = Vector3.zero;
         }
-
-
 
         this.snapTime = snapTime;
         targetVel = data.velocity;
@@ -200,14 +286,15 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
         if (!hasTarget)
         {
-            transform.position = targetPos;
+            transform.position = FromMode(targetPos);
             transform.rotation = Quaternion.Euler(targetEulerAngle);
             errorOffset = Vector3.zero;
             hasTarget = true;
         }
 
-        HandleAnimation(data.animState);
+        HandleAnimation(anim);   // masked, or the flag breaks the anim lookup
     }
+
 
 
     private void HandleAnimation(byte animId)
@@ -291,7 +378,8 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
         targetVel = Vector3.zero;
         errorOffset = Vector3.zero;
-        isMovementBalilistics = false; 
+        isMovementBalilistics = false;
+        carRel = false; car = null;
     }
 
     public void OnDespawn()

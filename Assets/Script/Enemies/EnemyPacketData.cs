@@ -43,7 +43,11 @@ public struct EnemyPacketData
 }
 
 
-
+public static class EnemyPacketFlags
+{
+    public const byte CarRelative = 0x80;
+    public const byte AnimMask = 0x7F;
+}
 
 
 //public struct EnemyPacketData

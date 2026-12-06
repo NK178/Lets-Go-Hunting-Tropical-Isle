@@ -66,6 +66,21 @@ public class GrasshopperEnemy : ServerEnemy
     private bool isAlive = true;
     private bool isHopping = false;
 
+    private bool carRel;
+    private Vector3 localPos, localVel;
+
+    public override EnemyPacketData GetSendPacket()
+    {
+        var p = enemyPacketData;
+        if (carRel)
+        {
+            p.position = localPos;
+            p.velocity = localVel;
+            p.animState |= EnemyPacketFlags.CarRelative;
+        }
+        return p;
+    }
+
 
     public override void Init(Transform target, Vector3 enemyTargetOffset)
     {
@@ -89,6 +104,7 @@ public class GrasshopperEnemy : ServerEnemy
     {
         if (!isAlive)
             return;
+        if (carRel) { StepCarRelative(dt); return; }
 
         Vector3 currentPosition = enemyPacketData.position;
         Vector3 prevPos = enemyPacketData.position;
@@ -189,6 +205,26 @@ public class GrasshopperEnemy : ServerEnemy
 
     }
 
+    private void StepCarRelative(float dt)
+    {
+        float step = Mathf.Min(dt, hopTimeRemaining);
+        hopTimeRemaining -= step;
+        if (hopTimeRemaining < 0.0005f) hopTimeRemaining = 0f;
+
+        localPos += localVel * step + 0.5f * new Vector3(0f, gravityY, 0f) * step * step;
+        localVel.y += gravityY * step;
+
+        // world copies for boids, rotation, debug
+        enemyPacketData.position = mainTargetBody.TransformPoint(localPos);
+        Vector3 worldVel = mainTargetBody.TransformDirection(localVel);
+        enemyPacketData.velocity = worldVel;
+        worldVel.y = 0f;
+        if (worldVel.sqrMagnitude > 0.001f)
+            enemyPacketData.eulerAngles = Quaternion.LookRotation(worldVel).eulerAngles;
+        enemyPacketData.animState = (byte)EnemyAnimState.MOVE;
+
+        HandleAttackPlayer();   // keep the null guard from earlier
+    }
 
 
     private void HandleAttackPlayer()
@@ -233,24 +269,38 @@ public class GrasshopperEnemy : ServerEnemy
 
         Vector3 targetPos = endTarget.position;
 
-        //jump to player
+        ////jump to player
+        //if (currentNumHops + 1 == numOfHops)
+        //{
+        //    Debug.Log("JUMPING TO PLAYER");
+        //    Vector3 playerEndTargetPos = PickPlayerLocationToAttack();
+        //    //targetPos = futureCarPos + carAutoDriveRef.transform.TransformDirection(playerEndTargetPos);
+        //    ////float finalTargetYOffset = 1.5f;
+        //    ////targetPos.y -= finalTargetYOffset;
+        //    //isFinalHop = true;
+
+
+        //    carAutoDriveRef.PredictPose(desiredFlightTime, out Vector3 cp, out Quaternion cr);
+        //    targetPos = cp + cr * playerEndTargetPos;
+        //    targetPos.y -= 1.2f;     // your existing finalTargetYOffset
+        //    targetPos.z -= 0.5f;     // your existing z tweak
+        //    targetPosRef = targetPos;
+        //    isFinalHop = true;
+
+        //}
+
         if (currentNumHops + 1 == numOfHops)
         {
-            Debug.Log("JUMPING TO PLAYER");
-            Vector3 playerEndTargetPos = PickPlayerLocationToAttack();
-            //targetPos = futureCarPos + carAutoDriveRef.transform.TransformDirection(playerEndTargetPos);
-            ////float finalTargetYOffset = 1.5f;
-            ////targetPos.y -= finalTargetYOffset;
-            //isFinalHop = true;
+            Vector3 playerLocal = PickPlayerLocationToAttack();   // already car-local
+            playerLocal.y -= 1.2f;
+            playerLocal.z -= 0.5f;     // this is now car-forward, so retune it
 
-
-            carAutoDriveRef.PredictPose(desiredFlightTime, out Vector3 cp, out Quaternion cr);
-            targetPos = cp + cr * playerEndTargetPos;
-            targetPos.y -= 1.2f;     // your existing finalTargetYOffset
-            targetPos.z -= 0.5f;     // your existing z tweak
-            targetPosRef = targetPos;
+            localPos = mainTargetBody.InverseTransformPoint(currentPosition);
+            localVel = CalculateJumpVelocity(localPos, playerLocal, desiredFlightTime);
+            hopTimeRemaining = desiredFlightTime;
             isFinalHop = true;
-
+            carRel = true;
+            return;
         }
         else
         {

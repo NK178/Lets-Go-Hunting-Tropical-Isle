@@ -18,6 +18,8 @@ public abstract class ServerEnemy
     public virtual bool ShouldUseBoids => false;
     //public bool ballistic = false;
 
+    public virtual EnemyPacketData GetSendPacket() => enemyPacketData;
+
     //For server side debug 
     public abstract void DrawDebug(); 
 }

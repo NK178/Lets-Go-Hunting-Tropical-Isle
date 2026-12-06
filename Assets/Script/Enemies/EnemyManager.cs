@@ -125,7 +125,8 @@ public class EnemyManager : MonoBehaviour
         List<EnemyPacketData> enemyPacketDataList = new List<EnemyPacketData>();
         for (int i = 0; i < activeEnemies.Count; i++)
         {
-            enemyPacketDataList.Add(activeEnemies[i].enemyPacketData);
+            //enemyPacketDataList.Add(activeEnemies[i].enemyPacketData);
+            enemyPacketDataList.Add(activeEnemies[i].GetSendPacket());
         }
         if (enemyPacketDataList.Count > 0)
             compressedPacket = PacketManager.PackEnemies(headerPacket, enemyPacketDataList);
