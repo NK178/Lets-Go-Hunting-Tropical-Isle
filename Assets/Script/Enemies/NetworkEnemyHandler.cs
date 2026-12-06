@@ -155,59 +155,6 @@ public class NetworkEnemyHandler : NetworkBehaviour
     }
 
 
-
-
-    ////21/10 needa maintain a internal list to keep track of who has spawned or not, (ig just use the id?) 
-    //[Rpc(SendTo.Everyone)]
-    //public void UpdateClientEnemyRpc(byte[] packetData)
-    //{
-
-    //    byte[] unpackedPacket = PacketManager.UnpackHeader(packetData, out ushort currentTick);
-
-    //    //Debug.Log($"CURRENT TICK {currentTick}");
-
-    //    List<EnemyPacketData> enemiesData = PacketManager.UnpackEnemies(unpackedPacket);
-
-    //    for (int i = 0; i < enemiesData.Count; i++)
-    //    {
-    //        EnemyPacketData newEnemyData = enemiesData[i];
-    //        ushort targetId = newEnemyData.id;
-
-    //        //If not tracked yet, spawn it in 
-    //        if (!internalTrackingList.ContainsKey(targetId))
-    //        {
-    //            CreateEnemyInstance(newEnemyData);
-    //        }
-
-
-    //        if (internalTrackingList.TryGetValue(targetId, out EnemyVisual enemyVisual))
-    //        {
-
-    //            enemyVisual.RecieveData(newEnemyData); 
-
-
-
-
-
-
-
-    //            //enemyVisual.Tick(newEnemyData, Time.deltaTime); 
-    //            //Update enemy here
-
-    //            //enemyVisual
-
-    //            //enemyVisual.transform.position = newEnemyData.position; 
-
-    //            //enemyVisual.transform.rotation = Quaternion.Euler(enemyVisual.transform.eulerAngles.x,
-    //            //                                                  newEnemyData.yawRotation,
-    //            //                                                  enemyVisual.transform.eulerAngles.z);
-
-    //        }
-
-    //    }
-    //}
-
-
     //TODO OBEJCT POOLING
     [Rpc(SendTo.ClientsAndHost)]
     public void CleanUpEnemiesRpc()
@@ -294,6 +241,20 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
         if (isEnemyIdFound) 
             EnemyManager.Instance.DealDamageToEnemy(targetId, damage); 
+    }
+
+
+    public bool TryGetVisual(ushort id, out EnemyVisual visual)
+    {
+        return internalTrackingList.TryGetValue(id, out visual);
+    }
+
+    public bool TryGetId(EnemyVisual visual, out ushort id)
+    {
+        foreach (var pair in internalTrackingList)
+            if (pair.Value == visual) { id = pair.Key; return true; }
+        id = 0;
+        return false;
     }
 
 
