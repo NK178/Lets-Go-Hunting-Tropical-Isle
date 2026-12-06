@@ -17179,7 +17179,7 @@ MonoBehaviour:
   - waveFunction: {fileID: 11400000, guid: 6e572df15cd8d214587804a64b06f36b, type: 2}
     spawnPoints:
     - {fileID: 508513300}
-  debugSkipToWave: 1
+  debugSkipToWave: 0
   indexSkipToWave: 1
 --- !u!114 &1114315134
 MonoBehaviour:
