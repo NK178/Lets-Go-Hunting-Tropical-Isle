@@ -42,6 +42,9 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     [Header("Debug")]
     [SerializeField] private bool ballistic;
 
+
+    [SerializeField] private float renderDelay = 0.02f;
+
     //[Header("Networking")]
     //[SerializeField] private float teleportDistance;
     //[SerializeField] private float lerpSpeed = 100f;
@@ -76,7 +79,10 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
         //float age = Mathf.Min(Time.time - lastRecvTime, maxExtrapolate);
 
-        float age = Mathf.Clamp(Time.time - snapTime, 0f, maxExtrapolate);
+        //float age = Mathf.Clamp(Time.time - snapTime, 0f, maxExtrapolate);
+
+        float age = Mathf.Clamp(Time.time - snapTime - renderDelay, -0.05f, maxExtrapolate);
+
         Vector3 predicted = targetPos + targetVel * age;
         //if (ballistic)
         //    predicted += new Vector3(0f, -9.8f, 0f) * (0.5f * age * age);
@@ -106,6 +112,11 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
         float t = 1f - Mathf.Exp(-smoothK * Time.deltaTime);
         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(targetEulerAngle), t);
+
+        // in EnemyVisual.Update, temporary, final-hop enemies only
+        //if (isMovementBalilistics && Camera.main != null)
+        //    Debug.Log($"camDist={(transform.position - Camera.main.transform.position).magnitude:F2}");
+
     }
 
     private float snapTime;

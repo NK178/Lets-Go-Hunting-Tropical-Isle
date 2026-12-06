@@ -17,8 +17,8 @@ MonoBehaviour:
   waveIntervalMax: 0
   waveIntervalMin: 0
   startingDelay: 1
-  spawnDensityMax: 1
-  spawnDensityMin: 1
+  spawnDensityMax: 8
+  spawnDensityMin: 10
   spawnDeviationAxisMax: {x: 0, y: 0, z: 0}
   axisSpawnOffset: {x: 0, y: 0, z: 0}
   enemyTargetOffset: {x: 0, y: 0, z: -10}

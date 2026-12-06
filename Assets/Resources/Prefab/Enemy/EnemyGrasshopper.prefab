@@ -373,6 +373,8 @@ MonoBehaviour:
   maxExtrapolate: 0.12
   smoothK: 16
   ballistic: 1
+  renderDelay: -0.01
+  errorDecayK: 10
 --- !u!136 &-5806579775178723991
 CapsuleCollider:
   m_ObjectHideFlags: 0

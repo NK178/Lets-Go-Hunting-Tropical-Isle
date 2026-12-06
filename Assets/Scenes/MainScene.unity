@@ -17179,7 +17179,7 @@ MonoBehaviour:
   - waveFunction: {fileID: 11400000, guid: 6e572df15cd8d214587804a64b06f36b, type: 2}
     spawnPoints:
     - {fileID: 508513300}
-  debugSkipToWave: 0
+  debugSkipToWave: 1
   indexSkipToWave: 1
 --- !u!114 &1114315134
 MonoBehaviour:
@@ -24899,8 +24899,8 @@ MonoBehaviour:
   IsSoloToggle: {fileID: 1996696918}
   m_StartHostButton: {fileID: 1041565030}
   m_StartClientButton: {fileID: 1140116713}
-  debugVehicleLocation: {x: 0, y: 3, z: 0}
-  debugRotation: {x: 0, y: 0, z: 0}
+  debugVehicleLocation: {x: 71.4, y: 3, z: 311.8}
+  debugRotation: {x: 0, y: 180, z: 0}
   networkManager: {fileID: 340887232}
   persistentClientDataHandler: {fileID: 1571914874}
 --- !u!114 &1571914874

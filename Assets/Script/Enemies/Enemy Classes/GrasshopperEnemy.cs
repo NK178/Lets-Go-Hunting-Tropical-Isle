@@ -14,8 +14,11 @@ public class GrasshopperEnemy : ServerEnemy
     private static int damage = 10;
 
     //Movement Settings
-    private static int numOfHopsMin = 3;
-    private static int numOfHopsMax = 5;
+    //private static int numOfHopsMin = 3;
+    //private static int numOfHopsMax = 5;
+
+    private static int numOfHopsMin = 2;
+    private static int numOfHopsMax = 3;
     private static float desiredFlightTime = 2f;
     private static float gravityY = -9.8f;
 
