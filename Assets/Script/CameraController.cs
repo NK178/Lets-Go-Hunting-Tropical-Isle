@@ -184,10 +184,6 @@ public class CameraController : MonoBehaviour
 
     public void RegisterPlayerFPCamera(CinemachineCamera FPCam)
     {
-        if (FPCam == null)
-            Debug.Log("WTF??");
-        if (cameraList == null)
-            Debug.Log(">>>");
         cameraList.Add(new CameraCatagory(CAMERATYPE.FIRST_PERSON, FPCam));
        
     }
