@@ -2162,7 +2162,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3065298504
+  GlobalObjectIdHash: 1951293611
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -2240,6 +2240,7 @@ MonoBehaviour:
   turnSpeed: 25
   turnSmoothness: 5
   carPartReference: {fileID: 3799842783165086555}
+  heatingHandler: {fileID: 307259994760397666}
   playerDrivePosition: {fileID: 3666078728433726294}
   playerPassengerPosition: {fileID: 8009283692003560847}
   transitionDuration: 10

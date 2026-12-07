@@ -298,7 +298,8 @@ public class MenuManager : MonoBehaviour
             {
                 string inputCode = lobbyCodeInputField.text;
                 inputCode = inputCode.Trim();
-                lobbyCodeText.text = $"Lobby Code: {inputCode}";
+                //lobbyCodeText.text = $"Lobby Code: {inputCode}";
+                lobbyCodeText.text = $"{inputCode}";
                 ChangeMenuState(MENUSTATE.LOBBY_LOADING);
             }
         }
