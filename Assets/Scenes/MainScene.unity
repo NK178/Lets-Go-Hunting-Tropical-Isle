@@ -5273,8 +5273,8 @@ MonoBehaviour:
   clientContainer:
     mainPanel: {fileID: 275957423}
     scoreText: {fileID: 1152767190}
-  debugEnable: 1
-  debugEnableUI: 1
+  debugEnable: 0
+  debugEnableUI: 0
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0

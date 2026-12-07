@@ -146,7 +146,8 @@ public class MenuManager : MonoBehaviour
             return;
 
 
-        lobbyCodeText.text = $"Lobby Code: {joinCode}";
+        //lobbyCodeText.text = $"Lobby Code: {joinCode}";
+        lobbyCodeText.text = $"{joinCode}";
         ChangeMenuState(MENUSTATE.LOBBY_LOADING);
 
     }
