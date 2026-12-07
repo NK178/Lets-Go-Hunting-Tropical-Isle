@@ -39,7 +39,15 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private GameObject clientPanel;
     [SerializeField] private TMP_Text hostText;
     [SerializeField] private TMP_Text clientText;
-    [SerializeField] private GameObject clientTick;
+
+    // 7/12 SHLD MAKE THIS BETTER SYSTEM FOR NOW THIS WILL DO 
+    [Header("Temp Method")]
+    [SerializeField] private GameObject clientNotReadyOutline;
+    [SerializeField] private GameObject clientNotReadyBottom;
+    [SerializeField] private GameObject clientReadyOutline;
+    [SerializeField] private GameObject clientReadyBottom;
+
+    //[SerializeField] private GameObject clientTick;
 
 
     private bool isGoingToBeHost = false;
@@ -105,7 +113,12 @@ public class MenuManager : MonoBehaviour
         //Disable allthat
         hostPanel.gameObject.SetActive(false); 
         clientPanel.gameObject.SetActive(false);
-        clientTick.gameObject.SetActive(false);
+        //clientTick.gameObject.SetActive(false);
+
+        clientNotReadyOutline.gameObject.SetActive(true);
+        clientNotReadyBottom.gameObject.SetActive(true);
+        clientReadyOutline.gameObject.SetActive(false);
+        clientReadyBottom.gameObject.SetActive(false); 
 
         if (NetworkManager.Singleton == null)
         {
@@ -295,7 +308,12 @@ public class MenuManager : MonoBehaviour
 
     private void UpdateReadyStatusUI(bool isReady)
     {
-        clientTick.gameObject.SetActive(isReady);   
+        //clientTick.gameObject.SetActive(isReady);
+
+        clientNotReadyOutline.gameObject.SetActive(!isReady);
+        clientNotReadyBottom.gameObject.SetActive(!isReady);
+        clientReadyOutline.gameObject.SetActive(isReady);
+        clientReadyBottom.gameObject.SetActive(isReady);
 
     }
 
