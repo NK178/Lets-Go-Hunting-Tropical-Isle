@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.VisualScripting.Antlr3.Runtime.Collections;
 using UnityEngine;
 
 
@@ -28,6 +29,28 @@ public class NetworkEnemyHandler : NetworkBehaviour
     private int tickWraps = 0;
     private float clockOffset;
     private bool hasOffset;
+
+
+    private void OnEnable()
+    {
+        EnemyManager.OnPlayerKilledScoreUpdate += OnPlayerKilledEnemy;
+    }
+
+    private void OnDisable()
+    {
+        EnemyManager.OnPlayerKilledScoreUpdate -= OnPlayerKilledEnemy;
+    }
+
+    private void OnPlayerKilledEnemy(ulong killerId, int score)
+    {
+        AddPointsOnKillRpc(killerId, score); 
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void AddPointsOnKillRpc(ulong killerId, int enemyDeathScore)
+    {
+        ScoreManager.AddIndividual((int)killerId, enemyDeathScore);
+    }
 
     private float ToSnapTime(ushort tick)
     {
@@ -239,8 +262,12 @@ public class NetworkEnemyHandler : NetworkBehaviour
             }
         }
 
-        if (isEnemyIdFound) 
-            EnemyManager.Instance.DealDamageToEnemy(targetId, damage); 
+        if (isEnemyIdFound)
+        {
+            ulong playerId = NetworkManager.Singleton.LocalClientId;
+            EnemyManager.Instance.DealDamageToEnemy(playerId, targetId, damage);
+
+        }
     }
 
 

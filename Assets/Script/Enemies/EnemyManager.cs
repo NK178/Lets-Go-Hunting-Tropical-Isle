@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -62,6 +63,8 @@ public class EnemyManager : MonoBehaviour
     private ushort tickCount = 0;
 
     public float TickRate => tickRate;
+
+    public static Action<ulong, int> OnPlayerKilledScoreUpdate; 
 
     private void OnEnable()
     {
@@ -169,15 +172,51 @@ public class EnemyManager : MonoBehaviour
     }
 
 
-    public void DealDamageToEnemy(ushort id, int damage)
+    //public void DealDamageToEnemy(ushort id, int damage)
+    //{
+    //    for (int i = 0; i < activeEnemies.Count; i++)
+    //    {
+    //        if (activeEnemies[i].enemyPacketData.id == id)
+    //        {
+    //            activeEnemies[i].enemyPacketData.health -= damage;
+    //        }
+    //    }
+    //}
+
+    public void DealDamageToEnemy(ulong killerId, ushort enemyId, int damage)
     {
         for (int i = 0; i < activeEnemies.Count; i++)
         {
-            if (activeEnemies[i].enemyPacketData.id == id)
+            if (activeEnemies[i].enemyPacketData.id == enemyId)
             {
                 activeEnemies[i].enemyPacketData.health -= damage;
+
+                if (activeEnemies[i].enemyPacketData.health == 0)
+                {
+                    AddPointsOnKill(killerId, activeEnemies[i].enemyPacketData.typeId);
+                }
             }
         }
+    }
+
+    private void AddPointsOnKill(ulong killerId, byte enemyTypeId)
+    {
+        ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyTypeId;
+
+        EnemyStatContainer statContainer = null; 
+        foreach(EnemyStatContainer container in statList)
+        {
+            if (container.type == enemyType)
+            {
+                statContainer = container;
+                break; 
+            }
+        }
+
+        if (statContainer != null)
+            OnPlayerKilledScoreUpdate?.Invoke(killerId, statContainer.stat.score);
+        //if (statContainer != null)
+        //    ScoreManager.AddIndividual(killerId, statContainer.stat.score);
     }
 
     private void HandleEnemyDeath()

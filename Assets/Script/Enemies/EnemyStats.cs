@@ -11,7 +11,7 @@ public class EnemyStats : ScriptableObject
 {
 
     public int health;
-    public int damage; 
-    
+    public int damage;
+    public int score; 
 
 }

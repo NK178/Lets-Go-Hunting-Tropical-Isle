@@ -15,7 +15,8 @@ public class UIManager : MonoBehaviour
     {
         PlayerHealth.OnHealthChanged += OnPlayerHealthChanged;
         CarPlayerDriveManager.onDriverFatigueChanged += OnDriverFatigueChanged;
-        CarManager.onCarModeChanged += onCarModeChanged; 
+        CarManager.onCarModeChanged += onCarModeChanged;
+        ScoreManager.OnIndividualScoreChanged += onIndividualScoreChanged; 
     }
 
     private void OnDisable()
@@ -23,6 +24,8 @@ public class UIManager : MonoBehaviour
         PlayerHealth.OnHealthChanged -= OnPlayerHealthChanged;
         CarPlayerDriveManager.onDriverFatigueChanged -= OnDriverFatigueChanged;
         CarManager.onCarModeChanged -= onCarModeChanged;
+        ScoreManager.OnIndividualScoreChanged -= onIndividualScoreChanged;
+
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -71,16 +74,8 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    //private void OnPlayerHealthChanged(ulong playerId, int playerHp)
-    //{
-    //    UIEventBus.onHealthChanged(playerId, playerHp);
-    //}
-
-
-    //private void OnPlayerHealthChanged(bool isOwner, int playerHp)
-    //{
-    //    UIEventBus.onHealthChanged(isOwner, playerHp); 
-    //}
-
-
+    private void onIndividualScoreChanged(int playerId, int score)
+    {
+        UIEventBus.onIndividualScoreChanged?.Invoke(playerId, score); 
+    }
 }

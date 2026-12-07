@@ -1,6 +1,7 @@
 using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using static UnityEditor.PlayerSettings;
 
 
 /// <summary>
@@ -238,9 +239,25 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         if (onEnemy && gunType != GUNTYPE.NUM_TYPE)
         {
             int dmg = weaponContainer.GetGunContainer(gunType).gunData.damage;
-            EnemyManager.Instance.DealDamageToEnemy(enemyId, dmg);
+            if (NetworkEnemyHandler.Instance.TryGetVisual(enemyId, out EnemyVisual v))
+                NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(v, dmg);
+
         }
         HandleHitFXRpc(onEnemy, enemyId, offset, worldPoint);
+    }
+
+
+    [Rpc(SendTo.Everyone)]
+    private void HandleHitFXRpc(bool onEnemy, ushort enemyId, Vector3 offset, Vector3 worldPoint)
+    {
+        Vector3 pos = worldPoint;
+        if (onEnemy && NetworkEnemyHandler.Instance.TryGetVisual(enemyId, out EnemyVisual v))
+            pos = v.transform.position + offset;     // this machine's own copy of the enemy
+
+        GameObject instance = VFXHandler.Instance.PlayEffect(hitFlashConfig);
+        instance.transform.position = pos;
+
+        ImpulseHandler.Play(hitBasicEnemyImpProfile, Vector3.zero, 1f);
     }
 
 
@@ -266,43 +283,31 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         }
     }
 
-    [Rpc(SendTo.Server)]
-    private void HandleRaycastCheckRpc(Vector3 origin, Vector3 direction, GUNTYPE gunType)
-    {
-        if (!Physics.Raycast(origin, direction.normalized, out RaycastHit hit,
-                             shootRaycastDistance, shootableLayerMask))
-            return;
+    //[Rpc(SendTo.Server)]
+    //private void HandleRaycastCheckRpc(Vector3 origin, Vector3 direction, GUNTYPE gunType)
+    //{
+    //    if (!Physics.Raycast(origin, direction.normalized, out RaycastHit hit,
+    //                         shootRaycastDistance, shootableLayerMask))
+    //        return;
 
-        int gunDamage = 0;
-        if (gunType != GUNTYPE.NUM_TYPE)
-            gunDamage = weaponContainer.GetGunContainer(gunType).gunData.damage;
+    //    int gunDamage = 0;
+    //    if (gunType != GUNTYPE.NUM_TYPE)
+    //        gunDamage = weaponContainer.GetGunContainer(gunType).gunData.damage;
 
-        EnemyVisual ev = hit.collider.GetComponentInParent<EnemyVisual>();
-        if (ev != null && NetworkEnemyHandler.Instance.TryGetId(ev, out ushort id))
-        {
-            NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(ev, gunDamage);
-            Vector3 offset = hit.point - ev.transform.position;   // relative to the enemy
-            HandleHitFXRpc(true, id, offset, hit.point);
-        }
-        else
-        {
-            HandleHitFXRpc(false, 0, Vector3.zero, hit.point);    // hit something that isn't an enemy
-        }
-    }
+    //    EnemyVisual ev = hit.collider.GetComponentInParent<EnemyVisual>();
+    //    if (ev != null && NetworkEnemyHandler.Instance.TryGetId(ev, out ushort id))
+    //    {
+    //        NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(ev, gunDamage);
+    //        Vector3 offset = hit.point - ev.transform.position;   // relative to the enemy
+    //        HandleHitFXRpc(true, id, offset, hit.point);
+    //    }
+    //    else
+    //    {
+    //        HandleHitFXRpc(false, 0, Vector3.zero, hit.point);    // hit something that isn't an enemy
+    //    }
+    //}
 
 
-    [Rpc(SendTo.Everyone)]
-    private void HandleHitFXRpc(bool onEnemy, ushort enemyId, Vector3 offset, Vector3 worldPoint)
-    {
-        Vector3 pos = worldPoint;
-        if (onEnemy && NetworkEnemyHandler.Instance.TryGetVisual(enemyId, out EnemyVisual v))
-            pos = v.transform.position + offset;     // this machine's own copy of the enemy
-
-        GameObject instance = VFXHandler.Instance.PlayEffect(hitFlashConfig);
-        instance.transform.position = pos;
-
-        ImpulseHandler.Play(hitBasicEnemyImpProfile, Vector3.zero, 1f);
-    }
 
 
     [Rpc(SendTo.ClientsAndHost)]
