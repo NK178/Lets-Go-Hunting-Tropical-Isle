@@ -67,10 +67,13 @@ public class UIManager : MonoBehaviour
         if (carmode == CARMODE.PLAYER_DRIVE)
         {
             UIEventBus.onMouseLockStatus?.Invoke(true);
+
+            UIEventBus.onToggleScoreUI?.Invoke(true); 
         }
         else if (carmode == CARMODE.AUTO_DRIVE)
         {
             UIEventBus.onMouseLockStatus?.Invoke(false);
+            UIEventBus.onToggleScoreUI?.Invoke(false);
         }
     }
 

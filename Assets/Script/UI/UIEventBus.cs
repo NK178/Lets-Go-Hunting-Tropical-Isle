@@ -24,6 +24,7 @@ public static class UIEventBus
     public static Action<float, bool> onFatigueBarChanged;
 
     public static Action<int, int> onIndividualScoreChanged; 
+    public static Action<bool> onToggleScoreUI; 
 
     //OnIndividualScoreChanged?.Invoke(playerId, individualScores[playerId]);
 

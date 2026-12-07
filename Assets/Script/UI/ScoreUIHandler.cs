@@ -2,6 +2,7 @@ using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 
 [System.Serializable]
@@ -26,11 +27,13 @@ public class ScoreUIHandler : MonoBehaviour
     private void OnEnable()
     {
         UIEventBus.onIndividualScoreChanged += OnIndividualScoreChanged;      
+        UIEventBus.onToggleScoreUI += ToggleUI;      
     }
 
     private void OnDisable()
     {
         UIEventBus.onIndividualScoreChanged -= OnIndividualScoreChanged;
+        UIEventBus.onToggleScoreUI -= ToggleUI;
 
     }
 
@@ -65,5 +68,12 @@ public class ScoreUIHandler : MonoBehaviour
     }
 
 
-    
+    private void ToggleUI(bool toggle)
+    {
+        mainPanel.gameObject.SetActive(toggle);
+
+    }
+
+
+
 }
