@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Unity.Netcode;
-using Unity.VisualScripting.Antlr3.Runtime.Collections;
 using UnityEngine;
 
 
@@ -13,6 +12,7 @@ using UnityEngine;
 public class NetworkEnemyHandler : NetworkBehaviour
 {
     [Header("References")]
+    [SerializeField] private VFXPoolConfig enemyGoopConfig;
     [SerializeField] private EnemyVisualRegistry visualRegistry;
 
     //[Header("Debug")]
@@ -205,7 +205,11 @@ public class NetworkEnemyHandler : NetworkBehaviour
         {
             internalTrackingList.Remove(deleteId);
 
+            // 7/12 MAYBE SHLD CYCLE PARTICLES HERE IN THE FUTURE
             //Play the death anim
+            GameObject instance = VFXHandler.Instance.PlayEffect(enemyGoopConfig);
+            instance.transform.position = enemyVisual.gameObject.transform.position;
+            instance.transform.rotation = enemyVisual.gameObject.transform.rotation;
 
             enemyVisual.PlayDeathAnimation();
             CleanUpEnemy(enemyVisual);
@@ -215,15 +219,10 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
     private void CleanUpEnemy(EnemyVisual enemyVisual)
     {
-
         enemyVisual.OnDeathAnimComplete += () =>
         {
-
-            //Destroy(enemyVisual.gameObject);
-
             if (enemyVisual.TryGetComponent<PooledTag>(out PooledTag poolTag))
             {
-                Debug.Log("DIED: " + enemyVisual.name);
                 poolTag.ReturnToPool();
             }
         };

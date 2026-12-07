@@ -17,13 +17,13 @@ MonoBehaviour:
   waveIntervalMax: 3
   waveIntervalMin: 2
   startingDelay: 1
-  spawnDensityMax: 10
-  spawnDensityMin: 8
+  spawnDensityMax: 4
+  spawnDensityMin: 3
   spawnDeviationAxisMax: {x: 0, y: 0, z: 0}
   axisSpawnOffset: {x: 0, y: 0, z: 0}
   enemyTargetOffset: {x: 10, y: 0, z: 0}
   followShipMovement: 1
-  followDirectionOffset: {x: 15, y: 4, z: -10}
+  followDirectionOffset: {x: 15, y: 4, z: -14}
   projectMovementOnSurface: 0
   targetSurfaceTag: 
   targetSurfaceName: 

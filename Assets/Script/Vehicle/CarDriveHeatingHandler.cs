@@ -1,4 +1,6 @@
 using System;
+using Unity.Netcode;
+using Unity.Services.Qos.V2.Models;
 using Unity.Services.Vivox;
 using UnityEngine;
 
@@ -45,16 +47,32 @@ public class CarDriveHeatingHandler : MonoBehaviour
     private void OnEnable()
     {
         DriveSectionManager.OnDriveConfigUpdated += OnDriveConfigUpdated;
+        CarManager.onCarModeChanged += OnCarModeChanged; 
 
     }
 
     private void OnDisable()
     {
         DriveSectionManager.OnDriveConfigUpdated -= OnDriveConfigUpdated;
+        CarManager.onCarModeChanged -= OnCarModeChanged;
 
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    //// Start is called once before the first execution of Update after the MonoBehaviour is created
+    //void Start()
+    //{
+    //    risingSmokeParticle.Stop();
+    //    OnSmokeParticleStatusUpdated?.Invoke(false);
+
+    //    originalArrowRotation = arrow.transform.localRotation.eulerAngles;
+    //    UpdateArrowAngle(minRotation);
+
+    //    hoodOriginalRot = hoodPivot.transform.rotation;
+    //}
+
+
+    private Quaternion hoodOriginalLocalRot;
+
     void Start()
     {
         risingSmokeParticle.Stop();
@@ -63,7 +81,7 @@ public class CarDriveHeatingHandler : MonoBehaviour
         originalArrowRotation = arrow.transform.localRotation.eulerAngles;
         UpdateArrowAngle(minRotation);
 
-        hoodOriginalRot = hoodPivot.transform.rotation;
+        hoodOriginalLocalRot = hoodPivot.transform.localRotation; // local, not world
     }
 
     // Update is called once per frame
@@ -202,4 +220,38 @@ public class CarDriveHeatingHandler : MonoBehaviour
         hoodPivot.transform.localRotation = Quaternion.Euler(localRotation);
 
     }
+
+
+    public void ResetHeating()
+    {
+        // Smoke
+        risingSmokeParticle.Stop();
+        risingSmokeParticle.Clear(); // removes particles already in the air
+        OnSmokeParticleStatusUpdated?.Invoke(false);
+
+        // Hood
+        hoodPivot.transform.localRotation = hoodOriginalLocalRot;
+        OnCarHoodUpdateRotation?.Invoke(hoodOriginalLocalRot.eulerAngles);
+
+        // State
+        currentPhase = HEATPHASE.START;
+        currentPercentage = 0f;
+        ResetMeter(); // arrow, time, angle
+    }
+
+
+    private void OnCarModeChanged(CARMODE carMode)
+    {
+
+        if (carMode == CARMODE.PLAYER_DRIVE)
+        {
+            ResetHeating();
+        }
+        else if (carMode == CARMODE.AUTO_DRIVE)
+        {
+
+        }
+    }
+
+
 }

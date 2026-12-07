@@ -16,7 +16,7 @@ MonoBehaviour:
   enemyArchetype: 1
   waveIntervalMax: 2
   waveIntervalMin: 1
-  startingDelay: 0.5
+  startingDelay: 1
   spawnDensityMax: 10
   spawnDensityMin: 7
   spawnDeviationAxisMax: {x: 0, y: 0, z: 0}

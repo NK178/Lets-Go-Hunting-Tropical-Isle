@@ -10642,7 +10642,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &644260835
 RectTransform:
   m_ObjectHideFlags: 0
@@ -13592,6 +13592,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkEnemyHandler
   ShowTopMostFoldoutHeaderGroup: 1
+  enemyGoopConfig: {fileID: 11400000, guid: ec66c906d6af1f344aeab7e324438f34, type: 2}
   visualRegistry: {fileID: 11400000, guid: 119693ad89bfe314e931f9b6c04c2dc9, type: 2}
 --- !u!114 &898661784
 MonoBehaviour:
@@ -36447,6 +36448,7 @@ MonoBehaviour:
   vfxConfigs:
   - {fileID: 11400000, guid: ca257102d7448d048a7a1147ba3f292c, type: 2}
   - {fileID: 11400000, guid: 347a5246693594344a029be19c2ca3cb, type: 2}
+  - {fileID: 11400000, guid: ec66c906d6af1f344aeab7e324438f34, type: 2}
 --- !u!114 &2135612023
 MonoBehaviour:
   m_ObjectHideFlags: 0

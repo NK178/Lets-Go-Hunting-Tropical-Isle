@@ -343,7 +343,7 @@ public class EnemyVisual : MonoBehaviour, IPoolable
         //pause for animation to update 
         yield return null;
 
-        float pauseTime = 2f;
+        float pauseTime = 0.2f;
         float tick = 0f;
         while (tick < 10f)
         {
