@@ -248,27 +248,51 @@ public class NetworkEnemyHandler : NetworkBehaviour
     }
 
 
-    public void HandleEnemyTakeDamage(EnemyVisual target, int damage)
+    public void HandleEnemyTakeDamage(EnemyVisual target, ulong playerId,  int damage)
     {
         bool isEnemyIdFound = false;
-        ushort targetId = 0; 
+        ushort targetId = 0;
         foreach (KeyValuePair<ushort, EnemyVisual> pair in internalTrackingList)
         {
             if (target == pair.Value)
             {
                 targetId = pair.Key;
                 isEnemyIdFound = true;
-                break; 
+                break;
             }
         }
 
         if (isEnemyIdFound)
         {
-            ulong playerId = NetworkManager.Singleton.LocalClientId;
+            //ulong playerId = NetworkManager.Singleton.LocalClientId;
             EnemyManager.Instance.DealDamageToEnemy(playerId, targetId, damage);
 
         }
     }
+
+
+
+    //public void HandleEnemyTakeDamage(EnemyVisual target, int damage)
+    //{
+    //    bool isEnemyIdFound = false;
+    //    ushort targetId = 0; 
+    //    foreach (KeyValuePair<ushort, EnemyVisual> pair in internalTrackingList)
+    //    {
+    //        if (target == pair.Value)
+    //        {
+    //            targetId = pair.Key;
+    //            isEnemyIdFound = true;
+    //            break; 
+    //        }
+    //    }
+
+    //    if (isEnemyIdFound)
+    //    {
+    //        ulong playerId = NetworkManager.Singleton.LocalClientId;
+    //        EnemyManager.Instance.DealDamageToEnemy(playerId, targetId, damage);
+
+    //    }
+    //}
 
 
     public bool TryGetVisual(ushort id, out EnemyVisual visual)

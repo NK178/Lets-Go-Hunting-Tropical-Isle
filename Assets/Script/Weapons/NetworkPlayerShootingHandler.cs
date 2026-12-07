@@ -234,13 +234,14 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    private void ReportHitRpc(bool onEnemy, ushort enemyId, Vector3 offset, Vector3 worldPoint, GUNTYPE gunType)
+    private void ReportHitRpc(bool onEnemy, ushort enemyId, Vector3 offset, Vector3 worldPoint, GUNTYPE gunType, RpcParams rpcParams = default)
     {
         if (onEnemy && gunType != GUNTYPE.NUM_TYPE)
         {
+            ulong playerId = rpcParams.Receive.SenderClientId;
             int dmg = weaponContainer.GetGunContainer(gunType).gunData.damage;
             if (NetworkEnemyHandler.Instance.TryGetVisual(enemyId, out EnemyVisual v))
-                NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(v, dmg);
+                NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(v, playerId, dmg);
 
         }
         HandleHitFXRpc(onEnemy, enemyId, offset, worldPoint);
