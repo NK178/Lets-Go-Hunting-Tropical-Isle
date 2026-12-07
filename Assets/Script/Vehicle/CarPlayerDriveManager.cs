@@ -22,6 +22,9 @@ public class CarPlayerDriveManager : NetworkBehaviour
 
     [Header("References")]
     [SerializeField] private CarDataReference carPartReference;
+
+    //maybe not the best to ref like this but will do 
+    [SerializeField] private CarDriveHeatingHandler heatingHandler;
     [SerializeField] private GameObject playerDrivePosition;
     [SerializeField] private GameObject playerPassengerPosition;
 
@@ -70,6 +73,8 @@ public class CarPlayerDriveManager : NetworkBehaviour
         CarManager.onCarModeChanged += OnCarModeChanged;
         ReadyCoordinator.onEveryoneReady += GetPlayerReference;
         UIEventBus.onUserToggleUpgradeUI += OnUpgradeUIStatusChanged;
+        CarDriveHeatingHandler.OnCarHoodUpdateRotation += HeatingOnUpdateHoodRotation; 
+        CarDriveHeatingHandler.OnSmokeParticleStatusUpdated += HeatingOnUpdateSmokeParticle; 
     }
 
     private void OnDisable()
@@ -78,6 +83,36 @@ public class CarPlayerDriveManager : NetworkBehaviour
         CarManager.onCarModeChanged -= OnCarModeChanged;
         ReadyCoordinator.onEveryoneReady -= GetPlayerReference;
         UIEventBus.onUserToggleUpgradeUI -= OnUpgradeUIStatusChanged;
+        CarDriveHeatingHandler.OnCarHoodUpdateRotation -= HeatingOnUpdateHoodRotation;
+        CarDriveHeatingHandler.OnSmokeParticleStatusUpdated -= HeatingOnUpdateSmokeParticle;
+    }
+
+    private void HeatingOnUpdateHoodRotation(Vector3 localRotation)
+    {
+        HeatingUpdateRotationRpc(localRotation); 
+    }
+
+    private void HeatingOnUpdateSmokeParticle(bool toggle)
+    {
+        HeatingUpdateSmokeRpc(toggle);
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void HeatingUpdateRotationRpc(Vector3 localRotation)
+    {
+        if (IsOwner)
+            return; 
+
+        heatingHandler.UpdateHoodRotation(localRotation);
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void HeatingUpdateSmokeRpc(bool toggle)
+    {
+        if (IsOwner)
+            return;
+
+        heatingHandler.ToggleSmokeParticle(toggle);
     }
 
     private void GetPlayerReference()
