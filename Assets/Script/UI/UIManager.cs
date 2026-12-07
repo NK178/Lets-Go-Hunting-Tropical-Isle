@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SocialPlatforms.Impl;
 
 
 /// <summary>
@@ -16,7 +17,8 @@ public class UIManager : MonoBehaviour
         PlayerHealth.OnHealthChanged += OnPlayerHealthChanged;
         CarPlayerDriveManager.onDriverFatigueChanged += OnDriverFatigueChanged;
         CarManager.onCarModeChanged += onCarModeChanged;
-        ScoreManager.OnIndividualScoreChanged += onIndividualScoreChanged; 
+        ScoreManager.OnIndividualScoreChanged += onIndividualScoreChanged;
+        NetworkPlayerShootingHandler.OnBulletCountUpdated += OnBulletFired;
     }
 
     private void OnDisable()
@@ -25,8 +27,11 @@ public class UIManager : MonoBehaviour
         CarPlayerDriveManager.onDriverFatigueChanged -= OnDriverFatigueChanged;
         CarManager.onCarModeChanged -= onCarModeChanged;
         ScoreManager.OnIndividualScoreChanged -= onIndividualScoreChanged;
+        NetworkPlayerShootingHandler.OnBulletCountUpdated -= OnBulletFired;
 
     }
+
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -68,12 +73,12 @@ public class UIManager : MonoBehaviour
         {
             UIEventBus.onMouseLockStatus?.Invoke(true);
 
-            UIEventBus.onToggleScoreUI?.Invoke(false); 
+            UIEventBus.onToggleShootUI?.Invoke(false); 
         }
         else if (carmode == CARMODE.AUTO_DRIVE)
         {
             UIEventBus.onMouseLockStatus?.Invoke(false);
-            UIEventBus.onToggleScoreUI?.Invoke(true);
+            UIEventBus.onToggleShootUI?.Invoke(true);
         }
     }
 
@@ -81,4 +86,17 @@ public class UIManager : MonoBehaviour
     {
         UIEventBus.onIndividualScoreChanged?.Invoke(playerId, score); 
     }
+
+
+    private void OnBulletFired(int ammoCount)
+    {
+        UIEventBus.onPlayerAmmoUpdated?.Invoke(ammoCount);
+
+    }
+
+    //private void OnBulletFired(ulong playerId, int ammoCount)
+    //{
+    //    UIEventBus.onPlayerAmmoUpdated?.Invoke(playerId, ammoCount);
+
+    //}
 }

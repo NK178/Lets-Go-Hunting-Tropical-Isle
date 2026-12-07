@@ -534,7 +534,7 @@ MonoBehaviour:
   objectDump: {fileID: 6657891398089127151}
   shootRaycastDistance: 80
   autoReloadTime: 0.3
-  trailSpeed: 15
+  trailSpeed: 45
   gunRecoilStrength: 0.2
   recoilRecoverySpeed: 20
   shootableLayerMask:

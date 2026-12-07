@@ -1,7 +1,9 @@
+using System;
 using System.Collections;
+using Unity.Android.Gradle;
 using Unity.Netcode;
+using UnityEditor.PackageManager;
 using UnityEngine;
-using static UnityEditor.PlayerSettings;
 
 
 /// <summary>
@@ -59,6 +61,10 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     private GUNTYPE currentGunType = GUNTYPE.NUM_TYPE;
 
     private Camera cameraReference;
+
+    //public static Action<ulong, int> OnBulletCountUpdated; 
+
+    public static Action<int> OnBulletCountUpdated; 
 
     /// <summary>
     /// CONSIDER MOVING THIS GUN SMOOTHING THING ELSEWHERE
@@ -196,11 +202,13 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         fireWeaponCoroutine = FireWeaponCoroutine();
         StartCoroutine(fireWeaponCoroutine);
 
+        OnBulletCountUpdated?.Invoke(currentGunAmmo);
 
         if (currentGunAmmo == 0 && reloadWeaponCoroutine == null)
         {
             reloadWeaponCoroutine = ReloadWeaponCoroutine();
             StartCoroutine(reloadWeaponCoroutine);
+
         }
 
 
@@ -282,6 +290,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
                 }
             }
         }
+
     }
 
     //[Rpc(SendTo.Server)]
@@ -594,6 +603,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         yield return new WaitForSeconds(autoReloadTime);
         currentGunAmmo = gunContainer.gunData.magazineAmmo;
         reloadWeaponCoroutine = null;
+        OnBulletCountUpdated?.Invoke(currentGunAmmo);
     }
 
 

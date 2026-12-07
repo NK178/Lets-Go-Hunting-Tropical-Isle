@@ -27,13 +27,14 @@ public class ScoreUIHandler : MonoBehaviour
     private void OnEnable()
     {
         UIEventBus.onIndividualScoreChanged += OnIndividualScoreChanged;      
-        UIEventBus.onToggleScoreUI += ToggleUI;      
+        UIEventBus.onToggleShootUI += ToggleUI;
+
     }
 
     private void OnDisable()
     {
         UIEventBus.onIndividualScoreChanged -= OnIndividualScoreChanged;
-        UIEventBus.onToggleScoreUI -= ToggleUI;
+        UIEventBus.onToggleShootUI -= ToggleUI;
 
     }
 
