@@ -1,8 +1,6 @@
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.UIElements;
 
 
 [System.Serializable]
@@ -11,6 +9,7 @@ public class ScoreUIContainer
     public GameObject mainPanel;
     public TMP_Text scoreText;
 }
+
 
 public class ScoreUIHandler : MonoBehaviour
 {
@@ -47,6 +46,17 @@ public class ScoreUIHandler : MonoBehaviour
         }
         else
             mainPanel.gameObject.SetActive(false); 
+
+        if (GameManager.Instance.IsGameSinglePlayer())
+        {
+            hostContainer.mainPanel.gameObject.SetActive(true);
+            clientContainer.mainPanel.gameObject.SetActive(false);
+        }
+        else
+        {
+            hostContainer.mainPanel.gameObject.SetActive(true);
+            clientContainer.mainPanel.gameObject.SetActive(true);
+        }
     }
 
     // Update is called once per frame

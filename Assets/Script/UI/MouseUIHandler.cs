@@ -1,7 +1,6 @@
-using System.Runtime.InteropServices.WindowsRuntime;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.ProBuilder;
+
 
 public class MouseUIHandler : MonoBehaviour
 {
@@ -11,10 +10,13 @@ public class MouseUIHandler : MonoBehaviour
     [SerializeField] private RectTransform mouseNotSelfUI;
 
     private GameObject otherPlayerRef;
-    private Transform otherWeap; 
+    private Transform otherWeap;
+
+    private bool isActive = false; 
 
     private void OnEnable()
     {
+        //7/12 NEED TO CHANGE TO DIFF METHOD, THIS WRONG WAY TO USE IT
         UIEventBus.onMouseLockStatus += OnMouseLockStatus;
 
         ReadyCoordinator.onEveryoneReady += GetOtherPlayer;
@@ -37,6 +39,9 @@ public class MouseUIHandler : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (!isActive)
+            return; 
+
         //FOR LOCAL SELF 
         mouseUI.position = InputManager.currentMousePosition;
 
@@ -87,6 +92,7 @@ public class MouseUIHandler : MonoBehaviour
             Cursor.lockState = CursorLockMode.None;
         }
 
+        isActive = !shouldLock;
         mouseUI.gameObject.SetActive(!shouldLock);
 
         if (!GameManager.Instance.IsGameSinglePlayer())
