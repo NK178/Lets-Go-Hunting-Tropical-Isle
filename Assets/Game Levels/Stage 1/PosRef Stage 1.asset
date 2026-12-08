@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74134969146993f458e356df6e7a3f12, type: 3}
+  m_Name: PosRef Stage 1
+  m_EditorClassIdentifier: Assembly-CSharp::CombatPositionReference
+  list:
+  - signal: {fileID: 11400000, guid: 91ababbe0d9727b43aec7f42b11082ab, type: 2}
+    combatPos: 0
+    yawRotation: 0
+  - signal: {fileID: 11400000, guid: 3eefacddf89cf5d4b8d368763a32b3b2, type: 2}
+    combatPos: 2
+    yawRotation: 0
+  - signal: {fileID: 11400000, guid: 1e2ce8b456a5c244b941794ed16b81d4, type: 2}
+    combatPos: 1
+    yawRotation: -15
+  - signal: {fileID: 11400000, guid: f235831542b290749a65c254fd8aecf3, type: 2}
+    combatPos: 2
+    yawRotation: -15

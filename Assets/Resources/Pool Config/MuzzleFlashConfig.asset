@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a67d1a07d481a5041a48d1042673c79d, type: 3}
+  m_Name: MuzzleFlashConfig
+  m_EditorClassIdentifier: Assembly-CSharp::VFXPoolConfig
+  prefab: {fileID: 1849383955377327187, guid: 745d1dcd4266f424996dddd8e9e17d43, type: 3}
+  settings:
+    prewarm: 10
+    maxSize: 15
+  cleanupTime: 1

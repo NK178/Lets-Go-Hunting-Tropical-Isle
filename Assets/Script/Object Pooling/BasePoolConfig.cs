@@ -1,0 +1,18 @@
+using UnityEngine;
+
+// 1/12 SHOULD MAKE THIS INTO A STRUCT BASICALY COMPOSITION
+
+/// <summary>
+/// 
+/// Base class for object pooling config, with the common data inside pool settings,
+/// any unique data will be kept in the respective classes' config
+/// 
+/// </summary>
+/// 
+
+
+//public class BasePoolConfig : ScriptableObject
+//{
+//    public PoolSettings poolSettings; 
+//}
+

@@ -1,5 +1,21 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-9127131790683143383
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81180773991d8724ab7f2d216912b564, type: 3}
+  m_Name: ChromaticAberration
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.ChromaticAberration
+  active: 1
+  intensity:
+    m_OverrideState: 1
+    m_Value: 0.386
 --- !u!114 &-7893295128165547882
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -34,6 +50,9 @@ MonoBehaviour:
   highQualityFiltering:
     m_OverrideState: 1
     m_Value: 1
+  filter:
+    m_OverrideState: 0
+    m_Value: 0
   downscale:
     m_OverrideState: 0
     m_Value: 0
@@ -47,6 +66,51 @@ MonoBehaviour:
   dirtIntensity:
     m_OverrideState: 0
     m_Value: 0
+--- !u!114 &-3747325322321372918
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8674f08f468450640b1e1a635d53af8e, type: 3}
+  m_Name: GlassShatterVolume
+  m_EditorClassIdentifier: Assembly-CSharp::GlassShatterVolume
+  active: 0
+  crackNormal:
+    m_OverrideState: 1
+    m_Value: {fileID: 2800000, guid: 38761aad57d2b19479856aa7b66459fe, type: 3}
+    dimension: 1
+  crackMask:
+    m_OverrideState: 1
+    m_Value: {fileID: 2800000, guid: 2b6f87e7d9e13604186568ad5980d784, type: 3}
+    dimension: 1
+  crackTint:
+    m_OverrideState: 1
+    m_Value: {r: 0.85, g: 0.95, b: 1, a: 1}
+  strength:
+    m_OverrideState: 1
+    m_Value: 0.0087
+  tiling:
+    m_OverrideState: 1
+    m_Value: 1
+  softness:
+    m_OverrideState: 1
+    m_Value: 0.182
+  progress:
+    m_OverrideState: 1
+    m_Value: 0.31
+  impactPoint:
+    m_OverrideState: 1
+    m_Value: {x: 0.07, y: -0.4}
+  intensity:
+    m_OverrideState: 1
+    m_Value: 1
+  shouldActive:
+    m_OverrideState: 1
+    m_Value: 1
 --- !u!114 &-3357603926938260329
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -68,12 +132,31 @@ MonoBehaviour:
     m_Value: {x: 0.5, y: 0.5}
   intensity:
     m_OverrideState: 1
-    m_Value: 0.2
+    m_Value: 0.319
   smoothness:
     m_OverrideState: 0
     m_Value: 0.2
   rounded:
     m_OverrideState: 0
+    m_Value: 0
+--- !u!114 &-3354444935427959240
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a4e99497beb34b44852d262cdb1e5b9, type: 3}
+  m_Name: BlackAndWhiteVolume
+  m_EditorClassIdentifier: Assembly-CSharp::BlackAndWhiteVolume
+  active: 1
+  intensity:
+    m_OverrideState: 1
+    m_Value: 0.546
+  shouldActive:
+    m_OverrideState: 1
     m_Value: 0
 --- !u!114 &11400000
 MonoBehaviour:
@@ -92,6 +175,9 @@ MonoBehaviour:
   - {fileID: -7893295128165547882}
   - {fileID: 7391319092446245454}
   - {fileID: -3357603926938260329}
+  - {fileID: -9127131790683143383}
+  - {fileID: -3354444935427959240}
+  - {fileID: -3747325322321372918}
 --- !u!114 &849379129802519247
 MonoBehaviour:
   m_ObjectHideFlags: 3
