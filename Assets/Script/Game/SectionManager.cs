@@ -1,7 +1,7 @@
+using NUnit.Framework.Interfaces;
 using System;
 using System.Collections.Generic;
 using Unity.Netcode;
-using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -125,9 +125,12 @@ public class SectionManager : MonoBehaviour
         //if (enableDebugText)
         //    Debug.Log("END WAVE CURR INDEX: " + currentWaveIndex + " TOTAL: " + waveDataList.Count);
 
-        StopCoroutine(waveFunctionCoroutine);
+        if (waveFunctionCoroutine != null)
+            StopCoroutine(waveFunctionCoroutine);
         waveFunctionCoroutine = null;
-        currentWaveFunction.Exit();
+
+        if (currentWaveFunction != null)
+            currentWaveFunction.Exit();
         isWaveCoroutineActive = false; 
 
         //to end this part 
@@ -180,9 +183,10 @@ public class SectionManager : MonoBehaviour
     }
 
 
-    //public void StartUpCoroutine(IEnumerator coroutine )
-
-
+    public int GetSectionIndex()
+    {
+        return sectionIndex;
+    }
 }
 
 

@@ -1,6 +1,7 @@
-
+using JetBrains.Annotations;
 using System;
 using System.Collections.Generic;
+using TMPro;
 using Unity.Netcode;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -14,12 +15,18 @@ using UnityEngine.UI;
 
 
 [System.Serializable]
-public class CarSpawnTransformSetting 
+public class TransformTemplate 
 {
-    public Vector3 position;
-    public Vector3 rotation; 
+    public Vector3 position = Vector3.zero;
+    public Vector3 rotation = Vector3.zero; 
 }
 
+[System.Serializable]
+public class CarSpawnTransformSetting
+{
+    public int index; 
+    public TransformTemplate template; 
+}
 
 public class TempNetworkSpawner : MonoBehaviour
 {
@@ -32,10 +39,17 @@ public class TempNetworkSpawner : MonoBehaviour
 
 
     [Header("Debug Spawn Settings")]
-    [SerializeField] private int startingAreaIndex;
+    [SerializeField] private Toggle IsSetSpawningToggle;
+    [SerializeField] private TMP_InputField sectionIndexInputField;
+    [SerializeField] private GameObject sectionPanel; 
     [SerializeField] private GameSignalGroup signalGroup;
-    [SerializeField] private List<CarSpawnTransformSetting> spawnSettings; 
+    [SerializeField] private List<CarSpawnTransformSetting> inputSpawnSettings = new();
 
+    //[SerializeField] private List<CarSpawnTransformSetting> inputSpawnSettings = new();
+
+    private List<TransformTemplate> activeSpawnSettingsList = null; 
+
+    private int startingAreaIndex;
 
     [Header("Settings")]
     //[SerializeField] private 
@@ -53,11 +67,22 @@ public class TempNetworkSpawner : MonoBehaviour
 
     public static Action<GameObject> onVehicleSpawned;
 
-    public static Action<GameSignal> onSectionSelected; 
-    //private NetworkVariable<bool> IsSolo = new NetworkVariable<bool>();
-    //[SerializeField] private NetworkPlayerSpawner playerSpawner; 
-    void Awake()
+    public static Action<int, GameSignal> onSectionSelected;
+    //public static Action<GameSignal> onSectionSelected; 
 
+
+
+    private void OnEnable()
+    {
+        IsSetSpawningToggle.onValueChanged.AddListener(OnSetSpawningToggleChanged); 
+    }
+
+    private void OnDisable()
+    {
+        IsSetSpawningToggle.onValueChanged.RemoveListener(OnSetSpawningToggleChanged);
+    }
+
+    void Awake()
     {
         //Basically editor build check for debug 
 
@@ -92,6 +117,11 @@ public class TempNetworkSpawner : MonoBehaviour
     {
         m_StartHostButton.onClick.AddListener(StartHost);
         m_StartClientButton.onClick.AddListener(StartClient);
+
+        IsSetSpawningToggle.isOn = false;
+
+        sectionPanel.SetActive(false);
+        
     }
 
     void StartClient()
@@ -144,27 +174,75 @@ public class TempNetworkSpawner : MonoBehaviour
     {
 
         Vector3 spawnLocation = Vector3.zero;
-        GameSignal targetSignal = null; 
-        spawnLocation = spawnSettings[startingAreaIndex].position;
+        Vector3 spawnRotation = Vector3.zero;
 
-        for (int i = 0; i < signalGroup.signals.Count; i++)
+
+        if (!IsSetSpawningToggle.isOn)
         {
-            if (startingAreaIndex == i)
+            spawnLocation = Vector3.zero;
+            spawnRotation = Vector3.zero; 
+        }
+        else
+        {
+
+            if (inputSpawnSettings == null)
+                Debug.Log("INPUT SPAWN SETTING NULL FOR SOME REASON");
+
+
+            activeSpawnSettingsList = new List<TransformTemplate>();
+
+            for (int j = 0; j < signalGroup.signals.Count; j++)
             {
-                targetSignal = signalGroup.signals[i];
-                break;
+                TransformTemplate matchedTemplate = new TransformTemplate(); 
+                for (int k = 0; k < inputSpawnSettings.Count; k++)
+                {
+                    if (inputSpawnSettings[k].index == j)
+                    {
+                        matchedTemplate = inputSpawnSettings[k].template;
+                        break;
+                    }
+                }
+                activeSpawnSettingsList.Add(matchedTemplate);
             }
+
+            int.TryParse(sectionIndexInputField.text, out int interpretedValue);
+
+            startingAreaIndex = interpretedValue; 
+
+            GameSignal targetSignal = null;
+            int sectionIndex = 0;
+
+            //Debug.Log("COUNT: " + signalGroup.signals.Count + " SMTH: " + startingAreaIndex);
+
+            spawnLocation = activeSpawnSettingsList[startingAreaIndex].position;
+            spawnRotation = activeSpawnSettingsList[startingAreaIndex].rotation;
+
+            for (int i = 0; i < signalGroup.signals.Count; i++)
+            {
+                if (startingAreaIndex == i)
+                {
+                    targetSignal = signalGroup.signals[i];
+                    sectionIndex = signalGroup.signals[i].sectionId;
+                    break;
+                }
+            }
+
+            //for game manager
+            onSectionSelected?.Invoke(sectionIndex, targetSignal);
         }
         
-        GameObject instance = Instantiate(vehicle, spawnLocation, Quaternion.Euler(debugRotation));
+        GameObject instance = Instantiate(vehicle, spawnLocation, Quaternion.Euler(spawnRotation));
 
         NetworkObject netObj = instance.GetComponent<NetworkObject>();
         netObj.Spawn();
 
         onVehicleSpawned?.Invoke(instance);
 
-        if (debugSkipToSection)
-            onSectionSelected?.Invoke(targetSignal);
+    }
+
+    private void OnSetSpawningToggleChanged(bool condition)
+    {
+        sectionPanel.SetActive(condition); 
     }
 
 

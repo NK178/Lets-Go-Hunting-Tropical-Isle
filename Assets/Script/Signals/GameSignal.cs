@@ -1,3 +1,5 @@
+
+
 using System;
 using UnityEngine;
 
@@ -25,6 +27,8 @@ public class SignalContainer
 [CreateAssetMenu(fileName = "GameSignal", menuName = "Scriptable Objects/GameSignal")]
 public class GameSignal : ScriptableObject
 {
+    //used with section manager 
+    public int sectionId; 
 
     [SerializeField] private GAMESIGNALTYPE gameSignalType;
     private event Action<SignalContainer> OnSignalRaised;
@@ -32,7 +36,7 @@ public class GameSignal : ScriptableObject
     public void Raise()
     {
         int hashId = FunctionUtils.FNVHash(this.name);
-        
+
         OnSignalRaised?.Invoke(new SignalContainer(gameSignalType, hashId));
 
         //OnSignalRaised?.Invoke(new SignalContainer(gameSignalType, GetInstanceID()));
@@ -52,24 +56,10 @@ public class GameSignal : ScriptableObject
     {
         return gameSignalType;
     }
-
-
-    //CONSIDER MOVING THIS TO A MATH FUNCTION CLASSS
-
-    //private int FNVHash(string s)
-    //{
-    //    unchecked
-    //    {
-    //        uint hash = 2166136261;
-    //        foreach (char c in s)
-    //        {
-    //            hash ^= c;
-    //            hash *= 16777619;
-    //        }
-    //        return (int)hash;
-    //    }
-    //}
 }
+
+
+
 
 
 
@@ -81,9 +71,22 @@ public class GameSignal : ScriptableObject
 
 //public enum GAMESIGNALTYPE
 //{
-//    START_SECTION, 
+//    START_SECTION,
 //    MID_SECTION,
 //    END_SECTION
+//}
+
+////will contain the SO's unique ID for comparisions 
+//[System.Serializable]
+//public class SignalContainer
+//{
+//    public GAMESIGNALTYPE type;
+//    public int id;
+//    public SignalContainer(GAMESIGNALTYPE type, int id)
+//    {
+//        this.id = id;
+//        this.type = type;
+//    }
 //}
 
 
@@ -92,19 +95,23 @@ public class GameSignal : ScriptableObject
 //{
 
 //    [SerializeField] private GAMESIGNALTYPE gameSignalType;
-//    private event Action<GAMESIGNALTYPE> OnSignalRaised;
+//    private event Action<SignalContainer> OnSignalRaised;
 
 //    public void Raise()
 //    {
-//        OnSignalRaised?.Invoke(gameSignalType);
+//        int hashId = FunctionUtils.FNVHash(this.name);
+
+//        OnSignalRaised?.Invoke(new SignalContainer(gameSignalType, hashId));
+
+//        //OnSignalRaised?.Invoke(new SignalContainer(gameSignalType, GetInstanceID()));
 //    }
 
-//    public void RegisterListener(Action<GAMESIGNALTYPE> listener)
+//    public void RegisterListener(Action<SignalContainer> listener)
 //    {
 //        OnSignalRaised += listener;
 //    }
 
-//    public void UnregisterListener(Action<GAMESIGNALTYPE> listener)
+//    public void UnregisterListener(Action<SignalContainer> listener)
 //    {
 //        OnSignalRaised -= listener;
 //    }
@@ -114,4 +121,3 @@ public class GameSignal : ScriptableObject
 //        return gameSignalType;
 //    }
 //}
-

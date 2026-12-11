@@ -1,8 +1,6 @@
 
-using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -66,7 +64,7 @@ public class GameManager : MonoBehaviour
         SectionManager.onRequestSectionAction += OnRequestSectionAction;
         SceneManager.sceneUnloaded += OnSceneUnloaded;
 
-        TempNetworkSpawner.onSectionSelected += OnSectionStartSelected; 
+        TempNetworkSpawner.onSectionSelected += OnDebugSkipToSection; 
 
         //check incase stuff missed
         foreach (SectionManager section in SectionManager.AllSections)
@@ -86,7 +84,7 @@ public class GameManager : MonoBehaviour
         SectionManager.onRequestSectionAction -= OnRequestSectionAction;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
 
-        TempNetworkSpawner.onSectionSelected -= OnSectionStartSelected;
+        TempNetworkSpawner.onSectionSelected -= OnDebugSkipToSection;
 
     }
 
@@ -161,9 +159,42 @@ public class GameManager : MonoBehaviour
         currentSectionIndex = 0; 
     }
 
-    private void OnSectionStartSelected(GameSignal gameSignal)
+    private void OnDebugSkipToSection(int targetSectionIndex, GameSignal gameSignal)
     {
+        currentSectionIndex = targetSectionIndex;
 
+        SectionManager targetSection = null; 
+        foreach(SectionManager section in activeSections)
+        {
+            if (section.GetSectionIndex() == targetSectionIndex)
+            {
+                targetSection = section; 
+            }
+        }
+
+        GAMESIGNALTYPE signalType = gameSignal.GetSignalType();
+
+        if (targetSection != null)
+        {
+            if (signalType == GAMESIGNALTYPE.START_SECTION)
+            {
+                targetSection.StartNextWave();
+            }
+            else if (signalType == GAMESIGNALTYPE.MID_SECTION)
+            {
+                targetSection.EndWave();
+                targetSection.StartNextWave();
+            }
+            else if (signalType == GAMESIGNALTYPE.END_SECTION)
+            {
+                targetSection.EndWave();
+                currentSectionIndex++;
+                if (currentSectionIndex == activeSections.Count)
+                {
+                    currentSectionIndex = activeSections.Count - 1;
+                }
+            }
+        }
     }
 
     private void OnLoadCompleted(string sceneName, LoadSceneMode mode,

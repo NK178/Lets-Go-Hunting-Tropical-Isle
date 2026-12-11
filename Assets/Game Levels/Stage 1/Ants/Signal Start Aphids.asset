@@ -12,4 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a30083cbcda6104497316168b22329f, type: 3}
   m_Name: Signal Start Aphids
   m_EditorClassIdentifier: Assembly-CSharp::GameSignal
+  sectionId: 1
   gameSignalType: 0
