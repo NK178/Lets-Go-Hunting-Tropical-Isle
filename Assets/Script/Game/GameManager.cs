@@ -64,7 +64,9 @@ public class GameManager : MonoBehaviour
         //ReadyCoordinator.onUpdateRequireCount += UpdateCount;
         SectionManager.onRegsiterSection += OnRegisterSection;
         SectionManager.onRequestSectionAction += OnRequestSectionAction;
-        SceneManager.sceneUnloaded += OnSceneUnloaded; 
+        SceneManager.sceneUnloaded += OnSceneUnloaded;
+
+        TempNetworkSpawner.onSectionSelected += OnSectionStartSelected; 
 
         //check incase stuff missed
         foreach (SectionManager section in SectionManager.AllSections)
@@ -83,6 +85,8 @@ public class GameManager : MonoBehaviour
         SectionManager.onRegsiterSection -= OnRegisterSection;
         SectionManager.onRequestSectionAction -= OnRequestSectionAction;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
+
+        TempNetworkSpawner.onSectionSelected -= OnSectionStartSelected;
 
     }
 
@@ -155,6 +159,11 @@ public class GameManager : MonoBehaviour
     {
         activeSections.Clear();
         currentSectionIndex = 0; 
+    }
+
+    private void OnSectionStartSelected(GameSignal gameSignal)
+    {
+
     }
 
     private void OnLoadCompleted(string sceneName, LoadSceneMode mode,

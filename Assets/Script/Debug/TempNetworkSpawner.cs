@@ -1,6 +1,8 @@
 
 using System;
+using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 /// <summary>
@@ -9,6 +11,15 @@ using UnityEngine.UI;
 ///  14/10
 /// TEMP FOR NOW WHEN I SET UP LOBBY PROPERLY THEN I WILL CONVER THIS
 /// </summary>
+
+
+[System.Serializable]
+public class CarSpawnTransformSetting 
+{
+    public Vector3 position;
+    public Vector3 rotation; 
+}
+
 
 public class TempNetworkSpawner : MonoBehaviour
 {
@@ -20,12 +31,19 @@ public class TempNetworkSpawner : MonoBehaviour
     [SerializeField] private Button m_StartClientButton;
 
 
+    [Header("Debug Spawn Settings")]
+    [SerializeField] private int startingAreaIndex;
+    [SerializeField] private GameSignalGroup signalGroup;
+    [SerializeField] private List<CarSpawnTransformSetting> spawnSettings; 
+
+
     [Header("Settings")]
     //[SerializeField] private 
     [SerializeField] private Vector3 debugVehicleLocation;
-    [SerializeField] private Vector3 debugRotation; 
+    [SerializeField] private Vector3 debugRotation;
 
-
+    [Header("Debug")]
+    [SerializeField] private bool debugSkipToSection;
 
 
     [Header("TO DELETE IF FROM MENU")]
@@ -34,10 +52,12 @@ public class TempNetworkSpawner : MonoBehaviour
     [SerializeField] private PersistentClientDataHandler persistentClientDataHandler;
 
     public static Action<GameObject> onVehicleSpawned;
+
+    public static Action<GameSignal> onSectionSelected; 
     //private NetworkVariable<bool> IsSolo = new NetworkVariable<bool>();
     //[SerializeField] private NetworkPlayerSpawner playerSpawner; 
-
     void Awake()
+
     {
         //Basically editor build check for debug 
 
@@ -122,12 +142,29 @@ public class TempNetworkSpawner : MonoBehaviour
 
     private void SpawningEvent()
     {
-        GameObject instance = Instantiate(vehicle, debugVehicleLocation, Quaternion.Euler(debugRotation));
+
+        Vector3 spawnLocation = Vector3.zero;
+        GameSignal targetSignal = null; 
+        spawnLocation = spawnSettings[startingAreaIndex].position;
+
+        for (int i = 0; i < signalGroup.signals.Count; i++)
+        {
+            if (startingAreaIndex == i)
+            {
+                targetSignal = signalGroup.signals[i];
+                break;
+            }
+        }
+        
+        GameObject instance = Instantiate(vehicle, spawnLocation, Quaternion.Euler(debugRotation));
 
         NetworkObject netObj = instance.GetComponent<NetworkObject>();
         netObj.Spawn();
 
         onVehicleSpawned?.Invoke(instance);
+
+        if (debugSkipToSection)
+            onSectionSelected?.Invoke(targetSignal);
     }
 
 
