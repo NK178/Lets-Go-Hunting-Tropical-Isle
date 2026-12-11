@@ -12,7 +12,6 @@ using UnityEngine.UI;
 
 public class TempNetworkSpawner : MonoBehaviour
 {
-    [Tooltip("Network things that are required to spawn in.")]
     [Header("References")]
     [SerializeField] private GameObject vehicle;
     [SerializeField] private GameObject UIContainer;
@@ -22,8 +21,12 @@ public class TempNetworkSpawner : MonoBehaviour
 
 
     [Header("Settings")]
+    //[SerializeField] private 
     [SerializeField] private Vector3 debugVehicleLocation;
     [SerializeField] private Vector3 debugRotation; 
+
+
+
 
     [Header("TO DELETE IF FROM MENU")]
     [SerializeField] private NetworkManager networkManager;

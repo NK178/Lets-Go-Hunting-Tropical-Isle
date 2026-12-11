@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -22,7 +23,7 @@ public enum CLIENT_TYPE
 //{
 //    public GameObject player;
 //    public CLIENT_TYPE type; 
-//}
+//} 
 
 
 // 12/2 FUTURE TO USE INTERFACE!! USE WITH SECTIONS AND ALL THAT 
@@ -46,15 +47,50 @@ public class GameManager : MonoBehaviour
 
     public GameObject carReference = null;
 
+    private List<SectionManager> activeSections = new List<SectionManager>();
+
+    private int currentSectionIndex = 0;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticState()
     {
         Instance = null;
     }
 
+
+
+    private void OnEnable()
+    {
+        //ReadyCoordinator.onUpdateRequireCount += UpdateCount;
+        SectionManager.onRegsiterSection += OnRegisterSection;
+        SectionManager.onRequestSectionAction += OnRequestSectionAction;
+        SceneManager.sceneUnloaded += OnSceneUnloaded; 
+
+        //check incase stuff missed
+        foreach (SectionManager section in SectionManager.AllSections)
+        {
+            if (!activeSections.Contains(section))
+                activeSections.Add(section); 
+        }
+    }
+
+    private void OnDisable()
+    {
+        var nm = NetworkManager.Singleton;
+        if (nm != null && nm.SceneManager != null)
+            nm.SceneManager.OnLoadEventCompleted -= OnLoadCompleted;
+        
+        SectionManager.onRegsiterSection -= OnRegisterSection;
+        SectionManager.onRequestSectionAction -= OnRequestSectionAction;
+        SceneManager.sceneUnloaded -= OnSceneUnloaded;
+
+    }
+
+
     private void Awake()
     {
-        if (Instance == null) {
+        if (Instance == null)
+        {
             Instance = this;
             DontDestroyOnLoad(gameObject);
         }
@@ -69,21 +105,56 @@ public class GameManager : MonoBehaviour
             NetworkManager.Singleton.SceneManager.OnLoadEventCompleted += OnLoadCompleted;
     }
 
-    private void OnEnable()
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
     {
-        //ReadyCoordinator.onUpdateRequireCount += UpdateCount;
+
     }
 
-    private void OnDisable()
+    // Update is called once per frame
+    void Update()
     {
-        var nm = NetworkManager.Singleton;
-        if (nm != null && nm.SceneManager != null)
-            nm.SceneManager.OnLoadEventCompleted -= OnLoadCompleted;
+
+    }
+
+
+    //maybe for me to add some stuff here 
+    private void OnRequestSectionAction(SectionManager section, GAMESIGNALTYPE type)
+    {
+        if (type == GAMESIGNALTYPE.START_SECTION)
+        {
+            section.StartNextWave();
+        }
+        else if (type == GAMESIGNALTYPE.MID_SECTION)
+        {
+            section.EndWave();
+            section.StartNextWave();
+        }
+        else if (type == GAMESIGNALTYPE.END_SECTION)
+        {
+            section.EndWave();
+            currentSectionIndex++;
+            if (currentSectionIndex == activeSections.Count)
+            {
+                currentSectionIndex = activeSections.Count - 1;
+            }
+        }
+    }
+
+    private void OnRegisterSection(SectionManager section)
+    {
+        activeSections.Add(section); 
     }
 
     private void UpdateCount(int count)
     {
         TotalPlayerCount = count; 
+    }
+
+    private void OnSceneUnloaded(Scene scene)
+    {
+        activeSections.Clear();
+        currentSectionIndex = 0; 
     }
 
     private void OnLoadCompleted(string sceneName, LoadSceneMode mode,
@@ -95,25 +166,7 @@ public class GameManager : MonoBehaviour
     }
 
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        //if (PersistentClientDataHandler.Instance != null)
-        //    TotalPlayerCount = PersistentClientDataHandler.Instance.RequiredPlayerCount;
 
-        //Debug.Log($"GMCOUNT: {TotalPlayerCount} REQ: {PersistentClientDataHandler.Instance.RequiredPlayerCount}");
-
-        //if (NetworkManager.Singleton.IsServer)
-        //{
-        //    StartCoroutine(SetUpNetworkObjectsCoroutine(10f));
-        //}
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
 
 
     //private IEnumerator SetUpNetworkObjectsCoroutine(float pollTime)

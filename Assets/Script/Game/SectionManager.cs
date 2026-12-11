@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using Unity.VisualScripting;
@@ -14,6 +13,9 @@ public class WaveData
     public List<GameObject> spawnPoints;
 
 }
+
+
+
 
 public class SectionManager : MonoBehaviour
 {
@@ -42,7 +44,16 @@ public class SectionManager : MonoBehaviour
     private bool isWaveCoroutineActive = false;
 
     //To alert enemy manager 
-    public static Action<bool> onWaveActive; 
+    public static Action<bool> onWaveActive;
+
+    public static Action<SectionManager> onRegsiterSection;
+
+    public static Action<SectionManager,GAMESIGNALTYPE> onRequestSectionAction;
+
+    // This is a safeguard incase of registeration failure in game manager 
+    public static List<SectionManager> AllSections = new List<SectionManager>(); 
+
+
     public Coroutine waveFunctionCoroutine = null;
 
 
@@ -54,6 +65,14 @@ public class SectionManager : MonoBehaviour
         {
             currentWaveIndex = indexSkipToWave;
         }
+
+        AllSections.Add(this); 
+        onRegsiterSection?.Invoke(this);
+    }
+
+    private void OnDestroy()
+    {
+        AllSections.Remove(this); 
     }
 
     // Update is called once per frame
@@ -71,7 +90,7 @@ public class SectionManager : MonoBehaviour
 
     }
 
-    private void StartNextWave()
+    public void StartNextWave()
     {
         if (waveFunctionCoroutine != null)
         {
@@ -101,7 +120,7 @@ public class SectionManager : MonoBehaviour
 
 
 
-    private void EndWave()
+    public void EndWave()
     {
         //if (enableDebugText)
         //    Debug.Log("END WAVE CURR INDEX: " + currentWaveIndex + " TOTAL: " + waveDataList.Count);
@@ -130,19 +149,22 @@ public class SectionManager : MonoBehaviour
     {
         if (!NetworkManager.Singleton.IsServer) return;
 
-        if (signalContainer.type == GAMESIGNALTYPE.START_SECTION)
-        {
-            StartNextWave();
-        }
-        else if (signalContainer.type == GAMESIGNALTYPE.MID_SECTION)
-        {
-            EndWave();
-            StartNextWave();
-        }
-        else if (signalContainer.type == GAMESIGNALTYPE.END_SECTION)
-        {
-            EndWave();
-        }
+        onRequestSectionAction?.Invoke(this, signalContainer.type); 
+        //if (signalContainer.type == GAMESIGNALTYPE.START_SECTION)
+        //{
+
+
+        //    //StartNextWave();
+        //}
+        //else if (signalContainer.type == GAMESIGNALTYPE.MID_SECTION)
+        //{
+        //    EndWave();
+        //    StartNextWave();
+        //}
+        //else if (signalContainer.type == GAMESIGNALTYPE.END_SECTION)
+        //{
+        //    EndWave();
+        //}
     }
 
 

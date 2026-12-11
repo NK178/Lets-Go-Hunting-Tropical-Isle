@@ -21,7 +21,7 @@ MonoBehaviour:
   spawnDensityMin: 3
   spawnDeviationAxisMax: {x: 0, y: 0, z: 0}
   axisSpawnOffset: {x: 0, y: 0, z: 0}
-  enemyTargetOffset: {x: 10, y: 0, z: 0}
+  enemyTargetOffset: {x: 10, y: 0, z: 12}
   followShipMovement: 1
   followDirectionOffset: {x: 15, y: 4, z: -14}
   projectMovementOnSurface: 0
