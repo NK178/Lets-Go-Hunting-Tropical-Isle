@@ -207,12 +207,13 @@ public class MenuManager : MonoBehaviour
 
     private void OnSinglePlayerEntered()
     {
+        Debug.Log("START GAME");
 
-        //START GAME 
-        //ChangeMenuState(MENUSTATE.GAMEPLAY_MODE);
+        cachedRequiredPlayerCount = 1;
+        NetworkManager.Singleton.StartHost();
 
-        //PersistentClientDataHandler.Instance.RequiredPlayerCount = 1;
-        cachedRequiredPlayerCount = 1; 
+        StartGame();
+
     }
 
     private void OnMultiPlayerEntered()
@@ -246,18 +247,18 @@ public class MenuManager : MonoBehaviour
         playerMenuHandler.StartRelayClient(inputCode);
     }
 
-    private void OnRandomizeLobbyCode()
-    {
+    //private void OnRandomizeLobbyCode()
+    //{
 
-    }
+    //}
 
-    private void OnStartGame()
-    {
-        if (!NetworkManager.Singleton.IsHost)
-            return; 
-        Debug.Log("START GAME");
-        StartGame();
-    }
+    //private void OnStartGame()
+    //{
+    //    if (!NetworkManager.Singleton.IsHost)
+    //        return; 
+    //    Debug.Log("START GAME");
+    //    StartGame();
+    //}
 
 
     private void OnClientConnected(ulong clientId)
