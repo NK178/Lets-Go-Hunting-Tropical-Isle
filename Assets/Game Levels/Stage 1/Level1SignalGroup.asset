@@ -12,11 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca6797d439e2fad4daceb0eb0851faf4, type: 3}
   m_Name: Level1SignalGroup
   m_EditorClassIdentifier: Assembly-CSharp::GameSignalContainer
-  signals:
-  - {fileID: 11400000, guid: 6dd50b4cb3bc1854ebe8354b504c0fdb, type: 2}
-  - {fileID: 11400000, guid: b9629cdc96ef3124db524cd677c2ef70, type: 2}
-  - {fileID: 11400000, guid: 9cab81c9cfdfcc246a084479cf5ef217, type: 2}
-  - {fileID: 11400000, guid: f235831542b290749a65c254fd8aecf3, type: 2}
-  - {fileID: 11400000, guid: 1e2ce8b456a5c244b941794ed16b81d4, type: 2}
-  - {fileID: 11400000, guid: 91ababbe0d9727b43aec7f42b11082ab, type: 2}
-  - {fileID: 11400000, guid: 3eefacddf89cf5d4b8d368763a32b3b2, type: 2}
+  areas:
+  - sectionIndex: 0
+    startSignal: {fileID: 11400000, guid: 91ababbe0d9727b43aec7f42b11082ab, type: 2}
+    midSignals: []
+    endSignal: {fileID: 11400000, guid: b9629cdc96ef3124db524cd677c2ef70, type: 2}
+  - sectionIndex: 0
+    startSignal: {fileID: 11400000, guid: 3eefacddf89cf5d4b8d368763a32b3b2, type: 2}
+    midSignals: []
+    endSignal: {fileID: 11400000, guid: 9cab81c9cfdfcc246a084479cf5ef217, type: 2}
+  - sectionIndex: 1
+    startSignal: {fileID: 11400000, guid: 1e2ce8b456a5c244b941794ed16b81d4, type: 2}
+    midSignals:
+    - {fileID: 11400000, guid: f235831542b290749a65c254fd8aecf3, type: 2}
+    endSignal: {fileID: 11400000, guid: 6dd50b4cb3bc1854ebe8354b504c0fdb, type: 2}

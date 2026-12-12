@@ -24,11 +24,12 @@ public class SignalContainer
 }
 
 
+
 [CreateAssetMenu(fileName = "GameSignal", menuName = "Scriptable Objects/GameSignal")]
 public class GameSignal : ScriptableObject
 {
-    //used with section manager 
-    public int sectionId; 
+    // 12/12 REMOVE THIS !!!!
+    //public int sectionId; 
 
     [SerializeField] private GAMESIGNALTYPE gameSignalType;
     private event Action<SignalContainer> OnSignalRaised;

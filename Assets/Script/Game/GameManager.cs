@@ -1,4 +1,5 @@
 
+using System.CodeDom.Compiler;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
@@ -159,42 +160,22 @@ public class GameManager : MonoBehaviour
         currentSectionIndex = 0; 
     }
 
-    private void OnDebugSkipToSection(int targetSectionIndex, GameSignal gameSignal)
+
+    private void OnDebugSkipToSection(int targetSectionIndex, int waveIndex)
     {
         currentSectionIndex = targetSectionIndex;
 
-        SectionManager targetSection = null; 
-        foreach(SectionManager section in activeSections)
+        SectionManager targetSection = null;
+        foreach (SectionManager section in activeSections)
         {
             if (section.GetSectionIndex() == targetSectionIndex)
             {
-                targetSection = section; 
+                targetSection = section;
             }
         }
-
-        GAMESIGNALTYPE signalType = gameSignal.GetSignalType();
 
         if (targetSection != null)
-        {
-            if (signalType == GAMESIGNALTYPE.START_SECTION)
-            {
-                targetSection.StartNextWave();
-            }
-            else if (signalType == GAMESIGNALTYPE.MID_SECTION)
-            {
-                targetSection.EndWave();
-                targetSection.StartNextWave();
-            }
-            else if (signalType == GAMESIGNALTYPE.END_SECTION)
-            {
-                targetSection.EndWave();
-                currentSectionIndex++;
-                if (currentSectionIndex == activeSections.Count)
-                {
-                    currentSectionIndex = activeSections.Count - 1;
-                }
-            }
-        }
+            targetSection.SkipToWave(waveIndex); 
     }
 
     private void OnLoadCompleted(string sceneName, LoadSceneMode mode,

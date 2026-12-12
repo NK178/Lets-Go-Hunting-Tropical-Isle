@@ -1,4 +1,3 @@
-using NUnit.Framework.Interfaces;
 using System;
 using System.Collections.Generic;
 using Unity.Netcode;
@@ -13,9 +12,6 @@ public class WaveData
     public List<GameObject> spawnPoints;
 
 }
-
-
-
 
 public class SectionManager : MonoBehaviour
 {
@@ -186,6 +182,17 @@ public class SectionManager : MonoBehaviour
     public int GetSectionIndex()
     {
         return sectionIndex;
+    }
+
+    public void SkipToWave(int index)
+    {
+        Debug.Log("INDEX: " + index);
+        if (index >= waveDataList.Count)
+            return;
+        Debug.Log("YESINDEX: " + index);
+
+        currentWaveIndex = index; 
+
     }
 }
 

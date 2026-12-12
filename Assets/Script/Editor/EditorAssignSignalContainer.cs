@@ -78,6 +78,10 @@ public class EditorAssignSignalContainer : EditorWindow
                     sourceFolders.Add(folder);
                 }
             }
+
+            if (targetGroup != null)
+                Collect();          // fills as soon as you drop
+
             e.Use();
         }
     }
@@ -99,22 +103,101 @@ public class EditorAssignSignalContainer : EditorWindow
             return;
         }
 
-        Undo.RecordObject(targetGroup, "Collect Signals");
-        targetGroup.signals.Clear();
+        // Group signals by the folder they sit directly in
+        var grouped = new SortedDictionary<string, List<GameSignal>>();
 
         foreach (string guid in AssetDatabase.FindAssets("t:GameSignal", folderPaths.ToArray()))
         {
-            var signal = AssetDatabase.LoadAssetAtPath<GameSignal>(AssetDatabase.GUIDToAssetPath(guid));
-            if (signal != null && !targetGroup.signals.Contains(signal))
-                targetGroup.signals.Add(signal);
+            string assetPath = AssetDatabase.GUIDToAssetPath(guid);
+            var signal = AssetDatabase.LoadAssetAtPath<GameSignal>(assetPath);
+            if (signal == null) continue;
+
+            string groupName = System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(assetPath));
+
+            if (!grouped.TryGetValue(groupName, out var list))
+                grouped[groupName] = list = new List<GameSignal>();
+
+            if (!list.Contains(signal))
+                list.Add(signal);
         }
 
-        targetGroup.signals.Sort((a, b) =>
-            string.Compare(a.name, b.name, System.StringComparison.Ordinal));
+        Undo.RecordObject(targetGroup, "Collect Signals");
+        targetGroup.areas.Clear();
+
+        int nextIndex = 0;
+
+        // Each folder can hold several waves; every START signal begins one SectionSignals entry
+        foreach (var pair in grouped)
+        {
+            var starts = new List<GameSignal>();
+            var mids = new List<GameSignal>();
+            var ends = new List<GameSignal>();
+
+            // Classify by the signal's own type, not by its name
+            foreach (var signal in pair.Value)
+            {
+                switch (signal.GetSignalType())
+                {
+                    case GAMESIGNALTYPE.START_SECTION: starts.Add(signal); break;
+                    case GAMESIGNALTYPE.MID_SECTION: mids.Add(signal); break;
+                    case GAMESIGNALTYPE.END_SECTION: ends.Add(signal); break;
+                }
+            }
+
+            // pair.Value is already name-sorted, so starts and ends line up in order
+            var entries = new List<AreaSignal>();
+            for (int i = 0; i < starts.Count; i++)
+            {
+                entries.Add(new AreaSignal
+                {
+                    sectionIndex = nextIndex++,
+                    startSignal = starts[i],
+                    endSignal = i < ends.Count ? ends[i] : null
+                });
+            }
+
+            if (starts.Count != ends.Count)
+                Debug.LogWarning($"'{pair.Key}' has {starts.Count} start and {ends.Count} end signals; check the pairing.", targetGroup);
+
+            // Mids go to the wave whose start name they share the most words with
+            foreach (var mid in mids)
+            {
+                if (entries.Count == 0) break;
+
+                AreaSignal best = entries[0];
+                int bestScore = -1;
+                foreach (var entry in entries)
+                {
+                    int score = SharedWords(mid.name, entry.startSignal.name);
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        best = entry;
+                    }
+                }
+                best.midSignals.Add(mid);
+            }
+
+            targetGroup.areas.AddRange(entries);
+        }
 
         EditorUtility.SetDirty(targetGroup);
         AssetDatabase.SaveAssets();
 
-        Debug.Log($"Collected {targetGroup.signals.Count} signals from {folderPaths.Count} folder(s).", targetGroup);
+        Debug.Log($"Collected {targetGroup.areas.Count} wave entries from {grouped.Count} folder(s).", targetGroup);
+    }
+
+    private static readonly HashSet<string> ignoredWords = new() { "signal", "start", "mid", "end" };
+
+    private static int SharedWords(string a, string b)
+    {
+        var wordsA = new HashSet<string>(a.ToLowerInvariant().Split(' ', '_', '-'));
+        int score = 0;
+        foreach (string w in b.ToLowerInvariant().Split(' ', '_', '-'))
+        {
+            if (w.Length == 0 || ignoredWords.Contains(w)) continue;
+            if (wordsA.Contains(w)) score++;
+        }
+        return score;
     }
 }
