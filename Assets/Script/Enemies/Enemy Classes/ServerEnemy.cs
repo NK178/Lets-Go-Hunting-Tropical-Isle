@@ -16,6 +16,8 @@ public abstract class ServerEnemy
     public abstract void Init(Transform target, Vector3 enemyTargetOffset); 
     public abstract void Tick(float dt);
     public virtual bool ShouldUseBoids => false;
+    public bool DiedFromKill = true;
+
     //public bool ballistic = false;
 
     public virtual EnemyPacketData GetSendPacket() => enemyPacketData;

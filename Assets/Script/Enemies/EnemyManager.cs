@@ -228,7 +228,7 @@ public class EnemyManager : MonoBehaviour
         for (int i = 0; i < enemiesToDelete.Count; i++)
         {
             ServerEnemy enemy = enemiesToDelete[i];
-            NetworkEnemyHandler.Instance.EnemyDiedRpc(enemy.enemyPacketData.id);
+            NetworkEnemyHandler.Instance.EnemyDiedRpc(enemy.enemyPacketData.id, enemy.DiedFromKill);
 
             int idx = activeEnemies.IndexOf(enemy);
             activeEnemies[idx] = activeEnemies[activeEnemies.Count - 1];

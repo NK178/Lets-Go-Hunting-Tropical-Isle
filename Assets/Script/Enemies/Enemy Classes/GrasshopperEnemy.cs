@@ -1,11 +1,13 @@
 
+
+
+using Unity.Networking.Transport.Analytics;
 using UnityEngine;
 
 /// <summary>
 /// 
 /// 
 /// </summary>
-
 
 public class GrasshopperEnemy : ServerEnemy
 {
@@ -17,8 +19,6 @@ public class GrasshopperEnemy : ServerEnemy
     private static int numOfHopsMin = 3;
     private static int numOfHopsMax = 5;
 
-    //private static int numOfHopsMin = 2;
-    //private static int numOfHopsMax = 3;
     private static float desiredFlightTime = 2f;
     private static float gravityY = -9.8f;
 
@@ -33,6 +33,12 @@ public class GrasshopperEnemy : ServerEnemy
     private static float boidStrength = 1f;
     private static float maxBoidNudge = 10f;
 
+    //private static Vector3 finalTargetOffsetVariance = new Vector3(0.5f, 0.15f, 0f);
+
+    //TODO: IF MULTIPLAYER DONT DO THIS!!! OR HAVE A DIFF 
+    private static Vector3 singlePlayerTargetOffsetVariance = new Vector3(2f, 0.5f, 0f);
+    private static Vector3 multiPlayerTargetOffsetVariance = new Vector3(0.3f, 0.1f, 0f);
+
     private int numOfHops;
     private int currentNumHops;
     private bool isFinalHop = false;
@@ -41,7 +47,7 @@ public class GrasshopperEnemy : ServerEnemy
     private Transform mainTargetBody = null;
     private Transform endTarget = null;
 
-    private Vector3 followPoint = Vector3.zero; 
+    private Vector3 followPoint = Vector3.zero;
     private Vector3 currentVelocity = Vector3.zero;
     private Vector3 predictedLandingPos = Vector3.zero;
 
@@ -51,12 +57,12 @@ public class GrasshopperEnemy : ServerEnemy
     private CarAutoDriveManager carAutoDriveRef;
 
     private Vector3 movingDirection = Vector3.zero;
-    private Vector3 finalTargetLocalOffset = Vector3.zero;
+    private Vector3 finalTargetLocalPlayer = Vector3.zero;
 
     private CLIENT_TYPE attackingClientType = CLIENT_TYPE.HOST;
     private GameObject targetPlayerRef = null;
 
-    private Vector3 finalTargetOffset = new Vector3(0, 0.5f, 1f);
+    private Vector3 finalTargetOffset = new Vector3(0, 0.5f, 2f);
 
     //Very important guy
     //private Vector3 targetOffset = Vector3.zero;
@@ -240,6 +246,8 @@ public class GrasshopperEnemy : ServerEnemy
             playerHp.SetHealth(playerNewHealth);
 
             enemyPacketData.health = 0;
+            DiedFromKill = false;
+
         }
 
 
@@ -292,9 +300,9 @@ public class GrasshopperEnemy : ServerEnemy
         if (currentNumHops + 1 == numOfHops)
         {
             Vector3 playerLocal = PickPlayerLocationToAttack();   // already car-local
-            playerLocal.y -= 1.2f;
-            playerLocal.z -= 0.5f;     // this is now car-forward, so retune it
 
+            finalTargetLocalPlayer = playerLocal; 
+            
             localPos = mainTargetBody.InverseTransformPoint(currentPosition);
             localVel = CalculateJumpVelocity(localPos, playerLocal, desiredFlightTime);
             hopTimeRemaining = desiredFlightTime;
@@ -383,33 +391,33 @@ public class GrasshopperEnemy : ServerEnemy
         else if (randomIndex == 1)
             attackingClientType = CLIENT_TYPE.CLIENT;
 
-        //Vector3 refPosition = endTarget.localPosition;
         Vector3 refPosition = mainTargetBody.InverseTransformPoint(endTarget.position);
 
         GameObject playerRef = GameManager.Instance.GetPlayer(attackingClientType);
 
         if (playerRef != null)
         {
-            //targetPlayerRef = playerRef;
-            //finalTargetOffset
-            //refPosition.x = mainTargetBody.InverseTransformPoint(playerRef.transform.position).x;
-
-
             targetPlayerRef = playerRef;
 
-            Vector3 fowardOffset = playerRef.transform.forward * finalTargetOffset.z;
-            Vector3 upwardsOffset = playerRef.transform.up * finalTargetOffset.y;
+            Vector3 selectedOffsetVariance = singlePlayerTargetOffsetVariance;
+            if (!GameManager.Instance.IsGameSinglePlayer())
+                selectedOffsetVariance = multiPlayerTargetOffsetVariance;
 
-            Vector3 localPosition = playerRef.transform.position + fowardOffset + upwardsOffset;
+            float targetZoffset = finalTargetOffset.z + Random.Range(-selectedOffsetVariance.z, selectedOffsetVariance.z);
+            float targetYoffset = finalTargetOffset.y + Random.Range(-selectedOffsetVariance.y, selectedOffsetVariance.y);
+            float targetXoffset = finalTargetOffset.x + Random.Range(-selectedOffsetVariance.x, selectedOffsetVariance.x);
+
+            //float targetZoffset = finalTargetOffset.z + singlePlayerTargetOffsetVariance.z;
+            //float targetYoffset = finalTargetOffset.y + singlePlayerTargetOffsetVariance.y;
+            //float targetXoffset = finalTargetOffset.x + singlePlayerTargetOffsetVariance.x;
+
+            Vector3 fowardOffset = playerRef.transform.forward * targetZoffset;
+            Vector3 verticalOffset = playerRef.transform.up * targetYoffset;
+            Vector3 horizontalOffset = playerRef.transform.right * targetXoffset; 
+
+            Vector3 localPosition = playerRef.transform.position + fowardOffset + verticalOffset + horizontalOffset;
             refPosition = mainTargetBody.InverseTransformPoint(localPosition);
-
-            //Vector3 playerPosLocalToParent = endTarget.InverseTransformPoint(playerRef.transform.position);
-            //refPosition = new Vector3(
-            //    playerPosLocalToParent.x,
-            //    endTarget.localPosition.y,
-            //    endTarget.localPosition.z
-            //);
-            finalTargetLocalOffset = refPosition;
+            //finalTargetLocalOffset = refPosition;
         }
 
         return refPosition;
@@ -483,29 +491,59 @@ public class GrasshopperEnemy : ServerEnemy
 
     public override void DrawDebug()
     {
-        Vector3 currentPosition = enemyPacketData.position;
-
-        //Gizmos.color = Color.red;
-        //Gizmos.DrawWireSphere(predictedLandingPos, 0.5f);
-        //Gizmos.DrawLine(currentPosition, predictedLandingPos);
-
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(debugRawTarget, 0.5f);
-
-        // the nudge itself
-        Gizmos.color = Color.cyan;
-        Gizmos.DrawLine(debugRawTarget, predictedLandingPos);
-
-        if (isFinalHop)
+        if (isFinalHop && mainTargetBody != null)
         {
-            Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-            Gizmos.color = Color.cyan;
-            Gizmos.DrawWireSphere(liveTarget, 0.15f);
-        }
+            // local target -> world, follows the car every frame
+            Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalPlayer);
 
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(liveTarget, 0.3f);
+
+            // line from grasshopper to the live end target
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawLine(enemyPacketData.position, liveTarget);
+        }
+        else
+        {
+            // normal world-space hops
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(debugRawTarget, 0.5f);
+
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawLine(debugRawTarget, predictedLandingPos);
+        }
     }
 
+
+    //public override void DrawDebug()
+    //{
+    //    Vector3 currentPosition = enemyPacketData.position;
+
+    //    //Gizmos.color = Color.red;
+    //    //Gizmos.DrawWireSphere(predictedLandingPos, 0.5f);
+    //    //Gizmos.DrawLine(currentPosition, predictedLandingPos);
+
+    //    Gizmos.color = Color.yellow;
+    //    Gizmos.DrawWireSphere(debugRawTarget, 0.5f);
+
+    //    // the nudge itself
+    //    Gizmos.color = Color.cyan;
+    //    Gizmos.DrawLine(debugRawTarget, predictedLandingPos);
+
+    //    if (isFinalHop)
+    //    {
+    //        Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+    //        Gizmos.color = Color.cyan;
+    //        Gizmos.DrawWireSphere(liveTarget, 0.15f);
+    //    }
+
+    //}
+
 }
+
+
+
+
 
 
 
@@ -538,6 +576,9 @@ public class GrasshopperEnemy : ServerEnemy
 //    //Movement Settings
 //    private static int numOfHopsMin = 3;
 //    private static int numOfHopsMax = 5;
+
+//    //private static int numOfHopsMin = 2;
+//    //private static int numOfHopsMax = 3;
 //    private static float desiredFlightTime = 2f;
 //    private static float gravityY = -9.8f;
 
@@ -560,7 +601,7 @@ public class GrasshopperEnemy : ServerEnemy
 //    private Transform mainTargetBody = null;
 //    private Transform endTarget = null;
 
-//    private Vector3 followPoint = Vector3.zero;
+//    private Vector3 followPoint = Vector3.zero; 
 //    private Vector3 currentVelocity = Vector3.zero;
 //    private Vector3 predictedLandingPos = Vector3.zero;
 
@@ -569,7 +610,7 @@ public class GrasshopperEnemy : ServerEnemy
 //    private CarCombatManager carCombatRef;
 //    private CarAutoDriveManager carAutoDriveRef;
 
-//    private Vector3 movingDirection = Vector3.zero; 
+//    private Vector3 movingDirection = Vector3.zero;
 //    private Vector3 finalTargetLocalOffset = Vector3.zero;
 
 //    private CLIENT_TYPE attackingClientType = CLIENT_TYPE.HOST;
@@ -585,6 +626,21 @@ public class GrasshopperEnemy : ServerEnemy
 //    private bool isAlive = true;
 //    private bool isHopping = false;
 
+//    private bool carRel;
+//    private Vector3 localPos, localVel;
+
+//    public override EnemyPacketData GetSendPacket()
+//    {
+//        var p = enemyPacketData;
+//        if (carRel)
+//        {
+//            p.position = localPos;
+//            p.velocity = localVel;
+//            p.animState |= EnemyPacketFlags.CarRelative;
+//        }
+//        return p;
+//    }
+
 
 //    public override void Init(Transform target, Vector3 enemyTargetOffset)
 //    {
@@ -592,11 +648,13 @@ public class GrasshopperEnemy : ServerEnemy
 //        carCombatRef = target.gameObject.GetComponent<CarCombatManager>();
 //        carAutoDriveRef = target.gameObject.GetComponent<CarAutoDriveManager>();
 //        endTarget = carCombatRef.GetCurrentCombatPosition().transform;
-//        targetPosRef = endTarget.position; 
+//        targetPosRef = endTarget.position;
 //        numOfHops = Random.Range(numOfHopsMin, numOfHopsMax + 1);
 //        currentNumHops = 0;
+//        hopTimeRemaining = 10f;
+//        //isHopping = true;        
 
-//        targetOffset = enemyTargetOffset; 
+//        targetOffset = enemyTargetOffset;
 //        followPoint = mainTargetBody.position;
 //        followPoint.y += followPointYOffset;
 //    }
@@ -606,43 +664,46 @@ public class GrasshopperEnemy : ServerEnemy
 //    {
 //        if (!isAlive)
 //            return;
+//        if (carRel) { StepCarRelative(dt); return; }
 
 //        Vector3 currentPosition = enemyPacketData.position;
+//        Vector3 prevPos = enemyPacketData.position;
 //        Vector3 eularRotation = enemyPacketData.eulerAngles;
 //        Quaternion currentRotation = Quaternion.Euler(eularRotation.x, eularRotation.y, eularRotation.z);
 
 //        Vector3 targetDirection = Vector3.zero;
 
-//        if (isFinalHop)
-//        {
-//            //// live position of the combat point, it already rotates with the car
-//            //Vector3 liveTarget = endTarget.position;
+//        //if (isFinalHop)
+//        //{
+//        //    //// live position of the combat point, it already rotates with the car
+//        //    //Vector3 liveTarget = endTarget.position;
 
-//            //// lead it by the car's velocity over the time left
-//            //Vector3 carVel = carAutoDriveRef.GetMeasuredVelocity();
-//            //Vector3 futureTarget = liveTarget + carVel * hopTimeRemaining;
-//            //futureTarget.y -= finalTargetYOffset;
+//        //    //// lead it by the car's velocity over the time left
+//        //    //Vector3 carVel = carAutoDriveRef.GetMeasuredVelocity();
+//        //    //Vector3 futureTarget = liveTarget + carVel * hopTimeRemaining;
+//        //    //futureTarget.y -= finalTargetYOffset;
 
-//            //Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
-//            //currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
+//        //    //Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
+//        //    //currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
 
-//            //HandleAttackPlayer();
-//            float finalTargetYOffset = 1.2f;
+//        //    //HandleAttackPlayer();
+//        //    float finalTargetYOffset = 1.2f;
 
-//            Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
-//            Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
-//            futureTarget.y -= finalTargetYOffset;
-//            futureTarget.z -= 0.5f;
+//        //    Vector3 liveTarget = mainTargetBody.TransformPoint(finalTargetLocalOffset);
+//        //    Vector3 futureTarget = liveTarget + carAutoDriveRef.GetMeasuredVelocity() * hopTimeRemaining;
+//        //    futureTarget.y -= finalTargetYOffset;
+//        //    futureTarget.z -= 0.5f;
 
-//            Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
-//            currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
+//        //    Vector3 desired = CalculateJumpVelocity(currentPosition, futureTarget, hopTimeRemaining);
+//        //    currentVelocity = Vector3.Lerp(currentVelocity, desired, 1f - Mathf.Exp(-15f * dt));
 
-//            Vector3 adjustedTargetPos = futureTarget + futureTarget.normalized * movingDirectionOffset;
-//            movingDirection = adjustedTargetPos - currentPosition;
-//            movingDirection.y = 0;
+//        //    Vector3 adjustedTargetPos = futureTarget + futureTarget.normalized * movingDirectionOffset;
+//        //    movingDirection = adjustedTargetPos - currentPosition;
+//        //    movingDirection.y = 0;
 
-//        }
-//        else
+//        //}
+
+//        if (!isFinalHop)
 //        {
 //            Vector3 adjustedTargetPos = targetPosRef + targetPosRef.normalized * movingDirectionOffset;
 //            movingDirection = adjustedTargetPos - enemyPacketData.position;
@@ -653,15 +714,23 @@ public class GrasshopperEnemy : ServerEnemy
 //        followPoint = mainTargetBody.position;
 //        followPoint.y += followPointYOffset;
 
-//        hopTimeRemaining -= dt;
+//        //hopTimeRemaining -= dt;
+//        //currentPosition += currentVelocity * dt + 0.5f * new Vector3(0f, gravityY, 0f) * dt * dt;
+//        //currentVelocity.y += gravityY * dt;
 
-//        currentPosition += currentVelocity * dt + 0.5f * new Vector3(0f, gravityY, 0f) * dt * dt;
-//        currentVelocity.y += gravityY * dt;
+//        float step = isFinalHop ? Mathf.Min(dt, Mathf.Max(hopTimeRemaining, 0f)) : dt;
+//        hopTimeRemaining -= step;
+//        if (isFinalHop && hopTimeRemaining < 0.0005f) hopTimeRemaining = 0f;
+
+//        currentPosition += currentVelocity * step + 0.5f * new Vector3(0f, gravityY, 0f) * step * step;
+//        currentVelocity.y += gravityY * step;
+
+
 
 //        Quaternion targetRotation = Quaternion.LookRotation(movingDirection, Vector3.up);
 
 //        enemyPacketData.position = currentPosition;
-//        enemyPacketData.velocity = currentVelocity; 
+//        enemyPacketData.velocity = currentVelocity;
 //        enemyPacketData.eulerAngles = targetRotation.eulerAngles;
 //        enemyPacketData.animState = (byte)EnemyAnimState.MOVE;
 
@@ -671,10 +740,51 @@ public class GrasshopperEnemy : ServerEnemy
 //        if (hopTimeRemaining / desiredFlightTime < 0.9f)
 //            isHopping = false;
 
-//        CheckCollisionWithGround();
+//        //CheckCollisionWithGround();
+
+
+
+//        if (!isFinalHop)
+//        {
+//            if (TryFindLanding(prevPos, currentPosition, out Vector3 landPos))
+//            {
+//                currentPosition = landPos;
+//                enemyPacketData.position = landPos;
+//                //enemyPacketData.velocity = Vector3.zero;
+//                LaunchNextHop();
+//                enemyPacketData.velocity = currentVelocity;
+//                isHopping = true;
+//            }
+//            else if (hopTimeRemaining < lostGroundTimeout && !isHopping)
+//            {
+//                // safety net: ground was missed, so relaunch rather than falling forever
+//                LaunchNextHop();
+//                isHopping = true;
+//            }
+//        }
 
 //    }
 
+//    private void StepCarRelative(float dt)
+//    {
+//        float step = Mathf.Min(dt, hopTimeRemaining);
+//        hopTimeRemaining -= step;
+//        if (hopTimeRemaining < 0.0005f) hopTimeRemaining = 0f;
+
+//        localPos += localVel * step + 0.5f * new Vector3(0f, gravityY, 0f) * step * step;
+//        localVel.y += gravityY * step;
+
+//        // world copies for boids, rotation, debug
+//        enemyPacketData.position = mainTargetBody.TransformPoint(localPos);
+//        Vector3 worldVel = mainTargetBody.TransformDirection(localVel);
+//        enemyPacketData.velocity = worldVel;
+//        worldVel.y = 0f;
+//        if (worldVel.sqrMagnitude > 0.001f)
+//            enemyPacketData.eulerAngles = Quaternion.LookRotation(worldVel).eulerAngles;
+//        enemyPacketData.animState = (byte)EnemyAnimState.MOVE;
+
+//        HandleAttackPlayer();   // keep the null guard from earlier
+//    }
 
 
 //    private void HandleAttackPlayer()
@@ -709,7 +819,7 @@ public class GrasshopperEnemy : ServerEnemy
 
 //    public void LaunchNextHop()
 //    {
-
+//        Debug.Log($"LAUNCH remaining={hopTimeRemaining:F2} y={enemyPacketData.position.y:F2}");
 //        Vector3 currentPosition = enemyPacketData.position;
 
 //        currentNumHops++;
@@ -719,16 +829,38 @@ public class GrasshopperEnemy : ServerEnemy
 
 //        Vector3 targetPos = endTarget.position;
 
-//        //jump to player
+//        ////jump to player
+//        //if (currentNumHops + 1 == numOfHops)
+//        //{
+//        //    Debug.Log("JUMPING TO PLAYER");
+//        //    Vector3 playerEndTargetPos = PickPlayerLocationToAttack();
+//        //    //targetPos = futureCarPos + carAutoDriveRef.transform.TransformDirection(playerEndTargetPos);
+//        //    ////float finalTargetYOffset = 1.5f;
+//        //    ////targetPos.y -= finalTargetYOffset;
+//        //    //isFinalHop = true;
+
+
+//        //    carAutoDriveRef.PredictPose(desiredFlightTime, out Vector3 cp, out Quaternion cr);
+//        //    targetPos = cp + cr * playerEndTargetPos;
+//        //    targetPos.y -= 1.2f;     // your existing finalTargetYOffset
+//        //    targetPos.z -= 0.5f;     // your existing z tweak
+//        //    targetPosRef = targetPos;
+//        //    isFinalHop = true;
+
+//        //}
+
 //        if (currentNumHops + 1 == numOfHops)
 //        {
-//            Debug.Log("JUMPING TO PLAYER");
-//            Vector3 playerEndTargetPos = PickPlayerLocationToAttack();
-//            targetPos = futureCarPos + carAutoDriveRef.transform.TransformDirection(playerEndTargetPos);
-//            //float finalTargetYOffset = 1.5f;
-//            //targetPos.y -= finalTargetYOffset;
-//            isFinalHop = true;
+//            Vector3 playerLocal = PickPlayerLocationToAttack();   // already car-local
+//            playerLocal.y -= 1.2f;
+//            playerLocal.z -= 0.5f;     // this is now car-forward, so retune it
 
+//            localPos = mainTargetBody.InverseTransformPoint(currentPosition);
+//            localVel = CalculateJumpVelocity(localPos, playerLocal, desiredFlightTime);
+//            hopTimeRemaining = desiredFlightTime;
+//            isFinalHop = true;
+//            carRel = true;
+//            return;
 //        }
 //        else
 //        {
@@ -764,13 +896,15 @@ public class GrasshopperEnemy : ServerEnemy
 //            // boid nudge on the landing point (flattened so it can't change height)
 //            Vector3 boidNudge = new Vector3(boidSteer.x, 0f, boidSteer.z) * boidStrength;
 //            boidNudge = Vector3.ClampMagnitude(boidNudge, maxBoidNudge);
-//            Debug.Log("BOID NUGDE: " + boidNudge);
+//            //Debug.Log("BOID NUGDE: " + boidNudge);
 
-//            debugRawTarget = targetPos; 
+//            debugRawTarget = targetPos;
 //            targetPos += boidNudge;
 
-//            targetPos.y = followPoint.y;
-//            targetPos.x += xDeviation; 
+//            targetPos.y = GroundHeightAt(targetPos, followPoint.y);
+
+//            //targetPos.y = followPoint.y;
+//            //targetPos.x += xDeviation;
 
 //            targetPosRef = targetPos;
 //        }
@@ -788,6 +922,13 @@ public class GrasshopperEnemy : ServerEnemy
 //            isAlive = false;
 //    }
 
+//    private float GroundHeightAt(Vector3 p, float fallbackY)
+//    {
+//        Vector3 origin = new Vector3(p.x, p.y + 20f, p.z);
+//        if (Physics.Raycast(origin, Vector3.down, out RaycastHit h, 60f, groundMask))
+//            return h.point.y + groundOffset;
+//        return fallbackY;
+//    }
 
 //    private Vector3 PickPlayerLocationToAttack()
 //    {
@@ -831,7 +972,7 @@ public class GrasshopperEnemy : ServerEnemy
 //            finalTargetLocalOffset = refPosition;
 //        }
 
-//        return refPosition; 
+//        return refPosition;
 //    }
 
 
@@ -869,6 +1010,35 @@ public class GrasshopperEnemy : ServerEnemy
 //    }
 
 
+//    private static int groundMask = LayerMask.GetMask("Ground");
+//    private static float landRadius = 0.3f;     // roughly the grasshopper's size
+//    private static float groundOffset = 0f;     // pivot height above the ground; tune to your model
+//    private static float lostGroundTimeout = -0.3f;
+
+//    private bool TryFindLanding(Vector3 prevPos, Vector3 newPos, out Vector3 landPos)
+//    {
+//        landPos = newPos;
+
+//        // only while falling, and not right after launch
+//        if (currentVelocity.y >= 0f || isHopping)
+//            return false;
+
+//        // start above the old position so we never begin inside the ground
+//        Vector3 start = prevPos + Vector3.up * 0.5f;
+//        Vector3 end = newPos;
+//        Vector3 dir = end - start;
+//        float dist = dir.magnitude;
+//        if (dist < 0.0001f) return false;
+
+//        if (Physics.SphereCast(start, landRadius, dir / dist, out RaycastHit hit, dist + 0.1f, groundMask))
+//        {
+//            landPos = new Vector3(newPos.x, hit.point.y + groundOffset, newPos.z);
+//            return true;
+//        }
+//        return false;
+//    }
+
+
 //    private Vector3 debugRawTarget = Vector3.zero;
 
 //    public override void DrawDebug()
@@ -896,6 +1066,11 @@ public class GrasshopperEnemy : ServerEnemy
 //    }
 
 //}
+
+
+
+
+
 
 
 

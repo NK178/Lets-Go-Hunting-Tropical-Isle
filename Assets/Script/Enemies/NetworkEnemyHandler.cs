@@ -199,7 +199,7 @@ public class NetworkEnemyHandler : NetworkBehaviour
     }
 
     [Rpc(SendTo.Everyone)]
-    public void EnemyDiedRpc(ushort deleteId)
+    public void EnemyDiedRpc(ushort deleteId, bool diedFromKill)
     {
         if (internalTrackingList.TryGetValue(deleteId, out EnemyVisual enemyVisual))
         {
@@ -207,15 +207,40 @@ public class NetworkEnemyHandler : NetworkBehaviour
 
             // 7/12 MAYBE SHLD CYCLE PARTICLES HERE IN THE FUTURE
             //Play the death anim
-            GameObject instance = VFXHandler.Instance.PlayEffect(enemyGoopConfig);
-            instance.transform.position = enemyVisual.gameObject.transform.position;
-            instance.transform.rotation = enemyVisual.gameObject.transform.rotation;
+
+            if (diedFromKill)
+            {
+                GameObject instance = VFXHandler.Instance.PlayEffect(enemyGoopConfig);
+                instance.transform.position = enemyVisual.gameObject.transform.position;
+                instance.transform.rotation = enemyVisual.gameObject.transform.rotation;
+            }
 
             enemyVisual.PlayDeathAnimation();
             CleanUpEnemy(enemyVisual);
         }
 
     }
+
+
+
+    //[Rpc(SendTo.Everyone)]
+    //public void EnemyDiedRpc(ushort deleteId)
+    //{
+    //    if (internalTrackingList.TryGetValue(deleteId, out EnemyVisual enemyVisual))
+    //    {
+    //        internalTrackingList.Remove(deleteId);
+
+    //        // 7/12 MAYBE SHLD CYCLE PARTICLES HERE IN THE FUTURE
+    //        //Play the death anim
+    //        GameObject instance = VFXHandler.Instance.PlayEffect(enemyGoopConfig);
+    //        instance.transform.position = enemyVisual.gameObject.transform.position;
+    //        instance.transform.rotation = enemyVisual.gameObject.transform.rotation;
+
+    //        enemyVisual.PlayDeathAnimation();
+    //        CleanUpEnemy(enemyVisual);
+    //    }
+
+    //}
 
     private void CleanUpEnemy(EnemyVisual enemyVisual)
     {

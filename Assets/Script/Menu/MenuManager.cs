@@ -213,7 +213,6 @@ public class MenuManager : MonoBehaviour
         NetworkManager.Singleton.StartHost();
 
         StartGame();
-
     }
 
     private void OnMultiPlayerEntered()

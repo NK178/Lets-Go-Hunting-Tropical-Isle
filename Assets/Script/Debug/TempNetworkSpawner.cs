@@ -196,6 +196,8 @@ public class TempNetworkSpawner : MonoBehaviour
                 return; 
             }
 
+            int.TryParse(sectionIndexInputField.text, out int interpretedValue);
+            inputAreaIndex = interpretedValue;
 
             int totalSignalCount = 0;
 
@@ -207,159 +209,36 @@ public class TempNetworkSpawner : MonoBehaviour
                 totalSignalCount += area.GetSignalsTotalCount();
             }
 
-
-            for (int j = 0; j < totalSignalCount; j++)
+            for (int k = 0; k < inputSpawnSettings.Count; k++)
             {
-                for (int k = 0; k < inputSpawnSettings.Count; k++)
+                Debug.Log("SETTING: " + inputSpawnSettings[k].index + " INPUT: " + inputAreaIndex);
+                if (inputSpawnSettings[k].index == inputAreaIndex)
                 {
-                    if (inputSpawnSettings[k].index == j)
-                    {
-                        spawnLocation = inputSpawnSettings[k].template.position;
-                        spawnRotation = inputSpawnSettings[k].template.rotation;
-                        break;
-                    }
+                    spawnLocation = inputSpawnSettings[k].template.position;
+                    spawnRotation = inputSpawnSettings[k].template.rotation;
+                    break;
                 }
             }
-
-
-            //activeSpawnSettingsList = new List<TransformTemplate>();
-
-            //for (int j = 0; j < signalGroup.areas.Count; j++)
-            //{
-            //    TransformTemplate matchedTemplate = new TransformTemplate(); 
-            //    for (int k = 0; k < inputSpawnSettings.Count; k++)
-            //    {
-            //        if (inputSpawnSettings[k].index == j)
-            //        {
-            //            matchedTemplate = inputSpawnSettings[k].template;
-            //            break;
-            //        }
-            //    }
-            //    activeSpawnSettingsList.Add(matchedTemplate);
-            //}
-
-            int.TryParse(sectionIndexInputField.text, out int interpretedValue);
-
-            inputAreaIndex = interpretedValue; 
 
             GameSignal targetSignal = null;
             int sectionIndex = 0;
             int waveIndex = 0;
-
-            //spawnLocation = activeSpawnSettingsList[inputAreaIndex].position;
-            //spawnRotation = activeSpawnSettingsList[inputAreaIndex].rotation;
-
-            ////Debug.Log("COUNT: " + signalGroup.signals.Count + " SMTH: " + startingAreaIndex);
-
-
-            ////int currentSpawnIndexCount = 0;
-            //int loopQuantity = 0;
-            //int savedCurrentIndex = 0;
-
-
-
-            //for (int i = 0; i < signalGroup.sections.Count; i++)
-            //{
-
-            //    SectionSignals section = signalGroup.sections[i];
-
-            //    if (section.sectionIndex == )
-
-            //    if (savedCurrentIndex == inputAreaIndex)
-
-            //    //loopQuantity = 0;
-
-            //    //if (section.startSignal != null)
-            //    //    loopQuantity++;
-
-            //    //if (section.endSignal != null)
-            //    //    loopQuantity++;
-
-            //    //foreach(GameSignal midSig in section.midSignals)
-            //    //{
-            //    //    loopQuantity++;
-            //    //}
-
-
-            //    //for (int j = 0; j < loopQuantity; j++)
-            //    //{
-            //    //    if (startingAreaIndex == j)
-            //    //}
-
-
-
-
-            //    //if ()
-            //    //if (startingAreaIndex == i)
-            //    //{
-            //    //    //TODO
-            //    //    //targetSignal = signalGroup.sections[i];
-            //    //    //sectionIndex = signalGroup.sections[i].sectionId;
-            //    //    break;
-            //    //}
-            //}
-
-
-
-            //int totalSignalCount = 0;
-            //foreach(SectionSignals section in  signalGroup.sections)
-            //{
-            //    if (section.startSignal != null)
-            //        totalSignalCount++;
-
-            //    if (section.endSignal != null)
-            //        totalSignalCount++;
-
-            //    foreach (GameSignal mid in section.midSignals)
-            //    {
-            //        if (mid != null)
-            //            totalSignalCount++;
-            //    }
-            //}
-
-
-            //for (int i = 0; i < totalSignalCount; i++)
-            //{
-            //    if (inputAreaIndex == i)
-            //    {
-            //        foreach (SectionSignals section in signalGroup.sections)
-            //        {
-            //            if (section.IsSignalIndexOutOfRange(inputAreaIndex))
-            //                continue;
-
-            //            sectionIndex = section.sectionIndex;
-
-            //        }
-
-
-            //        targetSignal = signalGroup.sections[i];
-            //    }
-            //}
-
 
             int activeCount = 0;
             foreach (AreaSignal area in signalGroup.areas)
             {
                 int evaluatedWaveIndex = inputAreaIndex - activeCount;
 
-                //Debug.Log("EVEALUTED: " + evaluatedWaveIndex);
                 if (area.IsSignalIndexOutOfRange(evaluatedWaveIndex))
                 {
                     activeCount += area.GetSignalsTotalCount() - 1;
                     continue;
                 }
 
-                //Debug.Log("BITETHEDUST");
-
-
-                //BRUH THIS WRONG WTF 
                 sectionIndex = area.sectionIndex;
                 waveIndex = evaluatedWaveIndex;
                 break; 
             }
-
-            //Debug.Log("NOT CALLING: " + signalGroup.sections.Count);
-
 
             //for game manager
             Debug.Log("WAVE INDEX: " + waveIndex + " INPUT: " + inputAreaIndex);
