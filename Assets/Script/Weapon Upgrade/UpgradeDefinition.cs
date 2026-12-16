@@ -1,4 +1,4 @@
-using NUnit.Framework;
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,12 +6,23 @@ using UnityEngine;
 public class UpgradeDefinition : ScriptableObject
 {
 
-    public UPGRADETYPE type;
+    public STATTYPE type;
 
-    public List<UpgradeTier> tiers; 
+    public List<UpgradeTier> upgradeTiers; 
+
+    public float GetUpgradeValue(UPGRADETIER tier)
+    {
+        for(int i = 0; i < upgradeTiers.Count; i++)
+        {
+            if (upgradeTiers[i].tier == tier)
+            {
+                 return upgradeTiers[i].value;     
+            }
+        }
+        return 0f; 
+    }
 
 }
-
 
 
 [System.Serializable]
