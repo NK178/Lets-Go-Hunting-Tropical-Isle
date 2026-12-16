@@ -42,7 +42,6 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     [SerializeField] private ImpulseProfile hitBasicEnemyImpProfile;
 
 
-
     private GunReferenceContainer gunContainer;
     private bool isWeaponFiring = false;
     private GameObject currentFirePoint;
@@ -62,7 +61,10 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
 
     //public static Action<ulong, int> OnBulletCountUpdated; 
 
-    public static Action<int> OnBulletCountUpdated; 
+    public static Action<int> OnBulletCountUpdated;
+
+    public static Action onWeaponFired; 
+    public static Action onEnemyHit; 
 
     /// <summary>
     /// CONSIDER MOVING THIS GUN SMOOTHING THING ELSEWHERE
@@ -151,42 +153,6 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     }
 
 
-
-
-    //// Update is called once per frame
-    //void Update()
-    //{
-
-
-    //    if (gunContainer == null || gunContainer.gunObject == null || !IsOwner)
-    //        return;
-
-    //    //to make nicer 
-
-    //    Vector3 newRotation = Vector3.zero;
-
-    //    Vector3 cameraForward = Camera.main.transform.forward;
-    //    Vector3 camPosition = Camera.main.transform.position;
-    //    Vector3 planePos = camPosition + cameraForward * 20;
-
-    //    Plane plane = new Plane(cameraForward, planePos);
-    //    Ray ray = Camera.main.ScreenPointToRay(InputManager.currentMousePosition);
-    //    if (plane.Raycast(ray, out float distance))
-    //    {
-    //        Vector3 worldMousePos = ray.GetPoint(distance);
-    //        newRotation = (worldMousePos - gunContainer.gunObject.transform.position).normalized;
-    //    }
-
-    //    currentGunPivotPoint.transform.rotation = Quaternion.LookRotation(newRotation);
-
-
-    //    currentGunPivotPoint.transform.localPosition = Vector3.Lerp(currentGunPivotPoint.transform.localPosition, Vector3.zero, Time.deltaTime * recoilRecoverySpeed);
-
-    //    //gunContainer.gunObject.transform.rotation = Quaternion.LookRotation(newRotation);
-
-    //}
-
-
     private void OnFireWeapon()
     {
 
@@ -220,23 +186,19 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
         {
             EnemyVisual ev = hit.collider.GetComponentInParent<EnemyVisual>();
             if (ev != null && NetworkEnemyHandler.Instance.TryGetId(ev, out ushort id))
+            {
+                onEnemyHit?.Invoke(); 
                 ReportHitRpc(true, id, hit.point - ev.transform.position, hit.point, currentGunType);
+            }
             else
                 ReportHitRpc(false, 0, Vector3.zero, hit.point, currentGunType);
         }
         HandleVisualEffectsRpc();
 
         HandleRecoilRpc();
-        //HandleMuzzleFlashRpc();
-        //HandleBulletTrailRpc();
 
-
-        //HandleMouseRaycastShoot();
-
-
-
-        //HandleMuzzleFlashRpc(currentFirePoint.transform.position, currentGunPivotPoint.transform.rotation);
-        //HandleRecoil();
+        //Called only by owner
+        onWeaponFired?.Invoke(); 
     }
 
     [Rpc(SendTo.Server)]

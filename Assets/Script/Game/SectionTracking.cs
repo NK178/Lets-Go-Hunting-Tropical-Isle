@@ -1,18 +1,74 @@
+using TMPro;
 using UnityEngine;
+
+
 
 public class SectionTracking : MonoBehaviour
 {
 
 
+    [Header("Debug UI")]
+    [SerializeField] private bool shouldEnableDebug; 
+    [SerializeField] private GameObject debugPanel;
+    [SerializeField] private TMP_Text debugText; 
+
+
+
+    public SectionStats Current = new SectionStats();
+
+    private int combo = 0;
+
+    //Either make a games  event or just do this for now
+    private void OnEnable()
+    {
+        NetworkPlayerShootingHandler.onWeaponFired += OnWeaponFired; 
+        NetworkPlayerShootingHandler.onEnemyHit += OnEnemyHit;
+        EnemyManager.onEnemyKilled += OnEnemyKilled; 
+    }
+
+    private void OnDisable()
+    {
+        NetworkPlayerShootingHandler.onWeaponFired -= OnWeaponFired;
+        NetworkPlayerShootingHandler.onEnemyHit -= OnEnemyHit;
+        EnemyManager.onEnemyKilled -= OnEnemyKilled;
+
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        debugPanel.gameObject.SetActive(shouldEnableDebug);   
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+
+        if (shouldEnableDebug)
+            debugText.text = $"Fired: {Current.shotsFired} Hit:{Current.shotsHit} Kills{Current.kills}";
     }
+
+    public void BeginSection() 
+    { 
+        Current = new SectionStats(); 
+        combo = 0; 
+    }
+
+
+    private void OnWeaponFired()
+    {
+        Current.shotsFired++; 
+    }
+
+    private void OnEnemyHit()
+    {
+        Current.shotsHit++;
+    }
+
+    private void OnEnemyKilled()
+    {
+        Current.kills++; 
+    }
+
+    
 }

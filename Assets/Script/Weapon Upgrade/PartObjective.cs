@@ -59,12 +59,3 @@ public enum ObjectiveMetric
     PeakCombo, 
     HeadshotRatio
 }
-
-public enum PartType
-{
-    OverclockedCore,
-    CarbonFiberBarrel,
-    GripTape,
-    Scrap,
-    LeadJacket
-}

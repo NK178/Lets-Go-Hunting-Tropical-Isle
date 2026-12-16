@@ -64,7 +64,10 @@ public class EnemyManager : MonoBehaviour
 
     public float TickRate => tickRate;
 
-    public static Action<ulong, int> OnPlayerKilledScoreUpdate; 
+    public static Action<ulong, int> OnPlayerKilledScoreUpdate;
+
+    public static Action onEnemyKilled;
+
 
     private void OnEnable()
     {
@@ -194,11 +197,28 @@ public class EnemyManager : MonoBehaviour
                 if (activeEnemies[i].enemyPacketData.health == 0)
                 {
                     AddPointsOnKill(killerId, activeEnemies[i].enemyPacketData.typeId);
+
+                    SendKillSignalRpc(killerId); 
+
                 }
             }
         }
     }
 
+
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void SendKillSignalRpc(ulong killerId)
+    {
+        if (NetworkManager.Singleton.LocalClientId != killerId)
+            return;
+
+        onEnemyKilled?.Invoke();
+
+    }
+
+
+    //This not multiplayer??
     private void AddPointsOnKill(ulong killerId, byte enemyTypeId)
     {
         ENEMYARCHETYPE enemyType = (ENEMYARCHETYPE)enemyTypeId;

@@ -5,8 +5,8 @@ public class RewardsEvaluator : MonoBehaviour
 {
     [SerializeField] private GameSignalGroup signalGroup;
     [SerializeField] private SignalReciever signalReciever;
+    [SerializeField] private SectionTracking sectionTracker;
     [SerializeField] private List<PartObjective> partObjectives;
-
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -39,7 +39,17 @@ public class RewardsEvaluator : MonoBehaviour
     {
         if (signalContainer.type == GAMESIGNALTYPE.END_SECTION)
         {
+            //load data into upgrade manager or inventory???
 
+            foreach(PartObjective obj in partObjectives)
+            {
+                //PartsInventory.AddPart();
+
+            }
+
+
+            Debug.Log("CHECKING REWARDS");  
+            sectionTracker.BeginSection(); 
         }
     }
 
