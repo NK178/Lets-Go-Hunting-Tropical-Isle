@@ -15,10 +15,10 @@ public enum GAMESIGNALTYPE
 public class SignalContainer
 {
     public GAMESIGNALTYPE type;
-    public int id;
-    public SignalContainer(GAMESIGNALTYPE type, int id)
+    public int hashId;
+    public SignalContainer(GAMESIGNALTYPE type, int hashId)
     {
-        this.id = id;
+        this.hashId = hashId;
         this.type = type;
     }
 }

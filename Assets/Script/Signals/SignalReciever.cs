@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Android.Gradle.Manifest;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -32,6 +33,17 @@ public class SignalReciever : MonoBehaviour
         }
     }
 
+    public void RegisterSignalOverride(List<GameSignal> newSignals)
+    {
+        Array.Clear(recieveSignals, 0, recieveSignals.Length);
+        recieveSignals = new GameSignal[newSignals.Count];
+
+        for (int i = 0; i < newSignals.Count; i++)
+        {
+            recieveSignals[i] = newSignals[i];
+            recieveSignals[i].RegisterListener(RespondToSignal);
+        }
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

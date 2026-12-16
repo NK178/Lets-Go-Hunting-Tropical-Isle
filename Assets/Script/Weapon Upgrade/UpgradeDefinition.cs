@@ -2,10 +2,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "UpgradeDefinition", menuName = "Upgrade/UpgradeDefinition")]
+[CreateAssetMenu(fileName = "UpgradeDefinition", menuName = "Weapon Upgrades/UpgradeDefinition")]
 public class UpgradeDefinition : ScriptableObject
 {
-
     public STATTYPE type;
 
     public List<UpgradeTier> upgradeTiers; 
@@ -21,7 +20,6 @@ public class UpgradeDefinition : ScriptableObject
         }
         return 0f; 
     }
-
 }
 
 
@@ -32,21 +30,12 @@ public struct PartCost
     public int amount; 
 }
 
-public enum PartType
-{
-    OverclockedCore,
-    CarbonFiberBarrel, 
-    GripTape, 
-    Scrap, 
-    LeadJacket 
-}
-
 [System.Serializable]
 public class UpgradeTier
 {
     public UPGRADETIER tier; 
     public float value;
-    public PartCost cost; 
+    public PartCost[] cost; 
 
 }
 

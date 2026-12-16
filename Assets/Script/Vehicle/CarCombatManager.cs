@@ -71,7 +71,7 @@ public class CarCombatManager : NetworkBehaviour
     {
         if (signalContainer.type == GAMESIGNALTYPE.START_SECTION || signalContainer.type == GAMESIGNALTYPE.MID_SECTION)
         {
-            if (positionReference.dictionary.TryGetValue(signalContainer.id, out CombatPositionData combatData))
+            if (positionReference.dictionary.TryGetValue(signalContainer.hashId, out CombatPositionData combatData))
             {
                 //float rotation = posData.yawRotation; 
                 //Cos of owner network transform need to do urself

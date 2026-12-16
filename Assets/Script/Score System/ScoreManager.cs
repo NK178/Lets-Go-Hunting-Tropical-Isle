@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// 
-/// 
+///  16/12 TO LINK THIS GUY WITH THE STATS CLASSES 
 /// 
 /// </summary>
 public static class ScoreManager

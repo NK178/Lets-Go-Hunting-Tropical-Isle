@@ -90,7 +90,7 @@ public class UpgradeManager : MonoBehaviour
     }
 
 
-    public void TryCrafting(UpgradeDefinition def, UPGRADETIER)
+    public void TryCrafting(UpgradeDefinition def, UPGRADETIER tier)
     {
         //Todo 
     }

@@ -47,6 +47,12 @@ public class AreaSignal
         else
             return false;
     }
+
+    public GameSignal GetEndSignal() 
+    {
+        return endSignal; 
+    }
+
 }
 
 
