@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEditor.UIElements;
 using UnityEngine;
 
 public class RewardsEvaluator : MonoBehaviour
@@ -34,6 +35,7 @@ public class RewardsEvaluator : MonoBehaviour
         
     }
 
+
     // 16/12 TODO CHECK REWARDS, GIVE REWARDS, STORETOTAL SCORE AND RESET SECTION SCORING 
     public void OnSignalRecieved(SignalContainer signalContainer)
     {
@@ -43,12 +45,10 @@ public class RewardsEvaluator : MonoBehaviour
 
             foreach(PartObjective obj in partObjectives)
             {
-                //PartsInventory.AddPart();
-
+                int amount = obj.Evaluate(sectionTracker.Current);
+                if (amount > 0)
+                    PartsInventory.AddPart(obj.partType, amount);
             }
-
-
-            Debug.Log("CHECKING REWARDS");  
             sectionTracker.BeginSection(); 
         }
     }

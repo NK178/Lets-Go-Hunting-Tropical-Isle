@@ -11,7 +11,7 @@ public class SessionStats
     public SectionStats Totals { get; } = new SectionStats();
     public int sectionsCompleted;
     public float timePlayed;
-    public Dictionary<PartType, int> partsEarned = new();
+    //public Dictionary<PartType, int> partsEarned = new();
 
     public void RecordSection(SectionStats section, List<ObjectiveResult> rewards)
     {

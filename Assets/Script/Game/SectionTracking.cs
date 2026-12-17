@@ -11,7 +11,16 @@ public class SectionTracking : MonoBehaviour
     [SerializeField] private bool shouldEnableDebug; 
     [SerializeField] private GameObject debugPanel;
     [SerializeField] private TMP_Text debugText; 
+    [SerializeField] private TMP_Text debugInventoryText;
 
+    //public enum PartType
+    //{
+    //    OverclockedCore,
+    //    CarbonFiberBarrel,
+    //    GripTape,
+    //    Scrap,
+    //    LeadJacket
+    //}
 
 
     public SectionStats Current = new SectionStats();
@@ -37,7 +46,9 @@ public class SectionTracking : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        debugPanel.gameObject.SetActive(shouldEnableDebug);   
+        debugPanel.gameObject.SetActive(shouldEnableDebug);
+
+        PartsInventory.Init();
     }
 
     // Update is called once per frame
@@ -45,7 +56,16 @@ public class SectionTracking : MonoBehaviour
     {
 
         if (shouldEnableDebug)
+        {
             debugText.text = $"Fired: {Current.shotsFired} Hit:{Current.shotsHit} Kills{Current.kills}";
+
+            int core = PartsInventory.TryGetQuantity(PartType.OverclockedCore);
+            int barrel = PartsInventory.TryGetQuantity(PartType.CarbonFiberBarrel);
+            int tape = PartsInventory.TryGetQuantity(PartType.GripTape);
+            int scrap = PartsInventory.TryGetQuantity(PartType.Scrap);
+            int jacket = PartsInventory.TryGetQuantity(PartType.LeadJacket);
+            debugInventoryText.text = $"Core: {core}, Barrel: {barrel}, Tape:{tape}, Scrap{scrap}, Jacket{jacket}";
+        }
     }
 
     public void BeginSection() 

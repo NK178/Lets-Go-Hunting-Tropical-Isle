@@ -15,12 +15,11 @@ public enum PartType
 
 public static class PartsInventory
 {
-    private static Dictionary<PartType, int> partDictionary; 
+    private static Dictionary<PartType, int> partDictionary = new Dictionary<PartType, int>();
 
     public static void Init()
     {
-        partDictionary = new Dictionary<PartType, int>();
-
+        partDictionary.Clear();
         foreach (PartType p in Enum.GetValues(typeof(PartType)))
         {
             partDictionary.Add(p, 0);

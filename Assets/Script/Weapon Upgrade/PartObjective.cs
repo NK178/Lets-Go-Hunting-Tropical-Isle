@@ -38,7 +38,7 @@ public class PartObjective : ScriptableObject
     }
 
     public float GetProgress(SectionStats s)
-    {
+    {   
         float v = GetValue(s);
         return (v - lowThreshold) / (highThreshold - lowThreshold);
     }

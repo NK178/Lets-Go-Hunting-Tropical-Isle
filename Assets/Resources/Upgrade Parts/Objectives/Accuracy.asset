@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PartObjective
   metric: 0
   partType: 0
-  lowThreshold: 0.6
-  highThreshold: 0.8
+  lowThreshold: 0.1
+  highThreshold: 0.3
   lowAmount: 2
   highAmount: 3
