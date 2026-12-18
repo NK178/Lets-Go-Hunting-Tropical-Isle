@@ -14,7 +14,6 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
 
     //// 1/12 PUT THIS HERE FOR NOW 
 
-
     //ig for now i will put this trail thingy here but see how ig 
     [Header("References")]
     [SerializeField] private NetworkWeaponContainer weaponContainer; 
@@ -184,14 +183,33 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
 
         if (Physics.Raycast(ray, out RaycastHit hit, shootRaycastDistance, shootableLayerMask))
         {
+
+            ////Ugly way to call back but ig it will do for now , need figureout damage as well
+            //if (hitbox != null)
+            //{
+            //    if (hitbox.hitzone == EnemyHitzone.Head)
+            //    {
+
+            //    }
+            //}
+
+            EnemyHitbox hitbox = hit.collider.GetComponent<EnemyHitbox>();
+            byte hitAreaByte = (byte)EnemyHitzone.Body;
+            //Ugly way to call back but ig it will do for now , need figureout damage as well
+            if (hitbox != null)
+            {
+                hitAreaByte = (byte)hitbox.hitzone;
+            }
+
+
             EnemyVisual ev = hit.collider.GetComponentInParent<EnemyVisual>();
             if (ev != null && NetworkEnemyHandler.Instance.TryGetId(ev, out ushort id))
             {
                 onEnemyHit?.Invoke(); 
-                ReportHitRpc(true, id, hit.point - ev.transform.position, hit.point, currentGunType);
+                ReportHitRpc(true, id, hitAreaByte, hit.point - ev.transform.position, hit.point, currentGunType);
             }
             else
-                ReportHitRpc(false, 0, Vector3.zero, hit.point, currentGunType);
+                ReportHitRpc(false, 0, hitAreaByte, Vector3.zero, hit.point, currentGunType);
         }
         HandleVisualEffectsRpc();
 
@@ -202,14 +220,14 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    private void ReportHitRpc(bool onEnemy, ushort enemyId, Vector3 offset, Vector3 worldPoint, GUNTYPE gunType, RpcParams rpcParams = default)
+    private void ReportHitRpc(bool onEnemy, ushort enemyId, byte hitzone, Vector3 offset, Vector3 worldPoint, GUNTYPE gunType, RpcParams rpcParams = default)
     {
         if (onEnemy && gunType != GUNTYPE.NUM_TYPE)
         {
             ulong playerId = rpcParams.Receive.SenderClientId;
             int dmg = weaponContainer.GetGunContainer(gunType).gunData.damage;
             if (NetworkEnemyHandler.Instance.TryGetVisual(enemyId, out EnemyVisual v))
-                NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(v, playerId, dmg);
+                NetworkEnemyHandler.Instance.HandleEnemyTakeDamage(v, playerId, hitzone, dmg);
 
         }
         HandleHitFXRpc(onEnemy, enemyId, offset, worldPoint);

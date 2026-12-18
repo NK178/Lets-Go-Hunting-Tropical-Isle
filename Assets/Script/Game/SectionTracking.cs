@@ -58,7 +58,7 @@ public class SectionTracking : MonoBehaviour
 
         if (shouldEnableDebug)
         {
-            debugText.text = $"Fired: {Current.shotsFired} Hit:{Current.shotsHit} Kills:{Current.kills} MaxCombo:{Current.peakCombo}";
+            debugText.text = $"Fired: {Current.shotsFired} Hit:{Current.shotsHit} Kills:{Current.kills} HeadKills:{Current.headshotKills} MaxCombo:{Current.peakCombo}";
 
             int core = PartsInventory.TryGetQuantity(PartType.OverclockedCore);
             int barrel = PartsInventory.TryGetQuantity(PartType.CarbonFiberBarrel);
@@ -86,9 +86,12 @@ public class SectionTracking : MonoBehaviour
         Current.shotsHit++;
     }
 
-    private void OnEnemyKilled()
+    private void OnEnemyKilled(bool isHeadshot)
     {
-        Current.kills++; 
+        Current.kills++;
+
+        if (isHeadshot)
+            Current.headshotKills++;
     }
 
     private void OnNewComboReached(int newCombo)

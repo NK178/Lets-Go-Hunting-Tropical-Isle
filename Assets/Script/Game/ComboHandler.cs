@@ -57,7 +57,7 @@ public class ComboHandler : MonoBehaviour
     }
 
 
-    private void OnEnemyKilled()
+    private void OnEnemyKilled(bool isHeadshot)
     {
         comboTimer = baseComboDuration;
         currentCombo++;

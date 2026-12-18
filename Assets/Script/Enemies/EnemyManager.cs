@@ -66,7 +66,7 @@ public class EnemyManager : MonoBehaviour
 
     public static Action<ulong, int> OnPlayerKilledScoreUpdate;
 
-    public static Action onEnemyKilled;
+    public static Action<bool> onEnemyKilled;
 
 
     private void OnEnable()
@@ -186,7 +186,7 @@ public class EnemyManager : MonoBehaviour
     //    }
     //}
 
-    public void DealDamageToEnemy(ulong killerId, ushort enemyId, int damage)
+    public void DealDamageToEnemy(ulong killerId, ushort enemyId, byte hitzone, int damage)
     {
         for (int i = 0; i < activeEnemies.Count; i++)
         {
@@ -198,7 +198,7 @@ public class EnemyManager : MonoBehaviour
                 {
                     AddPointsOnKill(killerId, activeEnemies[i].enemyPacketData.typeId);
 
-                    SendKillSignalRpc(killerId); 
+                    SendKillSignalRpc(killerId, hitzone); 
 
                 }
             }
@@ -208,12 +208,19 @@ public class EnemyManager : MonoBehaviour
 
 
     [Rpc(SendTo.ClientsAndHost)]
-    private void SendKillSignalRpc(ulong killerId)
+    private void SendKillSignalRpc(ulong killerId, byte hitzone)
     {
         if (NetworkManager.Singleton.LocalClientId != killerId)
             return;
 
-        onEnemyKilled?.Invoke();
+        EnemyHitzone targetHitzone = (EnemyHitzone)hitzone;
+
+        bool isHeadshot = false;
+        if (targetHitzone == EnemyHitzone.Head)
+            isHeadshot = true; 
+        onEnemyKilled?.Invoke(isHeadshot);
+
+
 
     }
 

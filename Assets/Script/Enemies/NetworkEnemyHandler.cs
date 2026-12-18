@@ -272,7 +272,7 @@ public class NetworkEnemyHandler : NetworkBehaviour
     }
 
 
-    public void HandleEnemyTakeDamage(EnemyVisual target, ulong playerId,  int damage)
+    public void HandleEnemyTakeDamage(EnemyVisual target, ulong playerId, byte hitzone,  int damage)
     {
         bool isEnemyIdFound = false;
         ushort targetId = 0;
@@ -289,7 +289,10 @@ public class NetworkEnemyHandler : NetworkBehaviour
         if (isEnemyIdFound)
         {
             //ulong playerId = NetworkManager.Singleton.LocalClientId;
-            EnemyManager.Instance.DealDamageToEnemy(playerId, targetId, damage);
+
+            //TODO: EXTRA DAMAGE IF HIT HEAD 
+
+            EnemyManager.Instance.DealDamageToEnemy(playerId, targetId, hitzone, damage);
 
         }
     }
