@@ -552,7 +552,7 @@ public class NetworkPlayerShootingHandler : NetworkBehaviour
     {
         currentGunAmmo--;
         isWeaponFiring = true;
-        Debug.Log($"SHOOT CURR AMMO: {currentGunAmmo}");
+        //Debug.Log($"SHOOT CURR AMMO: {currentGunAmmo}");
         yield return new WaitForSeconds(gunContainer.gunData.fireRate);
         isWeaponFiring = false;
         fireWeaponCoroutine = null;

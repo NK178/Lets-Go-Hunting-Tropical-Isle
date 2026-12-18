@@ -32,7 +32,8 @@ public class SectionTracking : MonoBehaviour
     {
         NetworkPlayerShootingHandler.onWeaponFired += OnWeaponFired; 
         NetworkPlayerShootingHandler.onEnemyHit += OnEnemyHit;
-        EnemyManager.onEnemyKilled += OnEnemyKilled; 
+        EnemyManager.onEnemyKilled += OnEnemyKilled;
+        ComboHandler.onNewHighestCombo += OnNewComboReached; 
     }
 
     private void OnDisable()
@@ -40,7 +41,7 @@ public class SectionTracking : MonoBehaviour
         NetworkPlayerShootingHandler.onWeaponFired -= OnWeaponFired;
         NetworkPlayerShootingHandler.onEnemyHit -= OnEnemyHit;
         EnemyManager.onEnemyKilled -= OnEnemyKilled;
-
+        ComboHandler.onNewHighestCombo -= OnNewComboReached;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -57,7 +58,7 @@ public class SectionTracking : MonoBehaviour
 
         if (shouldEnableDebug)
         {
-            debugText.text = $"Fired: {Current.shotsFired} Hit:{Current.shotsHit} Kills{Current.kills}";
+            debugText.text = $"Fired: {Current.shotsFired} Hit:{Current.shotsHit} Kills:{Current.kills} MaxCombo:{Current.peakCombo}";
 
             int core = PartsInventory.TryGetQuantity(PartType.OverclockedCore);
             int barrel = PartsInventory.TryGetQuantity(PartType.CarbonFiberBarrel);
@@ -90,5 +91,11 @@ public class SectionTracking : MonoBehaviour
         Current.kills++; 
     }
 
-    
+    private void OnNewComboReached(int newCombo)
+    {
+        Current.peakCombo = newCombo; 
+    }
+
+
+
 }
