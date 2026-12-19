@@ -21,8 +21,6 @@ public class PlayerManager : NetworkBehaviour
     [Header("Player Control Settings")]
     [SerializeField] private Vector2 mouseSensitivity;
 
-
-
     private Vector2 currentMoveInput = Vector2.zero;
     private Vector3 currentVerticalVelocity = Vector3.zero;
 
@@ -38,6 +36,8 @@ public class PlayerManager : NetworkBehaviour
         InputManager.onMove += OnMove;
         InputManager.onSpacebar += OnJump;
         CarManager.onCarModeChanged += OnCarModeChanged;
+
+        UIEventBus.onToggleUpgradeUI += OnToggleUpgradeUI; 
     }
 
     private void OnDisable()
@@ -45,6 +45,9 @@ public class PlayerManager : NetworkBehaviour
         InputManager.onMove -= OnMove;
         InputManager.onSpacebar -= OnJump;
         CarManager.onCarModeChanged -= OnCarModeChanged;
+
+        UIEventBus.onToggleUpgradeUI -= OnToggleUpgradeUI;
+
 
     }
 
@@ -130,7 +133,13 @@ public class PlayerManager : NetworkBehaviour
 
     }
 
-   
+
+    private void OnToggleUpgradeUI(bool isUIToggled)
+    {
+        freezePlayerRotation = isUIToggled; 
+    }
+
+
     private void FixedUpdate()
     {
 
