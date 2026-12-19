@@ -17,9 +17,11 @@ public static class UIEventBus
 
     public static Action<CLIENT_TYPE, int> onHealthChanged;
 
-    public static Action<bool> onUserToggleUpgradeUI;
+    //public static Action<bool> onUserToggleUpgradeUI;
+    //public static Action onFatigueTriggerUpgradeUI; 
 
-    public static Action onFatigueTriggerUpgradeUI; 
+    public static Action<bool> onToggleUpgradeUI;
+
 
     public static Action<float, bool> onFatigueBarChanged;
 

@@ -19,19 +19,31 @@ public class UpgradeUIHandler : MonoBehaviour
 
     private void OnEnable()
     {
-        //openButton.onClick.AddListener(OnClickedButton);
-        UIEventBus.onFatigueTriggerUpgradeUI += OnFatigueTriggerMenu; 
+        ////openButton.onClick.AddListener(OnClickedButton);
+        //UIEventBus.onFatigueTriggerUpgradeUI += OnFatigueTriggerMenu;
+        //UIEventBus.onToggleUpgradeUI += OnToggleUpgradeUI; 
+
+        //IS WRONG SHDLNT BE HERE TECHNICALLY 
+        ////This is wrong 
+        //InputManager.onInteract += ToggleUpgradeMenu;
+
+        UIEventBus.onToggleUpgradeUI += OnToggleUpgradeUI;
         CarManager.onCarModeChanged += OnCarModeChanged;
-        InputManager.onInteract += ToggleUpgradeMenu;
     }
 
     private void OnDisable()
     {
-        //openButton.onClick.RemoveListener(OnClickedButton);
-        UIEventBus.onFatigueTriggerUpgradeUI -= OnFatigueTriggerMenu;
-        CarManager.onCarModeChanged -= OnCarModeChanged;
-        InputManager.onInteract -= ToggleUpgradeMenu;
+        ////openButton.onClick.RemoveListener(OnClickedButton);
+        //UIEventBus.onFatigueTriggerUpgradeUI -= OnFatigueTriggerMenu;
+        //UIEventBus.onToggleUpgradeUI -= OnToggleUpgradeUI;
 
+
+        //CarManager.onCarModeChanged -= OnCarModeChanged;
+        //InputManager.onInteract -= ToggleUpgradeMenu;
+
+
+        UIEventBus.onToggleUpgradeUI -= OnToggleUpgradeUI;
+        CarManager.onCarModeChanged -= OnCarModeChanged;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -54,19 +66,24 @@ public class UpgradeUIHandler : MonoBehaviour
     //    upgradePanel.gameObject.SetActive(isUpgradeMenuOpened); 
     //}
 
-    private void ToggleUpgradeMenu()
-    {
-        isUpgradeMenuOpened = !isUpgradeMenuOpened;
-        upgradePanel.gameObject.SetActive(isUpgradeMenuOpened);
+    //private void ToggleUpgradeMenu()
+    //{
+    //    isUpgradeMenuOpened = !isUpgradeMenuOpened;
+    //    upgradePanel.gameObject.SetActive(isUpgradeMenuOpened);
 
-        UIEventBus.onUserToggleUpgradeUI.Invoke(isUpgradeMenuOpened); 
+    //    UIEventBus.onUserToggleUpgradeUI.Invoke(isUpgradeMenuOpened); 
+    //}
+
+    private void OnToggleUpgradeUI(bool toggle)
+    {
+        upgradePanel.gameObject.SetActive(toggle);
     }
 
-    private void OnFatigueTriggerMenu()
-    {
-        isUpgradeMenuOpened = true;
-        upgradePanel.gameObject.SetActive(isUpgradeMenuOpened);
-    }
+    //private void OnFatigueTriggerMenu()
+    //{
+    //    isUpgradeMenuOpened = true;
+    //    upgradePanel.gameObject.SetActive(isUpgradeMenuOpened);
+    //}
 
     private void OnCarModeChanged(CARMODE carMode)
     {

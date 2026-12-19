@@ -1,7 +1,11 @@
 using Unity.Netcode;
 using UnityEngine;
 
-
+/// <summary>
+/// 
+/// 19/12 might needa rework how mouse lock works
+/// 
+/// </summary>
 public class MouseUIHandler : MonoBehaviour
 {
 
@@ -16,8 +20,10 @@ public class MouseUIHandler : MonoBehaviour
 
     private void OnEnable()
     {
-        //7/12 NEED TO CHANGE TO DIFF METHOD, THIS WRONG WAY TO USE IT
+        // (ITS CORRECT??? 19/12) 7/12 NEED TO CHANGE TO DIFF METHOD, THIS WRONG WAY TO USE IT
         UIEventBus.onMouseLockStatus += OnMouseLockStatus;
+        UIEventBus.onToggleUpgradeUI += OnToggleUpgradeUI;
+
 
         ReadyCoordinator.onEveryoneReady += GetOtherPlayer;
     }
@@ -25,6 +31,8 @@ public class MouseUIHandler : MonoBehaviour
     private void OnDisable()
     {
         UIEventBus.onMouseLockStatus -= OnMouseLockStatus;
+        UIEventBus.onToggleUpgradeUI -= OnToggleUpgradeUI;
+
         ReadyCoordinator.onEveryoneReady -= GetOtherPlayer;
     }
 
@@ -98,12 +106,19 @@ public class MouseUIHandler : MonoBehaviour
         if (!GameManager.Instance.IsGameSinglePlayer())
             mouseNotSelfUI.gameObject.SetActive(!shouldLock);
     }
+
+    private void OnToggleUpgradeUI(bool shouldUnlock)
+    {
+
+        mouseUI.gameObject.SetActive(shouldUnlock);
+        Cursor.visible = shouldUnlock;
+        if (shouldUnlock)
+            Cursor.lockState = CursorLockMode.None;
+        else
+            Cursor.lockState = CursorLockMode.Locked;
+
+    }
 }
-
-
-
-
-
 
 
 //using UnityEngine;

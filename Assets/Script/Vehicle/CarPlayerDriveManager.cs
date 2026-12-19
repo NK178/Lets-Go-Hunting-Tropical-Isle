@@ -72,7 +72,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
         InputManager.onMove += OnMove;
         CarManager.onCarModeChanged += OnCarModeChanged;
         ReadyCoordinator.onEveryoneReady += GetPlayerReference;
-        UIEventBus.onUserToggleUpgradeUI += OnUpgradeUIStatusChanged;
+        UIEventBus.onToggleUpgradeUI += OnUpgradeUIStatusChanged;
         CarDriveHeatingHandler.OnCarHoodUpdateRotation += HeatingOnUpdateHoodRotation; 
         CarDriveHeatingHandler.OnSmokeParticleStatusUpdated += HeatingOnUpdateSmokeParticle; 
     }
@@ -82,7 +82,7 @@ public class CarPlayerDriveManager : NetworkBehaviour
         InputManager.onMove -= OnMove;
         CarManager.onCarModeChanged -= OnCarModeChanged;
         ReadyCoordinator.onEveryoneReady -= GetPlayerReference;
-        UIEventBus.onUserToggleUpgradeUI -= OnUpgradeUIStatusChanged;
+        UIEventBus.onToggleUpgradeUI -= OnUpgradeUIStatusChanged;
         CarDriveHeatingHandler.OnCarHoodUpdateRotation -= HeatingOnUpdateHoodRotation;
         CarDriveHeatingHandler.OnSmokeParticleStatusUpdated -= HeatingOnUpdateSmokeParticle;
     }

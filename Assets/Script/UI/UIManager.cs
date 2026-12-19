@@ -1,17 +1,17 @@
-using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.SocialPlatforms.Impl;
 
 
 /// <summary>
-///  13/10 TODO 
+///  Technically a logic handler that can coordinate between UIs, can get kinda confusing tho 
 /// </summary>
 public class UIManager : MonoBehaviour
 {
 
     //this is local 
-    private bool shouldEnableFatigueUI = false; 
+    private bool shouldEnableFatigueUI = false;
+    private bool ShouldOpenUpgradeMenu = false;
 
+    private CARMODE carModeReference = CARMODE.PLAYER_DRIVE; 
     private void OnEnable()
     {
         PlayerHealth.OnHealthChanged += OnPlayerHealthChanged;
@@ -19,6 +19,9 @@ public class UIManager : MonoBehaviour
         CarManager.onCarModeChanged += onCarModeChanged;
         ScoreManager.OnIndividualScoreChanged += onIndividualScoreChanged;
         NetworkPlayerShootingHandler.OnBulletCountUpdated += OnBulletFired;
+
+        InputManager.onInteract += OnInteract;
+        
     }
 
     private void OnDisable()
@@ -29,6 +32,7 @@ public class UIManager : MonoBehaviour
         ScoreManager.OnIndividualScoreChanged -= onIndividualScoreChanged;
         NetworkPlayerShootingHandler.OnBulletCountUpdated -= OnBulletFired;
 
+        InputManager.onInteract -= OnInteract;
     }
 
 
@@ -44,6 +48,16 @@ public class UIManager : MonoBehaviour
     void Update()
     {
         
+    }
+
+    private void OnInteract()
+    {
+        if (carModeReference == CARMODE.PLAYER_DRIVE)
+        {
+            //send signal to toggle Upgrade menu 
+            UIEventBus.onToggleUpgradeUI?.Invoke(ShouldOpenUpgradeMenu);
+            ShouldOpenUpgradeMenu = !ShouldOpenUpgradeMenu; 
+        }
     }
 
     private void OnPlayerHealthChanged(CLIENT_TYPE clientType, int playerHp)
@@ -62,13 +76,18 @@ public class UIManager : MonoBehaviour
 
         if (GameManager.Instance.IsGameSinglePlayer() && fatigue >= 100f)
         {
-            UIEventBus.onFatigueTriggerUpgradeUI();
+            //UIEventBus.onFatigueTriggerUpgradeUI();
+
+            ShouldOpenUpgradeMenu = true;
+            UIEventBus.onToggleUpgradeUI?.Invoke(ShouldOpenUpgradeMenu);
+            ShouldOpenUpgradeMenu = !ShouldOpenUpgradeMenu;
         }
     }
 
 
     private void onCarModeChanged(CARMODE carmode)
     {
+        carModeReference = carmode; 
         if (carmode == CARMODE.PLAYER_DRIVE)
         {
             UIEventBus.onMouseLockStatus?.Invoke(true);
@@ -97,6 +116,7 @@ public class UIManager : MonoBehaviour
     //private void OnBulletFired(ulong playerId, int ammoCount)
     //{
     //    UIEventBus.onPlayerAmmoUpdated?.Invoke(playerId, ammoCount);
-
     //}
+
+
 }
