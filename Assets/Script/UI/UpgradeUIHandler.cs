@@ -57,7 +57,7 @@ public class UpgradeUIHandler : MonoBehaviour
     private void ToggleUpgradeMenu()
     {
         isUpgradeMenuOpened = !isUpgradeMenuOpened;
-        //upgradePanel.gameObject.SetActive(isUpgradeMenuOpened);
+        upgradePanel.gameObject.SetActive(isUpgradeMenuOpened);
 
         UIEventBus.onUserToggleUpgradeUI.Invoke(isUpgradeMenuOpened); 
     }
@@ -65,7 +65,7 @@ public class UpgradeUIHandler : MonoBehaviour
     private void OnFatigueTriggerMenu()
     {
         isUpgradeMenuOpened = true;
-        //upgradePanel.gameObject.SetActive(isUpgradeMenuOpened);
+        upgradePanel.gameObject.SetActive(isUpgradeMenuOpened);
     }
 
     private void OnCarModeChanged(CARMODE carMode)
