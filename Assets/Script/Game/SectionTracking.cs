@@ -49,7 +49,8 @@ public class SectionTracking : MonoBehaviour
     {
         debugPanel.gameObject.SetActive(shouldEnableDebug);
 
-        PartsInventory.Init();
+        //NEEDA MOVETHIS INIT SOMEWHERE BRUH
+        //PartsInventory.Init();
     }
 
     // Update is called once per frame

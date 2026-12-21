@@ -12,6 +12,18 @@ using UnityEngine;
 /// 
 
 
+public class InventoryPartData
+{
+    public PartType type;
+    public int count;
+
+    public InventoryPartData(PartType type, int count)
+    {
+        this.type = type;
+        this.count = count; 
+    }
+}
+
 public class InventoryUIHandler : MonoBehaviour
 {
 
@@ -21,13 +33,29 @@ public class InventoryUIHandler : MonoBehaviour
 
     [SerializeField] private RectTransform inventoryPanelPrefab;
 
+
     [Header("Settings")]
+    [SerializeField] private int maxInventorySize = 30; 
     [SerializeField] int columns = 3;
     [SerializeField] float cellWidth = 0.3f;   
     [SerializeField] float cellAspect = 1f;    
     [SerializeField] bool centerLastRow = false;
 
+
+    [Header("Others")]
+    [SerializeField] private PartVisualContainer visualContainer; 
+
     [SerializeField] private int debugTestSpawnQty;
+
+    //the visual list 
+    private List<InventorySlot> inventorySlots;
+
+    //TRUTH OF THEPARTS LOCATION 
+    private List<PartType?> inventoryMainList = new List<PartType?>();
+
+
+    //private List<InventoryPartData> inventoryPartData; 
+
 
     private List<GameObject> spawned = new();
     int rows;
@@ -38,18 +66,39 @@ public class InventoryUIHandler : MonoBehaviour
     float TotalH => rows * CellH + (rows + 1) * GapX;   // same gap on both axes
 
 
+    private void OnEnable()
+    {
+        InventorySlot.OnSwapRequested += OnSwapRequested; 
+    }
+
+    private void OnDisable()
+    {
+        InventorySlot.OnSwapRequested -= OnSwapRequested;
+    }
+
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        //initalize this guy 
+        PartsInventory.maxItemCount = maxInventorySize; 
+        PartsInventory.Init(); 
+        inventorySlots = new List<InventorySlot>();
+
+        inventoryMainList = new List<PartType?>(maxInventorySize);
+
+        PartsInventory.DebugFill(15);
+
 
         List<int> data = new List<int>();
-
-        for (int i = 0; i < debugTestSpawnQty; i++) 
+        for (int i = 0; i < maxInventorySize; i++)
         {
+            inventoryMainList.Add(null); 
             data.Add(0);
         }
 
         Spawn(data);
+        RefreshInventory();
     }
 
     // Update is called once per frame
@@ -58,15 +107,81 @@ public class InventoryUIHandler : MonoBehaviour
         
     }
 
-    private void SetUpInventory()
+    //private void RefreshInventory()
+    //{
+    //    int totalItemCountInInventory = PartsInventory.maxItemCount; 
+    //    foreach(PartType partType in Enum.GetValues(typeof(PartType)))
+    //    {
+    //        int partTypeCount = PartsInventory.TryGetQuantity(partType)
+    //        if (partTypeCount != 0)
+    //            inventoryPartData.Add(new InventoryPartData(partType, partTypeCount));
+    //    }
+
+    //    Spawn(inventoryPartData, totalItemCountInInventory); 
+
+    //}
+
+
+    private void OnSwapRequested(int fromSlot, int toSlot)
     {
+        PartType? partTypeOfPrev = inventoryMainList[fromSlot];
+        PartType? partTypeOfCurr = inventoryMainList[toSlot];
+
+        //if (partTypeOfPrev == null || partTypeOfCurr != null)
+        //    return;
+
+        inventoryMainList[fromSlot] = partTypeOfCurr;
+        inventorySlots[fromSlot].SetVisual(GetVisual(partTypeOfCurr));
+
+        inventorySlots[toSlot].SetVisual(GetVisual(partTypeOfPrev));
+        inventoryMainList[toSlot] = partTypeOfPrev;
 
     }
 
 
-    public void Spawn<T>(IList<T> data, Action<GameObject, T> bind = null)
+    //checks stuff removed or added stuff yknow 
+    private void RefreshInventory()
+    {
+        foreach (PartType partType in Enum.GetValues(typeof(PartType)))
+        {
+            int target = PartsInventory.TryGetQuantity(partType);
+
+            int current = 0;
+            for (int i = 0; i < inventoryMainList.Count; i++)
+                if (inventoryMainList[i] == partType) current++;
+
+            int diff = target - current;
+
+            // Added: fill the first empty slots
+            for (int i = 0; i < inventoryMainList.Count && diff > 0; i++)
+            {
+                if (inventoryMainList[i] != null) continue;
+                inventoryMainList[i] = partType;
+                diff--;
+            }
+
+            // Removed: clear from the end so earlier slots keep their arrangement
+            for (int i = inventoryMainList.Count - 1; i >= 0 && diff < 0; i--)
+            {
+                if (inventoryMainList[i] != partType) continue;
+                inventoryMainList[i] = null;
+                diff++;
+            }
+        }
+
+        // Redraw every slot from the list
+        for (int i = 0; i < inventorySlots.Count; i++)
+        {
+            PartType? p = inventoryMainList[i];
+            inventorySlots[i].SetVisual(p.HasValue ? GetVisual(p.Value) : null);
+        }
+    }
+
+
+    public void Spawn<T>(IList<T> data)
     {
         Clear();
+        inventorySlots.Clear();
         int count = data.Count;
         rows = Mathf.CeilToInt(count / (float)columns);
 
@@ -96,9 +211,34 @@ public class InventoryUIHandler : MonoBehaviour
             item.offsetMax = Vector2.zero;
             item.localScale = Vector3.one;
 
-            spawned.Add(item.gameObject);
-            bind?.Invoke(item.gameObject, data[i]);
+            //InventorySlot slot 
+            if (item.gameObject.TryGetComponent<InventorySlot>(out InventorySlot slot))
+            {
+                PartType? slotType = inventoryMainList[i];
+                Sprite slotSprite = GetVisual(slotType);
+                slot.SetVisual(slotSprite);
+                slot.SetSlotId(i);
+                inventorySlots.Add(slot); 
+                
+            }
         }
+    }
+
+
+    private Sprite GetVisual(PartType? partType)
+    {
+        if (partType == null) 
+            return null;
+        
+        foreach(PartVisual partVis in visualContainer.list)
+        {
+            if (partVis.type == partType)
+            {
+                return partVis.sprite; 
+            }
+        }
+
+        return null; 
     }
 
     // Content height in pixels = TotalH * viewport width. Only this needs
