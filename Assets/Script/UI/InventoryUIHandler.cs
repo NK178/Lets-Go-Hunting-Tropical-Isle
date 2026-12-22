@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-
 /// <summary>
 ///
 /// Idk if im going to have the handling for the drag drop here, 
 /// but at least the input of the inventory will go into here 
 /// 
+/// 22/12 CURRENLTY UI IS LINKED TO THIS GUY, TECHNICALLY SHOUDL SEPERATE THEM 
+/// 
 /// </summary>
 /// 
-
 
 public class InventoryPartData
 {
@@ -24,7 +24,7 @@ public class InventoryPartData
     }
 }
 
-public class InventoryUIHandler : MonoBehaviour
+public class InventoryUIHandler : MonoBehaviour, ISlotContainer
 {
 
     [Header("UI")]
@@ -68,12 +68,12 @@ public class InventoryUIHandler : MonoBehaviour
 
     private void OnEnable()
     {
-        InventorySlot.OnSwapRequested += OnSwapRequested; 
+        //InventorySlot.OnSwapRequested += OnSwapRequested; 
     }
 
     private void OnDisable()
     {
-        InventorySlot.OnSwapRequested -= OnSwapRequested;
+        //InventorySlot.OnSwapRequested -= OnSwapRequested;
     }
 
 
@@ -122,19 +122,41 @@ public class InventoryUIHandler : MonoBehaviour
     //}
 
 
-    private void OnSwapRequested(int fromSlot, int toSlot)
+    //private void OnSwapRequested(int fromSlot, int toSlot)
+    //{
+    //    PartType? partTypeOfPrev = inventoryMainList[fromSlot];
+    //    PartType? partTypeOfCurr = inventoryMainList[toSlot];
+
+    //    //if (partTypeOfPrev == null || partTypeOfCurr != null)
+    //    //    return;
+
+    //    inventoryMainList[fromSlot] = partTypeOfCurr;
+    //    inventorySlots[fromSlot].SetVisual(GetVisual(partTypeOfCurr));
+
+    //    inventorySlots[toSlot].SetVisual(GetVisual(partTypeOfPrev));
+    //    inventoryMainList[toSlot] = partTypeOfPrev;
+
+    //}
+
+
+
+    private void OnSwapRequested(InventorySlot fromSlot, InventorySlot toSlot)
     {
-        PartType? partTypeOfPrev = inventoryMainList[fromSlot];
-        PartType? partTypeOfCurr = inventoryMainList[toSlot];
+        
+        //if (fromSlot.GetSlotType() == SLOTTYPE.INVENTORY)
+        //    inventoryMainList[fromSlot.GetSlotId()] = null;
 
-        //if (partTypeOfPrev == null || partTypeOfCurr != null)
-        //    return;
+        //PartType? partTypeOfPrev = inventoryMainList[fromSlot];
+        //PartType? partTypeOfCurr = inventoryMainList[toSlot];
 
-        inventoryMainList[fromSlot] = partTypeOfCurr;
-        inventorySlots[fromSlot].SetVisual(GetVisual(partTypeOfCurr));
+        ////if (partTypeOfPrev == null || partTypeOfCurr != null)
+        ////    return;
 
-        inventorySlots[toSlot].SetVisual(GetVisual(partTypeOfPrev));
-        inventoryMainList[toSlot] = partTypeOfPrev;
+        //inventoryMainList[fromSlot] = partTypeOfCurr;
+        //inventorySlots[fromSlot].SetVisual(GetVisual(partTypeOfCurr));
+
+        //inventorySlots[toSlot].SetVisual(GetVisual(partTypeOfPrev));
+        //inventoryMainList[toSlot] = partTypeOfPrev;
 
     }
 
@@ -218,11 +240,32 @@ public class InventoryUIHandler : MonoBehaviour
                 Sprite slotSprite = GetVisual(slotType);
                 slot.SetVisual(slotSprite);
                 slot.SetSlotId(i);
+                slot.SetSlotOwner(this);
+                //slot.SetSlotType(SLOTTYPE.INVENTORY);
                 inventorySlots.Add(slot); 
                 
             }
         }
     }
+
+    public PartType? GetPart(int slotId)
+    {
+        return inventoryMainList[slotId];
+
+        //22/12 , for now I will do it like this, seperating this guy unless I combine slotid and partType 
+    }
+
+    public void SetPart(int slotId, PartType? part)
+    {
+        inventoryMainList[slotId] = part;
+        Sprite slotSprite = GetVisual(part);
+        inventorySlots[slotId].SetVisual(slotSprite);
+    }
+
+    //public bool CanAccept(int slotId, PartType part)
+    //{
+
+    //}
 
 
     private Sprite GetVisual(PartType? partType)

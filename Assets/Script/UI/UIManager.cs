@@ -1,3 +1,5 @@
+using NUnit.Framework;
+using System.Collections.Generic;
 using UnityEngine;
 
 
@@ -21,6 +23,7 @@ public class UIManager : MonoBehaviour
         NetworkPlayerShootingHandler.OnBulletCountUpdated += OnBulletFired;
 
         InputManager.onInteract += OnInteract;
+        CraftingManager.OnRefreshTable += OnRefreshCraftingTable; 
         
     }
 
@@ -33,9 +36,9 @@ public class UIManager : MonoBehaviour
         NetworkPlayerShootingHandler.OnBulletCountUpdated -= OnBulletFired;
 
         InputManager.onInteract -= OnInteract;
+        CraftingManager.OnRefreshTable -= OnRefreshCraftingTable;
+
     }
-
-
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -106,17 +109,16 @@ public class UIManager : MonoBehaviour
         UIEventBus.onIndividualScoreChanged?.Invoke(playerId, score); 
     }
 
-
     private void OnBulletFired(int ammoCount)
     {
         UIEventBus.onPlayerAmmoUpdated?.Invoke(ammoCount);
 
     }
 
-    //private void OnBulletFired(ulong playerId, int ammoCount)
-    //{
-    //    UIEventBus.onPlayerAmmoUpdated?.Invoke(playerId, ammoCount);
-    //}
-
+    //22/12 If i use the interface magic I cld actually do this for both inventory and crafting 
+    private void OnRefreshCraftingTable(List<PartType?> partList)
+    {
+        UIEventBus.onRefreshTable?.Invoke(partList); 
+    }
 
 }

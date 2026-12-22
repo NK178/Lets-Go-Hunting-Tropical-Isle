@@ -1,4 +1,6 @@
+using NUnit.Framework;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 
@@ -30,6 +32,9 @@ public static class UIEventBus
 
     public static Action<int> onPlayerAmmoUpdated;
     public static Action<bool> onToggleShootUI;
+
+
+    public static Action<List<PartType?>> onRefreshTable;
 
     //public static Action<ulong, int> onPlayerAmmoUpdated; 
 
