@@ -31,6 +31,8 @@ public class SlotTransferHandler : MonoBehaviour
     }
 
 
+
+
     private void OnSwapRequested(InventorySlot from, InventorySlot to)
     {
 
