@@ -4,7 +4,7 @@ using UnityEngine;
 
 
 //TO MOVE ELSEWHERE
-public enum STATTYPE
+public enum UpgradeType
 {
     FIRERATE,
     LENIENCY,
@@ -41,15 +41,15 @@ public class WeaponStats
     public int MagazineSize => Mathf.RoundToInt(baseMagazineSize * (1f + percentMoreAmmo));
     public float CritMultiplier => baseCritMultiplier * (1f + percentCriticalDmg);
 
-    public void SetBonus(STATTYPE stat, float value)
+    public void SetBonus(UpgradeType stat, float value)
     {
         switch (stat)
         {
-            case STATTYPE.FIRERATE: percentFireRate = value; break;
-            case STATTYPE.LENIENCY: percentHeadshotLeniency = value; break;
-            case STATTYPE.RELOAD: percentReloadSpeed = value; break;
-            case STATTYPE.AMMO: percentMoreAmmo = value; break;
-            case STATTYPE.CRIT: percentCriticalDmg = value; break;
+            case UpgradeType.FIRERATE: percentFireRate = value; break;
+            case UpgradeType.LENIENCY: percentHeadshotLeniency = value; break;
+            case UpgradeType.RELOAD: percentReloadSpeed = value; break;
+            case UpgradeType.AMMO: percentMoreAmmo = value; break;
+            case UpgradeType.CRIT: percentCriticalDmg = value; break;
         }
     }
 
@@ -88,7 +88,6 @@ public class UpgradeManager : MonoBehaviour
     {
         
     }
-
 
     public void TryCrafting(UpgradeDefinition def, UPGRADETIER tier)
     {

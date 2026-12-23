@@ -27,12 +27,14 @@ public class CraftingUIHandler : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        //set id 
-        for(int i = 0; i < slots.Count; i++)
-        {
-            slots[i].SetSlotId(i);
-            slots[i].SetSlotOwner(ownerRef); 
-        }
+
+        //StartCoroutine(WaitForOwner());
+        ////set id 
+        //for(int i = 0; i < slots.Count; i++)
+        //{
+        //    slots[i].SetSlotId(i);
+        //    slots[i].SetSlotOwner(ownerRef); 
+        //}
     }
 
     // Update is called once per frame
@@ -41,9 +43,30 @@ public class CraftingUIHandler : MonoBehaviour
         
     }
 
+    private void InitSlots()
+    {
+        //set id 
+        for (int i = 0; i < slots.Count; i++)
+        {
+            slots[i].SetSlotId(i);
+            slots[i].SetSlotOwner(ownerRef);
+        }
+    }
+
+    //private IEnumerator WaitForOwner()
+    //{
+    //    float time = 0f; 
+    //    float waitTime = 
+    //}
+
     private void OnInitialize(ISlotContainer slotOwner)
     {
-        ownerRef = slotOwner; 
+        ownerRef = slotOwner;
+        for (int i = 0; i < slots.Count; i++)
+        {
+            slots[i].SetSlotId(i);
+            slots[i].SetSlotOwner(ownerRef);
+        }
     }
 
     private void OnRefreshTable(List<PartType?> partList)

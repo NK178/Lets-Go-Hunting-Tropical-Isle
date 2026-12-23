@@ -5,7 +5,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "UpgradeDefinition", menuName = "Weapon Upgrades/UpgradeDefinition")]
 public class UpgradeDefinition : ScriptableObject
 {
-    public STATTYPE type;
+    public UpgradeType type;
 
     public List<UpgradeTier> upgradeTiers; 
 

@@ -1,5 +1,6 @@
-using NUnit.Framework;
+using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -13,7 +14,11 @@ public class UIManager : MonoBehaviour
     private bool shouldEnableFatigueUI = false;
     private bool ShouldOpenUpgradeMenu = false;
 
-    private CARMODE carModeReference = CARMODE.PLAYER_DRIVE; 
+    private CARMODE carModeReference = CARMODE.PLAYER_DRIVE;
+
+    public static event Action OnCraftRequested;
+
+
     private void OnEnable()
     {
         PlayerHealth.OnHealthChanged += OnPlayerHealthChanged;
@@ -23,8 +28,14 @@ public class UIManager : MonoBehaviour
         NetworkPlayerShootingHandler.OnBulletCountUpdated += OnBulletFired;
 
         InputManager.onInteract += OnInteract;
-        CraftingManager.OnRefreshTable += OnRefreshCraftingTable; 
-        
+
+        CraftingOutputUI.onCraftingOutputClicked += OnCraftingOutputClicked;
+
+        CraftingManager.OnRefreshTable += OnRefreshCraftingTable;
+        CraftingManager.OnUpdateCraftingOutput += OnValidCraftLayout;
+
+        //CraftingManager.OnClearTable += OnClearTable;
+        //CraftingManager.OnEmptyOutput += OnEmptyCraftOutput; 
     }
 
     private void OnDisable()
@@ -37,7 +48,10 @@ public class UIManager : MonoBehaviour
 
         InputManager.onInteract -= OnInteract;
         CraftingManager.OnRefreshTable -= OnRefreshCraftingTable;
+        CraftingOutputUI.onCraftingOutputClicked -= OnCraftingOutputClicked;
+        CraftingManager.OnUpdateCraftingOutput -= OnValidCraftLayout;
 
+        //CraftingManager.OnClearTable -= OnClearTable;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -115,10 +129,28 @@ public class UIManager : MonoBehaviour
 
     }
 
+    private void OnCraftingOutputClicked()
+    {
+        OnCraftRequested?.Invoke();
+    }
+
+    private void OnValidCraftLayout(UpgradeType? type)
+    {
+        //UIEventBus.onValidCraftLayout?.Invoke(type);
+
+        UIEventBus.onSetCraftOutput?.Invoke(type); 
+    }
+
+    private void OnClearTable()
+    {
+        
+    }
+
     //22/12 If i use the interface magic I cld actually do this for both inventory and crafting 
     private void OnRefreshCraftingTable(List<PartType?> partList)
     {
         UIEventBus.onRefreshTable?.Invoke(partList); 
     }
+
 
 }

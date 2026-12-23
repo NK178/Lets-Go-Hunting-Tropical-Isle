@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88fd60c4a01f1714187c195021ad9091, type: 3}
+  m_Name: UpgradeCraftingRecipe
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeCraftingRecipeContainer
+  recipes:
+  - recipe:
+    - hasPart: 0
+      part: 1
+    - hasPart: 0
+      part: 1
+    - hasPart: 0
+      part: 1
+    - hasPart: 0
+      part: 1
+    - hasPart: 1
+      part: 0
+    - hasPart: 0
+      part: 0
+    - hasPart: 0
+      part: 1
+    - hasPart: 1
+      part: 0
+    - hasPart: 0
+      part: 1
+    output: 0
+    tier: 0
+  - recipe:
+    - hasPart: 0
+      part: 1
+    - hasPart: 1
+      part: 1
+    - hasPart: 0
+      part: 1
+    - hasPart: 0
+      part: 1
+    - hasPart: 1
+      part: 0
+    - hasPart: 0
+      part: 0
+    - hasPart: 0
+      part: 1
+    - hasPart: 1
+      part: 0
+    - hasPart: 0
+      part: 1
+    output: 0
+    tier: 1

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using Unity.Netcode;
+using Unity.VisualScripting.InputSystem;
 using UnityEngine;
-using UnityEngine.UIElements;
+
 
 
 public interface ISlotContainer
@@ -19,25 +21,31 @@ public class CraftingManager : MonoBehaviour, ISlotContainer
 
     private List<PartType?> partsOnTable = new List<PartType?>();
 
-    //public bool CanAccept(int slotId, PartType part)
-    //{
-    //    throw new System.NotImplementedException();
-    //}
-
     public static Action<int, PartType?> OnUpdateCraftingSlots; 
     public static Action<List<PartType?>> OnRefreshTable;
 
     //Just gonna direct reference for now 
     public static Action<ISlotContainer> OnInitalizeCrafting;
 
-    void Awake()
+    public static Action<UpgradeType?> OnUpdateCraftingOutput;
+    //public static Action OnClearTable; 
+
+
+    private void OnEnable()
     {
-        OnInitalizeCrafting?.Invoke(this);
+        UIManager.OnCraftRequested += OnCraftRequested; 
+    }
+
+    private void OnDisable()
+    {
+        UIManager.OnCraftRequested -= OnCraftRequested;
+
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        OnInitalizeCrafting?.Invoke(this);
         for (int i = 0; i < 9; i++)
         {
             partsOnTable.Add(null); 
@@ -51,11 +59,10 @@ public class CraftingManager : MonoBehaviour, ISlotContainer
     }
 
 
-
     public PartType? GetPart(int slotId)
     {
         return partsOnTable[slotId];
-    }.
+    }
 
     public void SetPart(int slotId, PartType? part)
     {
@@ -63,55 +70,183 @@ public class CraftingManager : MonoBehaviour, ISlotContainer
         //OnUpdateCraftingSlots?.Invoke(slotId, part);
         OnRefreshTable?.Invoke(partsOnTable);
 
-
-        foreach(UpgradeCraftingRecipe recipe in craftingContainer.recipes)
+        bool isValidCraft = false;
+        UpgradeType? outputType = null;
+        PartType?[,] currNormalizedParts = NormalizeTable(partsOnTable);
+        foreach (UpgradeCraftingRecipe recipe in craftingContainer.recipes)
         {
-            CheckIfValidCraft(recipe);
+            isValidCraft = CanCraft(recipe, currNormalizedParts);
 
+            if (isValidCraft)
+            {
+                //TriggerValidCraft(recipe);
+                outputType = recipe.output; 
+                break; 
+            }
+            else
+            {
+                Debug.Log("CANT CRAFT");
+            }
         }
+        OnUpdateCraftingOutput?.Invoke(outputType);
     }
+
+
+
+    //private void TriggerValidCraft(UpgradeCraftingRecipe recipe)
+    //{
+    //    //call back to UI to make valid crafting 
+    //    Debug.Log("Valid Craft");
+
+    //    UpgradeType upgradeType = recipe.output;
+    //    OnUpdateCraftingOutput?.Invoke(upgradeType);
+    //}
 
     ///22/12 FIGURE OUT CRAFTING SYSTEM 
     //Idea is to make the whole thing start from top left, by taking the left most point and shifting everything up there. 
-    private void CheckIfValidCraft(UpgradeCraftingRecipe recipe)
+    private bool CanCraft(UpgradeCraftingRecipe crafting, PartType?[,] normalizedTable)
     {
-        //Make current crafting table setup top left rnow 
-        PartType?[,] adjustedCurrParts = new PartType?[3, 3];
+        PartType?[,] normalizedRecipe = NormalizeTable(crafting.GetRecipeList());
 
-        int leftMostColumn = 0;
-        int topMostRow = 0;
-        int topMostRowIndex = 0;
-        //index of the 3 left most parts 0,3,6
-        //index of the 3 top most parts 0,1,2
-
-        /*
-           0,1,2
-           3,4,5
-           6,7,8    
-         */
-        for (int i = 0; i < partsOnTable.Count; i++)
+        for (int i = 0; i < TableSize * TableSize; i++)
         {
-            PartType? type = partsOnTable[i];
+            int col = i % TableSize;
+            int row = i / TableSize;
+
+            PartType? recipeType = normalizedRecipe[row,col];
+            PartType? craftingType = normalizedTable[row,col];
+            
+            if (recipeType != craftingType)
+                return false;
+        }
+        return true; 
+    }
+
+    const int TableSize = 3; 
+
+    private PartType?[,] NormalizeTable(List<PartType?> table)
+    {
+        PartType?[,] output = new PartType?[TableSize,TableSize];
+        int minR = TableSize, minC = TableSize;
+
+        for (int i = 0; i < table.Count; i++)
+        {
+            PartType? type = table[i];
             if (type == null)
-            {
-                topMostRowIndex = i + 1;
                 continue;
-            }
 
-            if (topMostRowIndex >= i)
-                topMostRowIndex = i;
-
-            //float floatIndex = (float)i;
-
-            //float leftover = floatIndex / 2f;
-            //if (leftover <= 1f)
-            //    topMostRow = 0;
-            //else if (leftover > 1f && leftover < 2f)
-            //    topMostRow = 1;
-            //else if (leftover >= 2f)
-            //    topMostRow = 2;
+            minR = Mathf.Min(minR, i / TableSize);
+            minC = Mathf.Min(minC, i % TableSize);
         }
 
+        for (int i = 0; i < table.Count; i++)
+        {
+            PartType? type = table[i];
+            if (type == null)
+                continue;
+
+            int r = i / TableSize - minR;
+            int c = i % TableSize - minC;
+            output[r, c] = type;
+        }
+
+        return output; 
     }
+
+
+    private void OnCraftRequested()
+    {
+        //NEEDA SEND IT TO UPGRADE GUY BLYAT
+
+        OnUpdateCraftingOutput?.Invoke(null);
+
+        for (int i = 0; i < partsOnTable.Count; i++)
+        {
+            partsOnTable[i] = null;
+        }
+        OnRefreshTable?.Invoke(partsOnTable);
+    }
+
+
+
+    /////22/12 FIGURE OUT CRAFTING SYSTEM 
+    ////Idea is to make the whole thing start from top left, by taking the left most point and shifting everything up there. 
+    //private void CheckIfValidCraft(UpgradeCraftingRecipe recipe)
+    //{
+    //    //Make current crafting table setup top left rnow 
+    //    PartType?[,] adjustedCurrParts = new PartType?[3, 3];
+
+    //    ///*
+    //    //   0 1 2
+    //    //   | | |
+    //    //   0,1,2 - 0
+    //    //   3,4,5 - 1
+    //    //   6,7,8 - 2
+    //    // */
+
+    //    //for (int i = 0; i < partsOnTable.Count; i++)
+    //    //{
+    //    //    PartType? type = partsOnTable[i];
+    //    //    if (type == null)
+    //    //        continue;
+
+    //    //    int currColumnIndex = i % 3;
+    //    //    int currRowIndex = i / 3;
+
+    //    //    int adjustedRowIndex = currRowIndex / 2;
+    //    //    int adjustedColumnIndex = currColumnIndex / 2;
+
+    //    //    if (adjustedCurrParts[adjustedRowIndex, adjustedColumnIndex] == null)
+    //    //        adjustedCurrParts[adjustedRowIndex, adjustedColumnIndex] = type;
+    //    //    else
+    //    //    {
+    //    //        adjustedCurrParts[currRowIndex, currColumnIndex] = type;
+    //    //    }
+    //    //}
+
+    //    int size = 3; 
+    //    int minR = size, minC = size; 
+
+    //    for (int i = 0; i < partsOnTable.Count; i++)
+    //    {
+    //        PartType? type = partsOnTable[i];
+    //        if (type == null)
+    //            continue;
+
+    //        minR = Mathf.Min(minR, i / size);
+    //        minC = Mathf.Min(minC, i % size);
+    //    }
+
+    //    for (int i = 0; i < partsOnTable.Count; i++)
+    //    {
+    //        PartType? type = partsOnTable[i];
+    //        if (type == null)
+    //            continue;
+
+    //        int r = i / size - minR;
+    //        int c = i % size - minC;
+    //        adjustedCurrParts[r, c] = type;
+    //    }
+
+
+
+
+
+    //    var sb = new System.Text.StringBuilder();
+
+    //    for (int i = 0; i < 3; i++)
+    //    {
+    //        for (int j = 0; j < 3; j++)
+    //        {
+    //            sb.Append(adjustedCurrParts[i, j]);
+    //            if (j < 2) sb.Append(", ");
+    //        }
+    //        if (i < 2) sb.Append(" | "); 
+    //    }
+
+    //    string debugText = sb.ToString();
+    //    Debug.Log(debugText); 
+
+    //}
 
 }

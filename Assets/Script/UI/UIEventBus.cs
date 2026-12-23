@@ -36,6 +36,10 @@ public static class UIEventBus
 
     public static Action<List<PartType?>> onRefreshTable;
 
+    //public static Action<UpgradeType> onValidCraftLayout;
+
+    public static Action<UpgradeType?> onSetCraftOutput;
+
     //public static Action<ulong, int> onPlayerAmmoUpdated; 
 
 
