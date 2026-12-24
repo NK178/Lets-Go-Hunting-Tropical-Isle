@@ -38,7 +38,7 @@ public static class UIEventBus
 
     //public static Action<UpgradeType> onValidCraftLayout;
 
-    public static Action<UpgradeType?> onSetCraftOutput;
+    public static Action<UpgradeType?, UpgradeTier> onSetCraftOutput;
 
     //public static Action<ulong, int> onPlayerAmmoUpdated; 
 

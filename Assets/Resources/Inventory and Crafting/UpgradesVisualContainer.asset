@@ -14,12 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradesVisualContainer
   list:
   - type: 0
-    sprite: {fileID: -5167353112666354359, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
+    lowTierSprite: {fileID: -5167353112666354359, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
+    highTierSprite: {fileID: -5167353112666354359, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
   - type: 1
-    sprite: {fileID: 2289998852469363648, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
+    lowTierSprite: {fileID: 2289998852469363648, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
+    highTierSprite: {fileID: 2289998852469363648, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
   - type: 2
-    sprite: {fileID: -7343220986905845580, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
+    lowTierSprite: {fileID: -7343220986905845580, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
+    highTierSprite: {fileID: -7343220986905845580, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
   - type: 3
-    sprite: {fileID: 8678780475385641507, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
+    lowTierSprite: {fileID: 8678780475385641507, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
+    highTierSprite: {fileID: 8678780475385641507, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
   - type: 4
-    sprite: {fileID: -2518806979871309895, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
+    lowTierSprite: {fileID: -2518806979871309895, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
+    highTierSprite: {fileID: -2518806979871309895, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}

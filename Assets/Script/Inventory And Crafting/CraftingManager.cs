@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Unity.Netcode;
-using Unity.VisualScripting.InputSystem;
 using UnityEngine;
 
 
@@ -18,6 +16,7 @@ public class CraftingManager : MonoBehaviour, ISlotContainer
 {
     [Header("References")]
     [SerializeField] private UpgradeCraftingRecipeContainer craftingContainer;
+    [SerializeField] private UpgradeDefinitionContainer upgradeContainer;
 
     private List<PartType?> partsOnTable = new List<PartType?>();
 
@@ -27,7 +26,7 @@ public class CraftingManager : MonoBehaviour, ISlotContainer
     //Just gonna direct reference for now 
     public static Action<ISlotContainer> OnInitalizeCrafting;
 
-    public static Action<UpgradeType?> OnUpdateCraftingOutput;
+    public static Action<UpgradeType?, UpgradeTier> OnUpdateCraftingOutput;
     //public static Action OnClearTable; 
 
 
@@ -64,6 +63,10 @@ public class CraftingManager : MonoBehaviour, ISlotContainer
         return partsOnTable[slotId];
     }
 
+
+    private UpgradeType? currentCraftUpgrade = UpgradeType.FIRERATE;
+    private UpgradeTier currentCraftTier = UpgradeTier.LOW;
+
     public void SetPart(int slotId, PartType? part)
     {
         partsOnTable[slotId] = part;
@@ -72,6 +75,7 @@ public class CraftingManager : MonoBehaviour, ISlotContainer
 
         bool isValidCraft = false;
         UpgradeType? outputType = null;
+        UpgradeTier upgradeTier = UpgradeTier.LOW;
         PartType?[,] currNormalizedParts = NormalizeTable(partsOnTable);
         foreach (UpgradeCraftingRecipe recipe in craftingContainer.recipes)
         {
@@ -80,7 +84,8 @@ public class CraftingManager : MonoBehaviour, ISlotContainer
             if (isValidCraft)
             {
                 //TriggerValidCraft(recipe);
-                outputType = recipe.output; 
+                outputType = recipe.output;
+                upgradeTier = recipe.tier; 
                 break; 
             }
             else
@@ -88,7 +93,10 @@ public class CraftingManager : MonoBehaviour, ISlotContainer
                 Debug.Log("CANT CRAFT");
             }
         }
-        OnUpdateCraftingOutput?.Invoke(outputType);
+        OnUpdateCraftingOutput?.Invoke(outputType, upgradeTier);
+
+        currentCraftUpgrade = outputType; 
+        currentCraftTier = upgradeTier; 
     }
 
 
@@ -154,17 +162,33 @@ public class CraftingManager : MonoBehaviour, ISlotContainer
     }
 
 
+    //NEEDA SEND IT TO UPGRADE GUY BLYAT
     private void OnCraftRequested()
     {
-        //NEEDA SEND IT TO UPGRADE GUY BLYAT
 
-        OnUpdateCraftingOutput?.Invoke(null);
+        if (currentCraftUpgrade == null)
+            return; 
+
+        if (!UpgradeManager.CanUpgrade((UpgradeType)currentCraftUpgrade, currentCraftTier))
+            return; 
+
+        OnUpdateCraftingOutput?.Invoke(null, UpgradeTier.LOW);
 
         for (int i = 0; i < partsOnTable.Count; i++)
         {
             partsOnTable[i] = null;
         }
         OnRefreshTable?.Invoke(partsOnTable);
+
+        foreach(UpgradeDefinition def in upgradeContainer.list)
+        {
+            if (def.type == currentCraftUpgrade)
+            { 
+                UpgradeManager.AddUpgrade(def, currentCraftTier);
+            }
+        }
+
+        currentCraftUpgrade = null;
     }
 
 

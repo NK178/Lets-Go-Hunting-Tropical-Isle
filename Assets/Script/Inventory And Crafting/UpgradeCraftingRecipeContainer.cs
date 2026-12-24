@@ -18,7 +18,7 @@ public class UpgradeCraftingRecipe
 
     public OptionalPart[] recipe = new OptionalPart[9];
     public UpgradeType output;
-    public UPGRADETIER tier; 
+    public UpgradeTier tier; 
 
     public List<PartType?> GetRecipeList()
     {

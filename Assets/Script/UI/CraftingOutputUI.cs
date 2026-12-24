@@ -1,13 +1,18 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class CraftingOutputUI : MonoBehaviour, IPointerClickHandler
 {
-
+    [Header("Data")]
     [SerializeField] private UpgradesVisualContainer visualContainer;
+    [SerializeField] private UpgradeDefinitionContainer upgradeContainer;
+
+    [Header("UI")]
     [SerializeField] private GameObject imageObject;
+    [SerializeField] private TMP_Text statsText;
 
     private Image image = null; 
     //abit messy, but gonna callback to UI Manager
@@ -27,7 +32,7 @@ public class CraftingOutputUI : MonoBehaviour, IPointerClickHandler
     private void OnDisable()
     {
         //UIEventBus.onValidCraftLayout -= OnUpdateCraftUI;
-        UIEventBus.onSetCraftOutput += OnUpdateCraftUI;
+        UIEventBus.onSetCraftOutput -= OnUpdateCraftUI;
 
     }
 
@@ -40,24 +45,71 @@ public class CraftingOutputUI : MonoBehaviour, IPointerClickHandler
     // Update is called once per frame
     void Update()
     {
-        
+
     }
 
-    private void OnUpdateCraftUI(UpgradeType? type)
+    private void OnUpdateCraftUI(UpgradeType? type, UpgradeTier tier)
     {
         if (type == null)
         {
-            image.sprite = null; 
-            return; 
+            image.sprite = null;
+            statsText.text = string.Empty;
+            return;
         }
 
-        foreach(UpgradeVisual visual in visualContainer.list)
+        // 24/12 Maybe in the future combine visual and stats together 
+        foreach (UpgradeVisual visual in visualContainer.list)
         {
             if (visual.type == type)
             {
-                image.sprite = visual.sprite;
+                if (tier == UpgradeTier.LOW)
+                    image.sprite = visual.lowTierSprite;
+                else
+                    image.sprite = visual.highTierSprite;
+                break;
+            }
+        }
+
+        foreach(UpgradeDefinition def in upgradeContainer.list)
+        {
+            if (def.type == type)
+            {
+                float value = def.GetUpgradeValue(tier);
+                statsText.text = GetUpgradeText(type, value); 
                 break; 
             }
         }
+    }
+
+
+    private string GetUpgradeText(UpgradeType? type, float value)
+    {
+        string nameText = string.Empty;
+        float percentage = value * 100f;
+
+        string valuePercentage = $"{percentage}%";
+        if (type == UpgradeType.FIRERATE)
+        {
+            nameText = "Fire Rate"; 
+        }
+        else if (type == UpgradeType.CRIT)
+        {
+            nameText = "Critial Damage";
+        }
+        else if (type == UpgradeType.AMMO)
+        {
+            nameText = "More Ammo";
+        }
+        else if (type == UpgradeType.LENIENCY)
+        {
+            nameText = "Headshot Hitbox";
+        }
+        else if (type == UpgradeType.RELOAD)
+        {
+            nameText = "Reload Speed";
+        }
+
+        string outputText = $"+{percentage} {nameText}";
+        return outputText; 
     }
 }

@@ -7,9 +7,9 @@ public class UpgradeDefinition : ScriptableObject
 {
     public UpgradeType type;
 
-    public List<UpgradeTier> upgradeTiers; 
+    public List<UpgradeTierValue> upgradeTiers; 
 
-    public float GetUpgradeValue(UPGRADETIER tier)
+    public float GetUpgradeValue(UpgradeTier tier)
     {
         for(int i = 0; i < upgradeTiers.Count; i++)
         {
@@ -22,20 +22,19 @@ public class UpgradeDefinition : ScriptableObject
     }
 }
 
+//NO LONGER NEED THIS SINCE I HAVE CRAFTING 
+//[System.Serializable]
+//public struct PartCost
+//{
+//    public PartType part;
+//    public int amount; 
+//}
 
 [System.Serializable]
-public struct PartCost
+public class UpgradeTierValue
 {
-    public PartType part;
-    public int amount; 
-}
-
-[System.Serializable]
-public class UpgradeTier
-{
-    public UPGRADETIER tier; 
+    public UpgradeTier tier; 
     public float value;
-    public PartCost[] cost; 
-
+    //public PartCost[] cost; 
 }
 

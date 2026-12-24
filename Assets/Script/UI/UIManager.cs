@@ -134,11 +134,11 @@ public class UIManager : MonoBehaviour
         OnCraftRequested?.Invoke();
     }
 
-    private void OnValidCraftLayout(UpgradeType? type)
+    private void OnValidCraftLayout(UpgradeType? type, UpgradeTier tier)
     {
         //UIEventBus.onValidCraftLayout?.Invoke(type);
 
-        UIEventBus.onSetCraftOutput?.Invoke(type); 
+        UIEventBus.onSetCraftOutput?.Invoke(type, tier); 
     }
 
     private void OnClearTable()

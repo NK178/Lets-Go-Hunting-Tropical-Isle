@@ -12,7 +12,8 @@ public class UpgradesVisualContainer : ScriptableObject
 public struct UpgradeVisual
 {
     public UpgradeType type;
-    public Sprite sprite;
+    public Sprite lowTierSprite;
+    public Sprite highTierSprite;
 }
 
 

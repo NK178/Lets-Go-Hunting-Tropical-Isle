@@ -4,7 +4,7 @@ public class StatUpgrade : IUpgrade
 {
     private UpgradeDefinition def; 
 
-    public void Apply(WeaponStats stats, UPGRADETIER tier)
+    public void Apply(WeaponStats stats, UpgradeTier tier)
     {
         float value = def.GetUpgradeValue(tier);
         stats.SetBonus(def.type, value);

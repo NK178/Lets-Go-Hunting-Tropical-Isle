@@ -15546,6 +15546,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CraftingManager
   craftingContainer: {fileID: 11400000, guid: dd8bfb7ae0de9524ab21d2f6acabc30c, type: 2}
+  upgradeContainer: {fileID: 11400000, guid: f0729054291e48443bd1b81ff068e4f4, type: 2}
 --- !u!1 &706572443
 GameObject:
   m_ObjectHideFlags: 0
@@ -16651,8 +16652,6 @@ MonoBehaviour:
 
     Stats
 
-    Stats
-
 '
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -16688,7 +16687,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -23307,7 +23306,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.02, y: 0.66}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 2.5}
+  m_AnchoredPosition: {x: 0, y: 2.4999695}
   m_SizeDelta: {x: 0, y: -5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1032265358
@@ -44028,7 +44027,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.02, y: 0.66}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 2.5}
+  m_AnchoredPosition: {x: 0, y: 2.4999695}
   m_SizeDelta: {x: 0, y: -5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1958815768
@@ -44515,7 +44514,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CraftingOutputUI
   visualContainer: {fileID: 11400000, guid: 11ea0b7a8db59f64294008aea63916ff, type: 2}
+  upgradeContainer: {fileID: 11400000, guid: f0729054291e48443bd1b81ff068e4f4, type: 2}
   imageObject: {fileID: 1466432856}
+  statsText: {fileID: 760294970}
 --- !u!43 &1962031744
 Mesh:
   m_ObjectHideFlags: 0
@@ -45086,7 +45087,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.02, y: 0.66}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 2.5}
+  m_AnchoredPosition: {x: 0, y: 2.4999695}
   m_SizeDelta: {x: 0, y: -5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1992482338

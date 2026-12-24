@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,7 +14,7 @@ public enum UpgradeType
     CRIT
 }
 
-public enum UPGRADETIER
+public enum UpgradeTier
 {
     LOW,
     HIGH
@@ -30,7 +31,7 @@ public class WeaponStats
     public float baseCritMultiplier = 2f;
 
     public float percentFireRate;
-    public float percentHeadshotLeniency;
+    public float percentHeadshotLeniency;   
     public float percentReloadSpeed;
     public float percentMoreAmmo;
     public float percentCriticalDmg;
@@ -56,43 +57,35 @@ public class WeaponStats
 }
 
 
- //abit complicated but sure ig 
-public class UpgradeManager : MonoBehaviour
+public static class UpgradeManager
 {
+    public static WeaponStats Stats { get; } = new WeaponStats();
 
-    private Dictionary<UpgradeDefinition, IUpgrade> activeUpgrades = new();
+    private static readonly Dictionary<UpgradeDefinition, IUpgrade> active = new();
+    private static Dictionary<UpgradeType, UpgradeTier> ownedTiers = new();
 
-    public WeaponStats Stats { get; } = new WeaponStats(); 
+    public static event Action<UpgradeDefinition, int> OnUpgradeChanged;
 
-    public static UpgradeManager Instance { get; private set; }
-
-    private void Awake()
+    //Check if its next tier of upgrade 
+    public static bool CanUpgrade(UpgradeType type, UpgradeTier tier)
     {
-        if (Instance == null)
-        {
-            Instance = this;
+        if (!ownedTiers.ContainsKey(type))
+            return true;
+        else {
+            if (ownedTiers[type] == UpgradeTier.LOW && tier == UpgradeTier.HIGH)
+                return true;
+            else
+                return false;
         }
-        else
-            Destroy(this); 
     }
 
-
-    // Start is called once before the first execution of Updateafter the MonoBehaviour is created
-    void Start()
+    public static void AddUpgrade(UpgradeDefinition def, UpgradeTier tier)
     {
-        
-    }
+        //no need to store, we just borrowing the stats application
+        IUpgrade upgrade = UpgradeFactory.Create(def);
+        upgrade.Apply(Stats, tier);
 
-    // Update is called once per frame
-    void Update()
-    {
-        
+        ownedTiers.Add(def.type, tier); 
     }
-
-    public void TryCrafting(UpgradeDefinition def, UPGRADETIER tier)
-    {
-        //Todo 
-    }
-
-    
 }
+
