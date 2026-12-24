@@ -93,6 +93,7 @@ public class CraftingManager : MonoBehaviour, ISlotContainer
                 Debug.Log("CANT CRAFT");
             }
         }
+
         OnUpdateCraftingOutput?.Invoke(outputType, upgradeTier);
 
         currentCraftUpgrade = outputType; 

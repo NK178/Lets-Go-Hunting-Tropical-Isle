@@ -13,6 +13,7 @@ public class CraftingOutputUI : MonoBehaviour, IPointerClickHandler
     [Header("UI")]
     [SerializeField] private GameObject imageObject;
     [SerializeField] private TMP_Text statsText;
+    [SerializeField] private GameObject blockingUI;
 
     private Image image = null; 
     //abit messy, but gonna callback to UI Manager
@@ -40,6 +41,8 @@ public class CraftingOutputUI : MonoBehaviour, IPointerClickHandler
     void Start()
     {
         image = imageObject.GetComponent<Image>();
+        blockingUI.gameObject.SetActive(false);
+
     }
 
     // Update is called once per frame
@@ -50,6 +53,7 @@ public class CraftingOutputUI : MonoBehaviour, IPointerClickHandler
 
     private void OnUpdateCraftUI(UpgradeType? type, UpgradeTier tier)
     {
+        blockingUI.gameObject.SetActive(false);
         if (type == null)
         {
             image.sprite = null;
@@ -79,6 +83,13 @@ public class CraftingOutputUI : MonoBehaviour, IPointerClickHandler
                 break; 
             }
         }
+
+        //If upgrade alreay exist, add a label to show it and block the upgrade 
+        if (!UpgradeManager.CanUpgrade((UpgradeType)type, tier))
+        {
+            blockingUI.gameObject.SetActive(true);
+        }
+
     }
 
 

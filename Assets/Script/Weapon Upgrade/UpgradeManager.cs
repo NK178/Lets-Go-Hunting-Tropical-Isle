@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SocialPlatforms.Impl;
 
 
 //TO MOVE ELSEWHERE
@@ -61,7 +62,7 @@ public static class UpgradeManager
 {
     public static WeaponStats Stats { get; } = new WeaponStats();
 
-    private static readonly Dictionary<UpgradeDefinition, IUpgrade> active = new();
+    private static readonly Dictionary<UpgradeDefinition, IUpgrade> activeUpgrades = new();
     private static Dictionary<UpgradeType, UpgradeTier> ownedTiers = new();
 
     public static event Action<UpgradeDefinition, int> OnUpgradeChanged;
@@ -86,6 +87,13 @@ public static class UpgradeManager
         upgrade.Apply(Stats, tier);
 
         ownedTiers.Add(def.type, tier); 
+    }
+
+    //editor reset inventory 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void EditorReset()
+    {
+        ownedTiers.Clear();
     }
 }
 

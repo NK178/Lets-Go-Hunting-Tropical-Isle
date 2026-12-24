@@ -24,6 +24,7 @@ public class InventoryPartData
     }
 }
 
+
 public class InventoryUIHandler : MonoBehaviour, ISlotContainer
 {
 
@@ -32,7 +33,6 @@ public class InventoryUIHandler : MonoBehaviour, ISlotContainer
     [SerializeField] private RectTransform mainPanel;
 
     [SerializeField] private RectTransform inventoryPanelPrefab;
-
 
     [Header("Settings")]
     [SerializeField] private int maxInventorySize = 30; 
