@@ -36,4 +36,9 @@ public class IKSolver : MonoBehaviour
         Gizmos.color = Color.blue;
         Gizmos.DrawSphere(Target, 0.1f);
     }
+
+    public Transform GetPivot()
+    {
+        return _upper; 
+    }
 }
