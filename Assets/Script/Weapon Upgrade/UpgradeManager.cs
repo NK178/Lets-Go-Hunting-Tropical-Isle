@@ -1,9 +1,8 @@
 
 using System;
 using System.Collections.Generic;
+using UnityEditor.Analytics;
 using UnityEngine;
-using UnityEngine.SocialPlatforms.Impl;
-
 
 //TO MOVE ELSEWHERE
 public enum UpgradeType
@@ -21,6 +20,17 @@ public enum UpgradeTier
     HIGH
 }
 
+public struct UpgradeData
+{
+    public UpgradeType type;
+    public UpgradeTier tier; 
+
+    //public UpgradeData(UpgradeType type, UpgradeTier tier)
+    //{
+    //    this.type = type;
+    //    this.tier = tier; 
+    //}
+}
 
 //idk if i shld put here 
 public class WeaponStats
@@ -60,9 +70,15 @@ public class WeaponStats
 
 public static class UpgradeManager
 {
+    public static bool DEBUG_RandomData = true; 
+    public static int randomDataCount = 4; 
+
+
     public static WeaponStats Stats { get; } = new WeaponStats();
 
     private static readonly Dictionary<UpgradeDefinition, IUpgrade> activeUpgrades = new();
+
+    //Basically, if have the high tier upgrade, auto overide the low tier upgrade 
     private static Dictionary<UpgradeType, UpgradeTier> ownedTiers = new();
 
     public static event Action<UpgradeDefinition, int> OnUpgradeChanged;
@@ -89,11 +105,81 @@ public static class UpgradeManager
         ownedTiers.Add(def.type, tier); 
     }
 
+    public static List<UpgradeData> GetUpgradeList()
+    {
+        List<UpgradeData> list = new List<UpgradeData>();
+        
+        foreach(UpgradeType type in ownedTiers.Keys)
+        {
+            UpgradeTier tier = ownedTiers[type];
+            UpgradeData data = new UpgradeData();
+            data.type = type; 
+            data.tier = tier;   
+            list.Add(data);
+        }
+
+        return list; 
+    }
+
     //editor reset inventory 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void EditorReset()
     {
         ownedTiers.Clear();
     }
+
+
+    public static void DebugMockData()
+    {
+        if (!DEBUG_RandomData)
+            return; 
+
+        UpgradeType[] typeValues = (UpgradeType[])Enum.GetValues(typeof(UpgradeType));
+
+        for (int i = 0; i < randomDataCount; i++)
+        {
+            int randomType = UnityEngine.Random.Range(0, typeValues.Length);
+
+            UpgradeType upgradeType = typeValues[randomType];
+            UpgradeTier upgradeTier = UpgradeTier.LOW;
+
+            bool canUpgrade = false; 
+
+            while (!canUpgrade)
+            {
+                if (CanUpgrade(upgradeType, UpgradeTier.LOW))
+                {
+                    upgradeTier = UpgradeTier.LOW;
+                    canUpgrade = true; 
+                }
+                else if (CanUpgrade(upgradeType, UpgradeTier.HIGH))
+                {
+                    upgradeTier = UpgradeTier.HIGH;
+                    canUpgrade = true;
+                }
+                else
+                {
+                    randomType = UnityEngine.Random.Range(0, typeValues.Length);
+                }
+            }
+
+            if (ownedTiers.ContainsKey(upgradeType))
+            {
+                ownedTiers[upgradeType] = upgradeTier; 
+            }
+            else
+                ownedTiers.Add(upgradeType, upgradeTier);
+        }
+    }
+
+    //public PartType? GetPart(int slotId)
+    //{
+    //    //throw new NotImplementedException();
+    //}
+
+    //public void SetPart(int slotId, PartType? part)
+    //{
+    //    //throw new NotImplementedException();
+    //}
 }
 

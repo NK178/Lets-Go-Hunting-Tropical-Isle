@@ -34,4 +34,6 @@ public static class UIEventBus
 
     public static Action<UpgradeType?, UpgradeTier> onSetCraftOutput;
 
+    public static Action onUpgradeSettingOpened;
+
 }

@@ -36,8 +36,8 @@ public class SlotTransferHandler : MonoBehaviour
     private void OnSwapRequested(InventorySlot from, InventorySlot to)
     {
 
-        ISlotContainer fromOwner = from.GetSlotOwner(); 
-        ISlotContainer toOwner = to.GetSlotOwner();
+        ISlotContainer<PartType> fromOwner = from.GetSlotOwner(); 
+        ISlotContainer<PartType> toOwner = to.GetSlotOwner();
 
         PartType? fromPart = fromOwner.GetPart(from.GetSlotId()); 
         PartType? toPart = toOwner.GetPart(to.GetSlotId());

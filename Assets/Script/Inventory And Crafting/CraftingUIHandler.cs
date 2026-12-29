@@ -9,18 +9,18 @@ public class CraftingUIHandler : MonoBehaviour
     [Header("Others")]
     [SerializeField] private PartVisualContainer visualContainer;
 
-    private ISlotContainer ownerRef; 
+    private ISlotContainer<PartType> ownerRef; 
 
     private void OnEnable()
     {
         UIEventBus.onRefreshTable += OnRefreshTable;
-        CraftingManager.OnInitalizeCrafting += OnInitialize; 
+        CraftingManager.OnInitializeCrafting += OnInitialize; 
     }
 
     private void OnDisable()
     {
         UIEventBus.onRefreshTable -= OnRefreshTable;
-        CraftingManager.OnInitalizeCrafting -= OnInitialize;
+        CraftingManager.OnInitializeCrafting -= OnInitialize;
 
     }
 
@@ -59,7 +59,7 @@ public class CraftingUIHandler : MonoBehaviour
     //    float waitTime = 
     //}
 
-    private void OnInitialize(ISlotContainer slotOwner)
+    private void OnInitialize(ISlotContainer<PartType> slotOwner)
     {
         ownerRef = slotOwner;
         for (int i = 0; i < slots.Count; i++)

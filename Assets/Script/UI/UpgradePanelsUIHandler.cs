@@ -1,7 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class UpgradeSystemButtonHandler : MonoBehaviour
+
+//COMBINE WITH THE OTHER GUY 
+public class UpgradePanelsUIHandler : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GameObject craftingPanel;
@@ -45,7 +47,11 @@ public class UpgradeSystemButtonHandler : MonoBehaviour
     {
         isCraftingOpen = !isCraftingOpen; 
         craftingPanel.SetActive(isCraftingOpen);
-        upgradePanel.SetActive(!isCraftingOpen); 
+        upgradePanel.SetActive(!isCraftingOpen);
+
+        UIEventBus.onUpgradeSettingOpened?.Invoke();
+        //UIEventBus.onUpgradeSettingOpened?.Invoke(isCraftingOpen);
+
     }
 
     private void OnToggleUpgradeUI(bool toggle)
@@ -55,6 +61,7 @@ public class UpgradeSystemButtonHandler : MonoBehaviour
         //reset to crafting panel aways 
         isCraftingOpen = true;
         craftingPanel.SetActive(true);
-        upgradePanel.SetActive(false); 
+        upgradePanel.SetActive(false);
+
     }
 }

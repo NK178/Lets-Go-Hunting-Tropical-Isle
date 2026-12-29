@@ -30,7 +30,7 @@ public class InventorySlot : MonoBehaviour,
     //private SLOTTYPE slotType; 
 
     //op way to point to owner without needing direct reference 
-    private ISlotContainer owner; 
+    private ISlotContainer<PartType> owner; 
     
 
     public void OnBeginDrag(PointerEventData e)
@@ -106,12 +106,12 @@ public class InventorySlot : MonoBehaviour,
         this.slotId = slotId; 
     }
 
-    public void SetSlotOwner(ISlotContainer owner)
+    public void SetSlotOwner(ISlotContainer<PartType> owner)
     {
         this.owner = owner; 
     }
 
-    public ISlotContainer GetSlotOwner()
+    public ISlotContainer<PartType> GetSlotOwner()
     {
         return owner;
     }

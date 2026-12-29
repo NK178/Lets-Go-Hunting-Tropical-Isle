@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// 
 /// </summary>
 
-public class UIFixedScrollbarHandle : MonoBehaviour
+public class OLDUIFixedScrollbarHandle : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private RectTransform dummyHandleRect;

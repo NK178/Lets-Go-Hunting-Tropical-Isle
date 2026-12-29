@@ -1,15 +1,23 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class UpgradeStorageUIHandler : MonoBehaviour
+/// <summary>
+/// 
+/// UI to handle swap
+/// I will put the interface here since the upgrade manager is static, maybe not the best but shld work for now
+/// </summary>
+public class UpgradeStorageUIHandler : MonoBehaviour, ISlotContainer<UpgradeData> 
 {
+    [Header("References")]
+    [SerializeField] private UpgradesVisualContainer visualContainer;
+
     [Header("UI")]
     [SerializeField] private RectTransform viewport;
     [SerializeField] private RectTransform mainPanel;      // ScrollRect Content
     [SerializeField] private RectTransform slotPrefab;
 
     [Header("Data")]
-    [SerializeField] private List<UpgradeDefinition> upgrades;
+    //[SerializeField] private List<UpgradeDefinition> upgrades;
 
     [Header("Settings")]
     [SerializeField] private int rows = 1;
@@ -18,10 +26,11 @@ public class UpgradeStorageUIHandler : MonoBehaviour
 
     [Header("Debug")]
     [SerializeField] private bool debugEnable = false;
-    [SerializeField] private int debugSpawnCount; 
+    [SerializeField] private int debugSpawnCount;
 
+    //DATA REFERENCE
+    private List<UpgradeData?> upgradeDataList = new List<UpgradeData?>();
     private List<GameObject> spawned = new();
-    //private readonly List<UpgradeSlotUI> slots = new();
 
     int columns;
     float lastViewH = -1f;
@@ -33,17 +42,18 @@ public class UpgradeStorageUIHandler : MonoBehaviour
 
     void Start()
     {
-        Spawn(upgrades);
+        //Spawn(upgrades);
+
+        UpgradeManager.DebugMockData();
+
+        RefreshStorage();
     }
 
-    public void Spawn(IList<UpgradeDefinition> data)
+    public void Spawn(IList<UpgradeData> data)
     {
         Clear();
 
         int count = data.Count;
-
-        if (debugEnable)
-            count = debugSpawnCount; 
 
         columns = Mathf.CeilToInt(count / (float)rows);
 
@@ -66,21 +76,122 @@ public class UpgradeStorageUIHandler : MonoBehaviour
             float yTop = 1f - (Gap + r * (cellHeight + Gap));
             float yBot = yTop - cellHeight;
 
-            var item = Instantiate(slotPrefab, mainPanel);
-            item.anchorMin = new Vector2(xMin, yBot);
-            item.anchorMax = new Vector2(xMax, yTop);
-            item.offsetMin = Vector2.zero;
-            item.offsetMax = Vector2.zero;
-            item.localScale = Vector3.one;
+            var prefab = Instantiate(slotPrefab, mainPanel);
+            prefab.anchorMin = new Vector2(xMin, yBot);
+            prefab.anchorMax = new Vector2(xMax, yTop);
+            prefab.offsetMin = Vector2.zero;
+            prefab.offsetMax = Vector2.zero;
+            prefab.localScale = Vector3.one;
 
-            spawned.Add(item.gameObject);
+            spawned.Add(prefab.gameObject);
 
-            //if (item.TryGetComponent(out UpgradeSlotUI slot))
-            //{
-            //    slot.Setup(data[i]);
-            //    slots.Add(slot);
-            //}
+            //if debug skip this 
+            //InventorySlot slot 
+            if (prefab.gameObject.TryGetComponent<InventorySlot>(out InventorySlot slot))
+            {
+                UpgradeData d = data[i];
+
+                Sprite sprite = GetVisual(d.type, d.tier);
+                slot.SetVisual(sprite);
+                slot.SetSlotId(i);
+                slot.SetSlotOwner(this);
+                upgradeDataList.Add()
+
+                //PartType? slotType = inventoryMainList[i];
+                //Sprite slotSprite = GetVisual(slotType);
+                //slot.SetVisual(slotSprite);
+                //slot.SetSlotId(i);
+                //slot.SetSlotOwner(this);
+                ////slot.SetSlotType(SLOTTYPE.INVENTORY);
+                //inventorySlots.Add(slot);
+            }
         }
+
+        //uhh becuase the way this is built, i needa refresh this everytime hmm,
+        //upgradeDataList
+    }
+
+
+    private void RefreshStorage()
+    {
+        List<UpgradeData> dataList = UpgradeManager.GetUpgradeList();
+
+        Spawn(dataList);
+
+    }
+
+    //private void RefreshStorage()
+    //{
+    //    List<UpgradeData> dataList = UpgradeManager.GetUpgradeList();
+
+    //    //int diff = Mathf.Abs(dataList.Count - spawned.Count); 
+
+    //    //for (int i = 0; i < diff; i++)
+    //    //{
+
+    //    //}
+
+
+
+    //    Spawn();
+
+
+
+
+    //    //visualContainer.list
+    //    //foreach (PartType partType in Enum.GetValues(typeof(PartType)))
+    //    //{
+    //    //    int target = PartsInventory.TryGetQuantity(partType);
+
+    //    //    int current = 0;
+    //    //    for (int i = 0; i < inventoryMainList.Count; i++)
+    //    //        if (inventoryMainList[i] == partType) current++;
+
+    //    //    int diff = target - current;
+
+    //    //    // Added: fill the first empty slots
+    //    //    for (int i = 0; i < inventoryMainList.Count && diff > 0; i++)
+    //    //    {
+    //    //        if (inventoryMainList[i] != null) continue;
+    //    //        inventoryMainList[i] = partType;
+    //    //        diff--;
+    //    //    }
+
+    //    //    // Removed: clear from the end so earlier slots keep their arrangement
+    //    //    for (int i = inventoryMainList.Count - 1; i >= 0 && diff < 0; i--)
+    //    //    {
+    //    //        if (inventoryMainList[i] != partType) continue;
+    //    //        inventoryMainList[i] = null;
+    //    //        diff++;
+    //    //    }
+    //    //}
+
+    //    //// Redraw every slot from the list
+    //    //for (int i = 0; i < inventorySlots.Count; i++)
+    //    //{
+    //    //    PartType? p = inventoryMainList[i];
+    //    //    inventorySlots[i].SetVisual(p.HasValue ? GetVisual(p.Value) : null);
+    //    //}
+    //}
+
+
+    private Sprite GetVisual(UpgradeType upgradeType, UpgradeTier tierType)
+    {
+        foreach (UpgradeVisual upgradeVis in visualContainer.list)
+        {
+            if (upgradeVis.type == upgradeType)
+            {
+                if (tierType == UpgradeTier.LOW)
+                {
+                    return upgradeVis.lowTierSprite; 
+                }
+                else 
+                {
+                    return upgradeVis.highTierSprite;
+                }
+            }
+        }
+        return null; 
     }
 
     // Content width in pixels = TotalW * viewport height.
@@ -103,5 +214,16 @@ public class UpgradeStorageUIHandler : MonoBehaviour
         spawned.Clear();
         //slots.Clear();
         columns = 0;
+    }
+
+    public UpgradeData? GetPart(int slotId)
+    {
+        return new UpgradeData();
+        //throw new System.NotImplementedException();
+    }
+
+    public void SetPart(int slotId, UpgradeData? part)
+    {
+        //throw new System.NotImplementedException();
     }
 }

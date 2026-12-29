@@ -1,5 +1,9 @@
 using UnityEngine;
 
+
+/// <summary>
+/// NOT USED.....................
+/// </summary>
 public class InventoryUI : MonoBehaviour
 {
     

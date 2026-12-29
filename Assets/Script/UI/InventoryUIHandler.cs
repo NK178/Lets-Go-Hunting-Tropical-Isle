@@ -25,7 +25,7 @@ public class InventoryPartData
 }
 
 
-public class InventoryUIHandler : MonoBehaviour, ISlotContainer
+public class InventoryUIHandler : MonoBehaviour, ISlotContainer<PartType>   
 {
 
     [Header("UI")]

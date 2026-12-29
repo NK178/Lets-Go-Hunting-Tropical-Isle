@@ -1,3 +1,4 @@
+using Unity.Services.Authentication;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,46 +13,50 @@ public class UpgradeUIHandler : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private GameObject mainPanel;
+    [SerializeField] private GameObject craftingPanel;
     [SerializeField] private GameObject upgradePanel;
 
-    
-    private bool isUpgradeMenuOpened = false; 
+    [SerializeField] private GameObject mainButtonPanel;
+    [SerializeField] private Button button;
+
+    //private bool isUpgradeMenuOpened = false;
+
+    private bool isCraftingOpen = true;
 
     private void OnEnable()
     {
-        ////openButton.onClick.AddListener(OnClickedButton);
-        //UIEventBus.onFatigueTriggerUpgradeUI += OnFatigueTriggerMenu;
-        //UIEventBus.onToggleUpgradeUI += OnToggleUpgradeUI; 
-
-        //IS WRONG SHDLNT BE HERE TECHNICALLY 
-        ////This is wrong 
-        //InputManager.onInteract += ToggleUpgradeMenu;
-
         UIEventBus.onToggleUpgradeUI += OnToggleUpgradeUI;
+
+        //shldnot be using thi s
         CarManager.onCarModeChanged += OnCarModeChanged;
+
+        button.onClick.AddListener(OnButtonToggleUI);
     }
 
     private void OnDisable()
     {
-        ////openButton.onClick.RemoveListener(OnClickedButton);
-        //UIEventBus.onFatigueTriggerUpgradeUI -= OnFatigueTriggerMenu;
-        //UIEventBus.onToggleUpgradeUI -= OnToggleUpgradeUI;
-
-
-        //CarManager.onCarModeChanged -= OnCarModeChanged;
-        //InputManager.onInteract -= ToggleUpgradeMenu;
-
-
         UIEventBus.onToggleUpgradeUI -= OnToggleUpgradeUI;
         CarManager.onCarModeChanged -= OnCarModeChanged;
+
+        button.onClick.RemoveListener(OnButtonToggleUI);
+
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        isUpgradeMenuOpened = false; 
+        //isUpgradeMenuOpened = false; 
+        //mainPanel.gameObject.SetActive(false);
+        //craftingPanel.gameObject.SetActive(false); 
+        //upgradePanel.gameObject.SetActive(isUpgradeMenuOpened);
+
         mainPanel.gameObject.SetActive(false);
-        upgradePanel.gameObject.SetActive(isUpgradeMenuOpened);
+
+        //isCraftingOpen = true;
+        //craftingPanel.SetActive(isCraftingOpen);
+        //upgradePanel.SetActive(!isCraftingOpen);
+
+        ResetUI();
     }
 
     // Update is called once per frame
@@ -60,42 +65,72 @@ public class UpgradeUIHandler : MonoBehaviour
         
     }
 
-    //private void OnClickedButton()
-    //{
-    //    isUpgradeMenuOpened = !isUpgradeMenuOpened;
-    //    upgradePanel.gameObject.SetActive(isUpgradeMenuOpened); 
-    //}
-
-    //private void ToggleUpgradeMenu()
-    //{
-    //    isUpgradeMenuOpened = !isUpgradeMenuOpened;
-    //    upgradePanel.gameObject.SetActive(isUpgradeMenuOpened);
-
-    //    UIEventBus.onUserToggleUpgradeUI.Invoke(isUpgradeMenuOpened); 
-    //}
-
     private void OnToggleUpgradeUI(bool toggle)
     {
-        upgradePanel.gameObject.SetActive(toggle);
+        mainButtonPanel.gameObject.SetActive(toggle);
+
+        //reset to crafting panel aways 
+        isCraftingOpen = true;
+        craftingPanel.SetActive(toggle);
+        upgradePanel.SetActive(false);
+        mainButtonPanel.gameObject.SetActive(toggle);
+
     }
 
-    //private void OnFatigueTriggerMenu()
-    //{
-    //    isUpgradeMenuOpened = true;
-    //    upgradePanel.gameObject.SetActive(isUpgradeMenuOpened);
-    //}
-
+    //Debug to ignore the first call FOR TESTINNG
+    private bool DEBUG_IgnoreFirstCall = true;
     private void OnCarModeChanged(CARMODE carMode)
     {
-        isUpgradeMenuOpened = false;
+        //isUpgradeMenuOpened = false;
         if (carMode == CARMODE.PLAYER_DRIVE)
         {
-            mainPanel.gameObject.SetActive(true); 
+            //if (DEBUG_IgnoreFirstCall)
+            //{
+            //    DEBUG_IgnoreFirstCall = false; 
+            //    mainPanel.gameObject.SetActive(false);
+            //}
+            //else
+            //{
+            //    mainPanel.gameObject.SetActive(true);
+            //}
+
+            mainPanel.gameObject.SetActive(true);
         }
         else if (carMode == CARMODE.AUTO_DRIVE)
         {
             mainPanel.gameObject.SetActive(false);
+            ResetUI();
         }
     }
+
+
+    private void ResetUI()
+    {
+        isCraftingOpen = true;
+        craftingPanel.SetActive(false);
+        upgradePanel.SetActive(false);
+        mainButtonPanel.gameObject.SetActive(false);
+
+    }
+
+    private void OnButtonToggleUI()
+    {
+        isCraftingOpen = !isCraftingOpen;
+        craftingPanel.SetActive(isCraftingOpen);
+        upgradePanel.SetActive(!isCraftingOpen);
+
+    }
+
+
+
+    //private void OnToggleUpgradeUI(bool toggle)
+    //{
+    //    mainButtonPanel.gameObject.SetActive(toggle);
+
+    //    //reset to crafting panel aways 
+    //    isCraftingOpen = true;
+    //    craftingPanel.SetActive(true);
+    //    upgradePanel.SetActive(false);
+    //}
 
 }
