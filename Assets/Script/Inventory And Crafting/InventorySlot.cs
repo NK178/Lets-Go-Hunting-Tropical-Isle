@@ -4,6 +4,18 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 
+
+/// <summary>
+/// //
+/// 
+/// 
+/// 
+///  NOT GOING TO BE IN USE
+/// 
+/// 
+/// 
+/// </summary>
+
 //public enum SLOTTYPE
 //{
 //    INVENTORY, 

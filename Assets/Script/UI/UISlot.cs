@@ -12,7 +12,7 @@ public class UISlot<T> : UISlotBase,
     [Header("UI")]
     [SerializeField] private Image visual;
 
-    public static event Action<UISlot<T>, UISlot<T>> OnSwapRequested;
+    //public static event Action<UISlot<T>, UISlot<T>> OnSwapRequested;
 
     //Moving this stuff to base 
 
@@ -57,7 +57,8 @@ public class UISlot<T> : UISlotBase,
         
         if (e.pointerDrag.TryGetComponent(out UISlot<T> slotParent))
         {
-            OnSwapRequested?.Invoke(slotParent, this);
+            RaiseSwapRequest(slotParent, this);
+            //OnSwapRequested?.Invoke(slotParent, this);
         }
 
     }
@@ -85,6 +86,8 @@ public class UISlot<T> : UISlotBase,
     public void SetSlotOwner(ISlotContainer<T> owner)
     {
         this.owner = owner;
+
+        //RequestSetSlotOwner(owner); 
     }
 
     public ISlotContainer<T> GetSlotOwner()
