@@ -86,7 +86,7 @@ GameObject:
   - component: {fileID: 5092999172560768838}
   - component: {fileID: 3654119136581028781}
   - component: {fileID: 2838506205642371087}
-  - component: {fileID: 4624366242947311588}
+  - component: {fileID: 1827495411720627447}
   m_Layer: 5
   m_Name: InventoryItemPrefab
   m_TagString: Untagged
@@ -152,7 +152,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &4624366242947311588
+--- !u!114 &1827495411720627447
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -161,7 +161,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 4931981868977813589}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c7b8dd4180137ca41a4fc39337e179e0, type: 3}
+  m_Script: {fileID: 11500000, guid: 09b5a3b8fd1ea2240ae96d312d97b0ff, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
+  m_EditorClassIdentifier: Assembly-CSharp::PartSlot
   visual: {fileID: 8520519520305189655}

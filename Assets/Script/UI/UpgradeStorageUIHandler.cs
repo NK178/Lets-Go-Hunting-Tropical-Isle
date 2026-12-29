@@ -94,8 +94,8 @@ public class UpgradeStorageUIHandler : MonoBehaviour, ISlotContainer<UpgradeData
                 Sprite sprite = GetVisual(d.type, d.tier);
                 slot.SetVisual(sprite);
                 slot.SetSlotId(i);
-                slot.SetSlotOwner(this);
-                upgradeDataList.Add()
+                //slot.SetSlotOwner(this);
+                //upgradeDataList.Add()
 
                 //PartType? slotType = inventoryMainList[i];
                 //Sprite slotSprite = GetVisual(slotType);

@@ -48,7 +48,7 @@ public class InventoryUIHandler : MonoBehaviour, ISlotContainer<PartType>
     [SerializeField] private int debugTestSpawnQty;
 
     //the visual list 
-    private List<InventorySlot> inventorySlots;
+    private List<PartSlot> inventorySlots;
 
     //TRUTH OF THEPARTS LOCATION 
     private List<PartType?> inventoryMainList = new List<PartType?>();
@@ -83,7 +83,7 @@ public class InventoryUIHandler : MonoBehaviour, ISlotContainer<PartType>
         //initalize this guy 
         PartsInventory.maxItemCount = maxInventorySize; 
         PartsInventory.Init(); 
-        inventorySlots = new List<InventorySlot>();
+        inventorySlots = new List<PartSlot>();
 
         inventoryMainList = new List<PartType?>(maxInventorySize);
 
@@ -234,7 +234,7 @@ public class InventoryUIHandler : MonoBehaviour, ISlotContainer<PartType>
             item.localScale = Vector3.one;
 
             //InventorySlot slot 
-            if (item.gameObject.TryGetComponent<InventorySlot>(out InventorySlot slot))
+            if (item.gameObject.TryGetComponent(out PartSlot slot))
             {
                 PartType? slotType = inventoryMainList[i];
                 Sprite slotSprite = GetVisual(slotType);

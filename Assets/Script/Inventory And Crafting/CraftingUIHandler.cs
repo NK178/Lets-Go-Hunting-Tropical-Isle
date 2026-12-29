@@ -4,7 +4,7 @@ using UnityEngine;
 public class CraftingUIHandler : MonoBehaviour
 {
     [Header("UI")]
-    [SerializeField] private List<InventorySlot> slots;
+    [SerializeField] private List<PartSlot> slots;
 
     [Header("Others")]
     [SerializeField] private PartVisualContainer visualContainer;
