@@ -1,7 +1,6 @@
 
 using System;
 using System.Collections.Generic;
-using UnityEditor.Analytics;
 using UnityEngine;
 
 //TO MOVE ELSEWHERE
@@ -96,13 +95,25 @@ public static class UpgradeManager
         }
     }
 
+    public static void SetOwnedUpgrade(UpgradeDefinition def, UpgradeTier tier)
+    {
+        ownedTiers.Add(def.type, tier); 
+    }
+
     public static void AddUpgrade(UpgradeDefinition def, UpgradeTier tier)
     {
         //no need to store, we just borrowing the stats application
         IUpgrade upgrade = UpgradeFactory.Create(def);
         upgrade.Apply(Stats, tier);
+    }
 
-        ownedTiers.Add(def.type, tier); 
+    public static void RemoveUpgrade(UpgradeDefinition def)
+    {
+        IUpgrade upgrade = UpgradeFactory.Create(def);
+        upgrade.Remove(Stats);
+
+        //Do something to active upgrades 
+        //activeUpgrades
     }
 
     public static List<UpgradeData> GetUpgradeList()
@@ -171,15 +182,5 @@ public static class UpgradeManager
                 ownedTiers.Add(upgradeType, upgradeTier);
         }
     }
-
-    //public PartType? GetPart(int slotId)
-    //{
-    //    //throw new NotImplementedException();
-    //}
-
-    //public void SetPart(int slotId, PartType? part)
-    //{
-    //    //throw new NotImplementedException();
-    //}
 }
 

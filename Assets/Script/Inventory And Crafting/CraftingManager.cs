@@ -190,13 +190,23 @@ public class CraftingManager : MonoBehaviour, ISlotContainer<PartType>
         }
         OnRefreshTable?.Invoke(partsOnTable);
 
+        //SET OWNED UPGRADE
         foreach (UpgradeDefinition def in upgradeContainer.list)
         {
             if (def.type == currentCraftUpgrade)
             {
-                UpgradeManager.AddUpgrade(def, currentCraftTier);
+                UpgradeManager.SetOwnedUpgrade(def, currentCraftTier);
             }
         }
+
+        // 31/12 NOT SUPPOSED TO BE HERE
+        //foreach (UpgradeDefinition def in upgradeContainer.list)
+        //{
+        //    if (def.type == currentCraftUpgrade)
+        //    {
+        //        UpgradeManager.AddUpgrade(def, currentCraftTier);
+        //    }
+        //}
 
         currentCraftUpgrade = null;
     }

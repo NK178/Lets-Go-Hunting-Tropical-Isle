@@ -1,11 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+
 /// <summary>
-/// 
+///  31/12/26, do converyer belt system for this guy, to place upgrades and remove them 
+///  SHOULD USED OWNEDTIER AS TRUTH OF UPGRADES, NOT REALLY RELIABLE TO DEPEND ON OWN LIST 
+///  
 /// UI to handle swap
 /// I will put the interface here since the upgrade manager is static, maybe not the best but shld work for now
 /// </summary>
+/// 
+
 public class UpgradeStorageUIHandler : MonoBehaviour, ISlotContainer<UpgradeData> 
 {
     [Header("References")]
@@ -30,7 +35,10 @@ public class UpgradeStorageUIHandler : MonoBehaviour, ISlotContainer<UpgradeData
 
     //DATA REFERENCE
     private List<UpgradeData?> upgradeDataList = new List<UpgradeData?>();
-    private List<GameObject> spawned = new();
+    //the visual list 
+    private List<UpgradeSlot> slotsList = new List<UpgradeSlot>();
+
+    //private List<GameObject> spawned = new();
 
     int columns;
     float lastViewH = -1f;
@@ -52,6 +60,8 @@ public class UpgradeStorageUIHandler : MonoBehaviour, ISlotContainer<UpgradeData
     public void Spawn(IList<UpgradeData> data)
     {
         Clear();
+
+        upgradeDataList.Clear();
 
         int count = data.Count;
 
@@ -83,7 +93,7 @@ public class UpgradeStorageUIHandler : MonoBehaviour, ISlotContainer<UpgradeData
             prefab.offsetMax = Vector2.zero;
             prefab.localScale = Vector3.one;
 
-            spawned.Add(prefab.gameObject);
+            //spawned.Add(prefab.gameObject);
 
             //if debug skip this 
             //InventorySlot slot 
@@ -94,6 +104,10 @@ public class UpgradeStorageUIHandler : MonoBehaviour, ISlotContainer<UpgradeData
                 Sprite sprite = GetVisual(d.type, d.tier);
                 slot.SetVisual(sprite);
                 slot.SetSlotId(i);
+                slot.SetSlotOwner(this);
+
+                upgradeDataList.Add(d);
+                slotsList.Add(slot.GetComponent<UpgradeSlot>()); 
                 //slot.SetSlotOwner(this);
                 //upgradeDataList.Add()
 
@@ -115,14 +129,6 @@ public class UpgradeStorageUIHandler : MonoBehaviour, ISlotContainer<UpgradeData
     private void RefreshStorage()
     {
         List<UpgradeData> dataList = UpgradeManager.GetUpgradeList();
-
-        for (int i = 0; i < dataList.Count; i++)
-        {
-            Debug.Log("Data: " + dataList[i].tier.ToString() + " " + dataList[i].type.ToString());
-        }
-
-
-
 
         Spawn(dataList);
 
@@ -218,20 +224,57 @@ public class UpgradeStorageUIHandler : MonoBehaviour, ISlotContainer<UpgradeData
 
     public void Clear()
     {
-        foreach (var go in spawned) if (go) Destroy(go);
-        spawned.Clear();
+        //foreach (var go in spawned) if (go) Destroy(go);
+        //spawned.Clear();
+        ////slots.Clear();
+        //columns = 0;
+
+        foreach (var go in slotsList) if (go) Destroy(go);
+        slotsList.Clear();
         //slots.Clear();
         columns = 0;
     }
 
     public UpgradeData? GetPart(int slotId)
     {
-        return new UpgradeData();
-        //throw new System.NotImplementedException();
+        return upgradeDataList[slotId]; 
+
+        //return new UpgradeData();
+        ////throw new System.NotImplementedException();
     }
 
     public void SetPart(int slotId, UpgradeData? part)
     {
-        //throw new System.NotImplementedException();
+
+        upgradeDataList[slotId] = part;
+        Sprite slotSprite = GetVisual(part);
+        slotsList[slotId].SetVisual(slotSprite);
+
+
+        //inventoryMainList[slotId] = part;
+        //Sprite slotSprite = GetVisual(part);
+        //inventorySlots[slotId].SetVisual(slotSprite);
     }
+
+
+    private Sprite GetVisual(UpgradeData? input)
+    {
+        if (input == null) 
+            return null;
+        UpgradeData data = (UpgradeData)input;
+        
+        foreach (UpgradeVisual upVis in visualContainer.list)
+        {
+            if (upVis.type != data.type)
+                continue;
+
+            if (data.tier == UpgradeTier.LOW)
+                return upVis.lowTierSprite;
+            else 
+                return upVis.highTierSprite;
+        }
+
+        return null;
+    }
+
 }

@@ -12,6 +12,7 @@ public class SectionTracking : MonoBehaviour
     [SerializeField] private GameObject debugPanel;
     [SerializeField] private TMP_Text debugText; 
     [SerializeField] private TMP_Text debugInventoryText;
+    [SerializeField] private TMP_Text debugGunStats;
 
     //public enum PartType
     //{
@@ -67,6 +68,23 @@ public class SectionTracking : MonoBehaviour
             int scrap = PartsInventory.TryGetQuantity(PartType.Scrap);
             int jacket = PartsInventory.TryGetQuantity(PartType.LeadJacket);
             debugInventoryText.text = $"Core: {core}, Barrel: {barrel}, Tape:{tape}, Scrap{scrap}, Jacket{jacket}";
+
+
+            //        public enum UpgradeType
+            //{
+            //    FIRERATE,
+            //    LENIENCY,
+            //    RELOAD,
+            //    AMMO,
+            //    CRIT
+            //}
+
+            float firerate = UpgradeManager.Stats.FireRate; 
+            float leniency = UpgradeManager.Stats.HeadshotLeniency; 
+            float reload = UpgradeManager.Stats.ReloadTime; 
+            float ammo = UpgradeManager.Stats.MagazineSize; 
+            float crit = UpgradeManager.Stats.CritMultiplier;
+            debugGunStats.text = $"Firerate {firerate} leniency {leniency} reload {reload} ammo {ammo} crit {crit}";
         }
     }
 
