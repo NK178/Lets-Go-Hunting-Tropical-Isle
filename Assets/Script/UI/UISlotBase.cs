@@ -9,6 +9,7 @@ public abstract class UISlotBase : MonoBehaviour
     public static event Action OnDragEnded;
 
     public static event Action<UISlotBase, UISlotBase> OnSwapRequested;
+    public static event Action<UISlotBase, UISlotBase> OnSwapped;
 
     private int slotId = 0;
 
@@ -19,14 +20,21 @@ public abstract class UISlotBase : MonoBehaviour
     protected void RaiseDragging(PointerEventData e) => OnDragging?.Invoke(e);
     protected void RaiseDragEnded() => OnDragEnded?.Invoke();
 
-    protected void RaiseSwapRequest(UISlotBase to, UISlotBase from)
+    protected void RaiseSwapRequested(UISlotBase from)
     {
-        OnSwapRequested?.Invoke(to, from);
+        OnSwapRequested?.Invoke(from, this);
     }
+
+    protected void RaiseSwapped(UISlotBase to)
+    {
+        OnSwapped?.Invoke(this, to); 
+    }
+
+    public abstract void SwapWith(UISlotBase other);
 
     //protected void RequestSetSlotOwner<T>(ISlotContainer<T> owner) where T : struct 
     //{
-        
+
     //}
 
 

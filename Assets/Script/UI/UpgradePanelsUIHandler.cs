@@ -2,6 +2,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 
+/// <summary>
+/// 
+/// NOT IN USE ANYMORE 
+/// 
+/// 
+/// </summary>
 //COMBINE WITH THE OTHER GUY 
 public class UpgradePanelsUIHandler : MonoBehaviour
 {

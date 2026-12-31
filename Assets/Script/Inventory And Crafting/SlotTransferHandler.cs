@@ -1,6 +1,12 @@
 using System;
 using UnityEngine;
 
+
+/// <summary>
+/// 
+/// Technically dont need for now, but I will keep for now incase i need changing interactions 
+/// 
+/// </summary>
 public class SlotTransferHandler : MonoBehaviour
 {
     public static Action<int, int> OnInventorySwapRequeted;
@@ -30,21 +36,25 @@ public class SlotTransferHandler : MonoBehaviour
 
     }
 
-
-
-
     private void OnSwapRequested(UISlotBase from, UISlotBase to)
     {
 
-        ISlotContainer<PartType> fromOwner = from.GetComponent<UISlot<PartType>>().GetSlotOwner();
-        ISlotContainer<PartType> toOwner = to.GetComponent<UISlot<PartType>>().GetSlotOwner();
-
-        PartType? fromPart = fromOwner.GetPart(from.GetSlotId());
-        PartType? toPart = toOwner.GetPart(to.GetSlotId());
-
-        fromOwner.SetPart(from.GetSlotId(), toPart);
-        toOwner.SetPart(to.GetSlotId(), fromPart);
+        from.SwapWith(to);
     }
+
+
+    //private void OnSwapRequested(UISlotBase from, UISlotBase to)
+    //{
+
+    //    ISlotContainer<PartType> fromOwner = from.GetComponent<UISlot<PartType>>().GetSlotOwner();
+    //    ISlotContainer<PartType> toOwner = to.GetComponent<UISlot<PartType>>().GetSlotOwner();
+
+    //    PartType? fromPart = fromOwner.GetPart(from.GetSlotId());
+    //    PartType? toPart = toOwner.GetPart(to.GetSlotId());
+
+    //    fromOwner.SetPart(from.GetSlotId(), toPart);
+    //    toOwner.SetPart(to.GetSlotId(), fromPart);
+    //}
 
 
     //private void OnSwapRequested(InventorySlot fromSlot, InventorySlot toSlot)
@@ -67,6 +77,7 @@ public class SlotTransferHandler : MonoBehaviour
     //}
 
 }
+
 
 
 

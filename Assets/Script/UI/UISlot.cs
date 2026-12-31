@@ -19,7 +19,7 @@ public class UISlot<T> : UISlotBase,
     //public static event Action<UISlot<T>, PointerEventData> OnDragStarted;
     //public static event Action<PointerEventData> OnDragging;
     //public static event Action OnDragEnded;
-
+   
     //private int slotId = 0;
 
     //private SLOTTYPE slotType; 
@@ -55,13 +55,60 @@ public class UISlot<T> : UISlotBase,
     public void OnDrop(PointerEventData e)
     {
         
-        if (e.pointerDrag.TryGetComponent(out UISlot<T> slotParent))
+        if (e.pointerDrag.TryGetComponent(out UISlot<T> from))
         {
-            RaiseSwapRequest(slotParent, this);
+            RaiseSwapRequested(from);
             //OnSwapRequested?.Invoke(slotParent, this);
         }
 
     }
+
+    //public override void SwapWith(UISlotBase to)
+    //{
+    //    if (to is not UISlot<T> target) return; // different item types can't swap
+
+    //    ////T? mine = Owner.GetPart(SlotId);
+    //    ////T? theirs = target.Owner.GetPart(target.SlotId);
+
+    //    //Owner.SetPart(SlotId, theirs);
+    //    //target.Owner.SetPart(target.SlotId, mine);
+
+    //    //Refresh();
+    //    //target.Refresh();
+
+
+    //    //T? fromOwner = ;
+    //    //ISlotContainer<PartType> toOwner = to.GetComponent<UISlot<PartType>>().GetSlotOwner();
+
+    //    //ISlotContainer<T> toOwner = to.GetComponent<UISlot<T>>().GetSlotOwner();
+
+    //    UISlot<T> toSlot = to.GetComponent<UISlot<T>>();
+    //    ISlotContainer<T> toOwner = toSlot.GetSlotOwner();
+
+    //    T? fromPart = toSlot.GetSlotOwner().GetPart(to.GetSlotId());
+    //    T? toPart = toOwner.GetPart(toSlot.GetSlotId());
+
+    //    GetSlotOwner().SetPart(to.GetSlotId(), toPart);
+    //    toOwner.SetPart(toSlot.GetSlotId(), fromPart);
+    //}
+
+
+    public override void SwapWith(UISlotBase other)
+    {
+        if (other == this || other is not UISlot<T> target) return;
+
+        T? mine = owner.GetPart(GetSlotId());
+        T? theirs = target.owner.GetPart(target.GetSlotId());
+
+        owner.SetPart(GetSlotId(), theirs);
+        target.owner.SetPart(target.GetSlotId(), mine);
+
+        RaiseSwapped(other);
+    }
+
+
+
+
 
     public void SetVisual(Sprite sprite)
     {

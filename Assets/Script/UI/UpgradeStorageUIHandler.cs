@@ -87,7 +87,7 @@ public class UpgradeStorageUIHandler : MonoBehaviour, ISlotContainer<UpgradeData
 
             //if debug skip this 
             //InventorySlot slot 
-            if (prefab.gameObject.TryGetComponent<InventorySlot>(out InventorySlot slot))
+            if (prefab.gameObject.TryGetComponent(out UISlot<UpgradeData> slot))
             {
                 UpgradeData d = data[i];
 
@@ -115,6 +115,14 @@ public class UpgradeStorageUIHandler : MonoBehaviour, ISlotContainer<UpgradeData
     private void RefreshStorage()
     {
         List<UpgradeData> dataList = UpgradeManager.GetUpgradeList();
+
+        for (int i = 0; i < dataList.Count; i++)
+        {
+            Debug.Log("Data: " + dataList[i].tier.ToString() + " " + dataList[i].type.ToString());
+        }
+
+
+
 
         Spawn(dataList);
 
