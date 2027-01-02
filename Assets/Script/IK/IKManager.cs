@@ -228,7 +228,6 @@ public class IKManager : MonoBehaviour
     //}
 
 
-
     private void UpdateLeg(int i)
     {
         IKContainer IKCon = IKList[i];
@@ -264,11 +263,6 @@ public class IKManager : MonoBehaviour
 
         if (t >= 1f) IKCon.shouldMoveLimb = false;
     }
-
-
-
-
-
 
     private void OnMove(Vector2 position)
     {

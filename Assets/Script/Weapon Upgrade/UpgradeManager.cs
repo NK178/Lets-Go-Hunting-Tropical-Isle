@@ -34,9 +34,9 @@ public struct UpgradeData
 //idk if i shld put here 
 public class WeaponStats
 {
-    public float baseFireRate = 5f;         
+    public float baseFireRate = 0.12f;         
     public float baseHeadshotLeniency = 0f; 
-    public float baseReloadTime = 2f;        
+    public float baseReloadTime = 0.5f;        
     public int baseMagazineSize = 30;
     public float baseCritMultiplier = 2f;
 
@@ -66,12 +66,10 @@ public class WeaponStats
 
 }
 
-
 public static class UpgradeManager
 {
     public static bool DEBUG_RandomData = true; 
     public static int randomDataCount = 4; 
-
 
     public static WeaponStats Stats { get; } = new WeaponStats();
 
