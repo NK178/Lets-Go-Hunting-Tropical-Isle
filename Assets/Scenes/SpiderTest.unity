@@ -2647,24 +2647,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81e4ff0cee9d1ce41985da4546712c0c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IKManager
+  bodySpite: {fileID: 0}
   IKList:
   - solver: {fileID: 519325076}
-    shouldMoveLimb: 0
-    refPos: {x: 0, y: 0, z: 0}
-    prevRefPos: {x: 0, y: 0, z: 0}
-    moveTime: -1
-    hitpointHeight: 0
-    homeLocal: {x: 0, y: 0, z: 0}
-    stepStart: {x: 0, y: 0, z: 0}
-  - solver: {fileID: 972491657}
-    shouldMoveLimb: 0
-    refPos: {x: 0, y: 0, z: 0}
-    prevRefPos: {x: 0, y: 0, z: 0}
-    moveTime: -1
-    hitpointHeight: 0
-    homeLocal: {x: 0, y: 0, z: 0}
-    stepStart: {x: 0, y: 0, z: 0}
-  - solver: {fileID: 553899245}
     shouldMoveLimb: 0
     refPos: {x: 0, y: 0, z: 0}
     prevRefPos: {x: 0, y: 0, z: 0}
@@ -2688,6 +2673,30 @@ MonoBehaviour:
     hitpointHeight: 0
     homeLocal: {x: 0, y: 0, z: 0}
     stepStart: {x: 0, y: 0, z: 0}
+  - solver: {fileID: 187082714}
+    shouldMoveLimb: 0
+    refPos: {x: 0, y: 0, z: 0}
+    prevRefPos: {x: 0, y: 0, z: 0}
+    moveTime: -1
+    hitpointHeight: 0
+    homeLocal: {x: 0, y: 0, z: 0}
+    stepStart: {x: 0, y: 0, z: 0}
+  - solver: {fileID: 972491657}
+    shouldMoveLimb: 0
+    refPos: {x: 0, y: 0, z: 0}
+    prevRefPos: {x: 0, y: 0, z: 0}
+    moveTime: -1
+    hitpointHeight: 0
+    homeLocal: {x: 0, y: 0, z: 0}
+    stepStart: {x: 0, y: 0, z: 0}
+  - solver: {fileID: 553899245}
+    shouldMoveLimb: 0
+    refPos: {x: 0, y: 0, z: 0}
+    prevRefPos: {x: 0, y: 0, z: 0}
+    moveTime: -1
+    hitpointHeight: 0
+    homeLocal: {x: 0, y: 0, z: 0}
+    stepStart: {x: 0, y: 0, z: 0}
   - solver: {fileID: 916816617}
     shouldMoveLimb: 0
     refPos: {x: 0, y: 0, z: 0}
@@ -2704,23 +2713,18 @@ MonoBehaviour:
     hitpointHeight: 0
     homeLocal: {x: 0, y: 0, z: 0}
     stepStart: {x: 0, y: 0, z: 0}
-  - solver: {fileID: 187082714}
-    shouldMoveLimb: 0
-    refPos: {x: 0, y: 0, z: 0}
-    prevRefPos: {x: 0, y: 0, z: 0}
-    moveTime: -1
-    hitpointHeight: 0
-    homeLocal: {x: 0, y: 0, z: 0}
-    stepStart: {x: 0, y: 0, z: 0}
-  moveSpeed: 5
+  moveSpeed: 4
   rotationSpeed: 180
+  bodyDefaultHeightOffset: 2
+  legYOffsetFromBodyCenter: 0
   legRaycastDist: 2
   maxLimbThreshold: 1
-  limbMoveDuration: 0.35
+  limbMoveDuration: 0.18
   minLimbThreshold: 0.01
-  maxLimbHeight: 1
+  maxLimbHeight: 0.4
   maxBodyRotationThreshold: 5
   rotateTime: 5
+  rippleDelay: 0.03
 --- !u!1 &501277853
 GameObject:
   m_ObjectHideFlags: 0
@@ -9908,7 +9912,7 @@ Transform:
   m_GameObject: {fileID: 1735024318}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.2, z: 0}
   m_LocalScale: {x: 1.5, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
