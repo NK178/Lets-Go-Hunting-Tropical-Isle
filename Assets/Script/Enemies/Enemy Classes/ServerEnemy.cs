@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 
@@ -17,6 +18,15 @@ public abstract class ServerEnemy
     public abstract void Tick(float dt);
     public virtual bool ShouldUseBoids => false;
     public bool DiedFromKill = true;
+
+    public Action<ushort> onAboutToAttack;
+
+    protected EnemySetting setting = null; 
+    
+    public void SetSetting(EnemySetting setting)
+    {
+        this.setting = setting; 
+    }
 
     //public bool ballistic = false;
 

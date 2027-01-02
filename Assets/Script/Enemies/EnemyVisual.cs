@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -32,7 +31,7 @@ public class EnemyVisual : MonoBehaviour, IPoolable
     [Header("References")]
     [SerializeField] private MeshRenderer meshRenderer;
     [SerializeField] private Animator animator;
-
+    [SerializeField] private ParticleSystem attackWarningParticle; 
 
     [Header("Network Lerp")]
     [SerializeField] private float maxExtrapolate = 0.12f;
@@ -61,6 +60,11 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
     public Action OnDeathAnimComplete;
 
+    private void Awake()
+    {
+        attackWarningParticle.Stop();
+
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -362,6 +366,11 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
     }
 
+    public void TriggerAttackWarning()
+    {
+        attackWarningParticle.Play(); 
+    }
+
 
 
     public void PlayDeathAnimation()
@@ -373,6 +382,7 @@ public class EnemyVisual : MonoBehaviour, IPoolable
 
         //Debug.Log($"visual miss {(transform.position - aimWorldPos).magnitude:F2}");
     }
+
 
     public void OnSpawn()
     {

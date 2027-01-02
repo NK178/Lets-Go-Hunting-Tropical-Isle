@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+using static UnityEngine.EventSystems.EventTrigger;
 
 
 
@@ -13,7 +14,6 @@ public enum ENEMYARCHETYPE
     ANT,
     NUMTYPES
 }
-
 
 // 1/12 CURRENTLY THIS SYSTEM IS NOT LINKED TO THE ENEMY DAMAGE, SO MAYBE SHOULD LINK IT SOMEHOW IN THE FUTURE
 [System.Serializable]
@@ -260,16 +260,17 @@ public class EnemyManager : MonoBehaviour
             int idx = activeEnemies.IndexOf(enemy);
             activeEnemies[idx] = activeEnemies[activeEnemies.Count - 1];
             activeEnemies.RemoveAt(activeEnemies.Count - 1);
+            enemy.onAboutToAttack -= HandleAttackWarning;
         }
 
         enemiesToDelete.Clear();
     }
 
 
-    public void RequestSpawnEnemy(ENEMYARCHETYPE type, Vector3 enemyTargetOffset, Vector3 position, Quaternion rotation)
+    public void RequestSpawnEnemy(ENEMYARCHETYPE type, Vector3 enemyTargetOffset, Vector3 position, 
+                                  Quaternion rotation, EnemySetting setting = null)
     {
-
-        int health = statDictionary[type].health; 
+        int health = statDictionary[type].health;
 
         //Since i spawning from new, dont need to worry about hp and anim states for now 
         EnemyPacketData packetData = new EnemyPacketData(
@@ -288,6 +289,9 @@ public class EnemyManager : MonoBehaviour
         if (enemyTemplate != null)
         {
             enemyTemplate.enemyPacketData = packetData;
+            enemyTemplate.onAboutToAttack += HandleAttackWarning;
+
+            enemyTemplate.SetSetting(setting);
 
             GameObject carReference = GameManager.Instance.carReference;
             //if (carReference == null)
@@ -295,6 +299,46 @@ public class EnemyManager : MonoBehaviour
             enemyTemplate.Init(carReference.gameObject.transform, enemyTargetOffset);
             activeEnemies.Add(enemyTemplate);
         }
+    }
+
+
+
+    //public void RequestSpawnEnemy(ENEMYARCHETYPE type, Vector3 enemyTargetOffset, Vector3 position, Quaternion rotation)
+    //{
+
+    //    int health = statDictionary[type].health; 
+
+    //    //Since i spawning from new, dont need to worry about hp and anim states for now 
+    //    EnemyPacketData packetData = new EnemyPacketData(
+    //        enemyIdCount,
+    //        (byte)type,
+    //        position,
+    //        Vector3.zero,
+    //        rotation.eulerAngles,
+    //        0,
+    //        health);
+
+    //    enemyIdCount++;
+
+    //    ServerEnemy enemyTemplate = CastIntoEnemyType(type);
+
+    //    if (enemyTemplate != null)
+    //    {
+    //        enemyTemplate.enemyPacketData = packetData;
+    //        enemyTemplate.onAboutToAttack += HandleAttackWarning;
+
+    //        GameObject carReference = GameManager.Instance.carReference;
+    //        //if (carReference == null)
+    //        //    Debug.Log("NULL BLYAT");
+    //        enemyTemplate.Init(carReference.gameObject.transform, enemyTargetOffset);
+    //        activeEnemies.Add(enemyTemplate);
+    //    }
+    //}
+
+    public void HandleAttackWarning(ushort id)
+    {
+        NetworkEnemyHandler.Instance.HandleEnemyAttackWarningRpc(id);
+
     }
 
     /// <summary>

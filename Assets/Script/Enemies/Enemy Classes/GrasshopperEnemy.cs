@@ -95,7 +95,21 @@ public class GrasshopperEnemy : ServerEnemy
         carAutoDriveRef = target.gameObject.GetComponent<CarAutoDriveManager>();
         endTarget = carCombatRef.GetCurrentCombatPosition().transform;
         targetPosRef = endTarget.position;
-        numOfHops = Random.Range(numOfHopsMin, numOfHopsMax + 1);
+        //numOfHops = Random.Range(numOfHopsMin, numOfHopsMax + 1);
+
+        if (setting != null)
+        {
+            if (setting is GrasshopperSetting grassSetting)
+            {
+                numOfHops = Random.Range(grassSetting.minHopCount, grassSetting.maxHopCount + 1);
+            }
+        }
+        else
+        {
+            //Default back to normal 
+            numOfHops = Random.Range(numOfHopsMin, numOfHopsMax + 1);
+        }
+
         currentNumHops = 0;
         hopTimeRemaining = 10f;
         //isHopping = true;        
@@ -187,8 +201,6 @@ public class GrasshopperEnemy : ServerEnemy
             isHopping = false;
 
         //CheckCollisionWithGround();
-
-
 
         if (!isFinalHop)
         {
@@ -308,6 +320,7 @@ public class GrasshopperEnemy : ServerEnemy
             hopTimeRemaining = desiredFlightTime;
             isFinalHop = true;
             carRel = true;
+            onAboutToAttack?.Invoke(enemyPacketData.id);
             return;
         }
         else

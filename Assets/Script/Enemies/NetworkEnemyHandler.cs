@@ -321,6 +321,13 @@ public class NetworkEnemyHandler : NetworkBehaviour
     //    }
     //}
 
+    [Rpc(SendTo.ClientsAndHost)]
+    public void HandleEnemyAttackWarningRpc(ushort id)
+    {
+        if (TryGetVisual(id, out EnemyVisual visual)){
+            visual.TriggerAttackWarning();
+        }
+    }
 
     public bool TryGetVisual(ushort id, out EnemyVisual visual)
     {

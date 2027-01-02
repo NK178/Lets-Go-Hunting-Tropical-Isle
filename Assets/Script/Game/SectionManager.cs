@@ -4,7 +4,6 @@ using Unity.Netcode;
 using UnityEngine;
 
 
-
 [System.Serializable]
 public class WaveData
 {
@@ -35,7 +34,6 @@ public class SectionManager : MonoBehaviour
     private int currentWaveIndex;
 
     private bool isSectionOver = false;
-
 
     private bool isWaveCoroutineActive = false;
 
